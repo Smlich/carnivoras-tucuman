@@ -713,7 +713,7 @@ async function main() {
     await cdp.waitFor(
       `window.__dionaeaE2E.getState().status === 'playing' && document.body.dataset.state === 'playing'`,
       10000,
-      'playing status after Iniciar Misión'
+      'playing status after Start'
     );
 
     logStep('6. Verifying Live Gameplay, Canvas2D rendering, Controls, Combos & Fusion/Dual Abilities');
