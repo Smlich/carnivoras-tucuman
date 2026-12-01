@@ -15,10 +15,13 @@ const gameScoreSchema = new mongoose.Schema({
   enemiesDefeated: { type: Number, default: 0, min: 0 },
   damageTaken: { type: Number, default: 0, min: 0 },
   petId: { type: String, default: 'batricio', trim: true },
+  difficulty: { type: String, enum: ['easy', 'normal', 'hard'], default: 'normal' },
 }, {
   timestamps: true,
   versionKey: false,
 });
+
+gameScoreSchema.index({ gameSlug: 1, score: -1, victory: -1, levelReached: -1, maxCombo: -1, createdAt: -1 });
 
 export const GameScore = mongoose.models.GameScore
   || mongoose.model('GameScore', gameScoreSchema);

@@ -1,5 +1,7 @@
+import { getDifficultyProfile } from './difficulty';
 import type {
   ComboRank,
+  DifficultyId,
   EnemyArchetypeId,
   FusedLoadout,
   GameConfig,
@@ -75,6 +77,7 @@ export interface FrogCompanionState {
   faconSlashTimer?: number;
   ponchoBlockTimer?: number;
   singingTimer?: number;
+  beakSnapTimer?: number;
 }
 
 import { ALL_SPECIES_IDS } from './gameConfig';
@@ -816,19 +819,30 @@ export function pickFrogTongueTarget(
 /**
  * Escala velocidad de proyectiles enemigos según el nivel (Nv.1 mucho más calmo, acelerando hacia Nv.5).
  */
-export function computeEnemyBulletSpeedMult(levelIndex = 1): number {
+export function computeEnemyBulletSpeedMult(
+  levelIndex = 1,
+  difficulty: DifficultyId = 'normal'
+): number {
+  const diffMult = getDifficultyProfile(difficulty).enemyBulletSpeedMult;
+  let base = 0.72;
   switch (levelIndex) {
     case 1:
-      return 0.72;
+      base = 0.72;
+      break;
     case 2:
-      return 0.88;
+      base = 0.88;
+      break;
     case 3:
-      return 0.98;
+      base = 0.98;
+      break;
     case 4:
-      return 1.08;
+      base = 1.08;
+      break;
     default:
-      return levelIndex >= 5 ? 1.18 : 0.72;
+      base = levelIndex >= 5 ? 1.18 : 0.72;
+      break;
   }
+  return Number((base * diffMult).toFixed(3));
 }
 
 /**
@@ -861,13 +875,17 @@ export function computeLevelEnemyStats(
   baseHp: number,
   baseSpeed: number,
   baseFireInterval: number,
-  levelIndex = 1
+  levelIndex = 1,
+  difficulty: DifficultyId = 'normal',
+  dynamicVelocityMult = 1
 ): { hp: number; speed: number; fireInterval: number } {
   const lvlOffset = Math.max(0, levelIndex - 1);
   const fireScale = levelIndex === 1 ? 1.22 : Math.max(0.6, 1 - lvlOffset * 0.06);
+  const diffProfile = getDifficultyProfile(difficulty);
+  const safeDynVel = Number.isFinite(dynamicVelocityMult) && dynamicVelocityMult > 0 ? dynamicVelocityMult : 1;
   return {
     hp: Math.round(baseHp * (1 + lvlOffset * 0.18)),
-    speed: Math.round(baseSpeed * (1 + lvlOffset * 0.07)),
+    speed: Math.round(baseSpeed * (1 + lvlOffset * 0.07) * diffProfile.enemySpeedMult * safeDynVel),
     fireInterval: Math.max(0.55, Number((baseFireInterval * fireScale).toFixed(2))),
   };
 }
@@ -884,7 +902,9 @@ export function stepEnemyBehavior(
   worldHeight: number,
   config: GameConfig,
   attackTokensAvailable: number,
-  levelIndex = 1
+  levelIndex = 1,
+  difficulty: DifficultyId = 'normal',
+  dynamicVelocityMult = 1
 ): {
   shouldFire: boolean;
   fireKind: 'single' | 'spread' | 'sniper' | 'stinger' | 'bomb' | 'twin';
@@ -947,15 +967,26 @@ export function stepEnemyBehavior(
   }
 
   const enemyCfg = config.enemies[enemy.archetype];
-  const scaled = computeLevelEnemyStats(enemyCfg.hp, enemyCfg.speed, enemyCfg.fireInterval, levelIndex);
+  const diffProfile = getDifficultyProfile(difficulty);
+  const safeDynVel = Number.isFinite(dynamicVelocityMult) && dynamicVelocityMult > 0 ? dynamicVelocityMult : 1;
+  const combinedSpeedMult = diffProfile.enemySpeedMult * safeDynVel;
+  const scaled = computeLevelEnemyStats(
+    enemyCfg.hp,
+    enemyCfg.speed,
+    enemyCfg.fireInterval,
+    levelIndex,
+    difficulty,
+    safeDynVel
+  );
   const baseSpeed = scaled.speed * speedMult;
+  const moveMult = speedMult * combinedSpeedMult;
 
   switch (enemy.archetype) {
     case 'drone': {
       // IA 1: Mosca Exploradora — oleada sinusoidal ágil que acelera suavemente en niveles altos
       const waveFreq = 2.7 + (levelIndex - 1) * 0.28;
       enemy.vx = -baseSpeed;
-      enemy.vy = Math.cos(enemy.age * waveFreq + enemy.phaseOffset) * 96 * speedMult;
+      enemy.vy = Math.cos(enemy.age * waveFreq + enemy.phaseOffset) * 96 * moveMult;
       break;
     }
 
@@ -1026,20 +1057,20 @@ export function stepEnemyBehavior(
 
     case 'flanker': {
       // IA 5: Cazador Orbital — describe elipses amplias barriendo arriba y abajo mientras avanza
-      enemy.orbitCenterX = Math.max(worldWidth * 0.4, enemy.orbitCenterX - 46 * dt * speedMult);
-      enemy.orbitCenterY += Math.sin(enemy.age * 1.15 + enemy.phaseOffset) * 38 * dt;
+      enemy.orbitCenterX = Math.max(worldWidth * 0.4, enemy.orbitCenterX - 46 * dt * moveMult);
+      enemy.orbitCenterY += Math.sin(enemy.age * 1.15 + enemy.phaseOffset) * 38 * dt * combinedSpeedMult;
       const tx = enemy.orbitCenterX + Math.cos(enemy.age * 3.3 + enemy.phaseOffset) * 74;
       const ty = enemy.orbitCenterY + Math.sin(enemy.age * 3.3 + enemy.phaseOffset) * 124;
-      enemy.vx = (tx - enemy.x) * 3.0 * speedMult;
-      enemy.vy = (ty - enemy.y) * 3.4 * speedMult;
+      enemy.vx = (tx - enemy.x) * 3.0 * moveMult;
+      enemy.vy = (ty - enemy.y) * 3.4 * moveMult;
       break;
     }
 
     case 'hornet': {
       // IA 6: Avispón Guardia — escolta real en patrón figura-8 barriendo el flanco derecho
-      const patrolX = Math.max(worldWidth * 0.54, worldWidth - 190 - enemy.age * 20);
-      enemy.vx = enemy.x > patrolX ? -baseSpeed * 1.05 : Math.sin(enemy.age * 4.2 + enemy.phaseOffset) * 62 * speedMult;
-      enemy.vy = Math.cos(enemy.age * 2.35 + enemy.phaseOffset) * 168 * speedMult;
+      const patrolX = Math.max(worldWidth * 0.54, worldWidth - 190 - enemy.age * 20 * combinedSpeedMult);
+      enemy.vx = enemy.x > patrolX ? -baseSpeed * 1.05 : Math.sin(enemy.age * 4.2 + enemy.phaseOffset) * 62 * moveMult;
+      enemy.vy = Math.cos(enemy.age * 2.35 + enemy.phaseOffset) * 168 * moveMult;
       break;
     }
 
@@ -1049,9 +1080,9 @@ export function stepEnemyBehavior(
       enemy.lungeTimer -= dt;
       if (enemy.lungeTimer <= 0) {
         enemy.lungeTimer = 1.0 + (enemy.phaseOffset % 0.35);
-        enemy.vy = -275 * speedMult;
+        enemy.vy = -275 * moveMult;
       } else {
-        enemy.vy += 480 * dt * speedMult;
+        enemy.vy += 480 * dt * moveMult;
       }
       break;
     }
@@ -1060,7 +1091,7 @@ export function stepEnemyBehavior(
       // IA 8: Escarabajo Galeón — bombardero pesado en carril alto soltando bombas rebotantes
       const targetLaneY = worldHeight * (0.21 + Math.sin(enemy.age * 1.15 + enemy.phaseOffset) * 0.09);
       enemy.vx = -baseSpeed * 0.88;
-      enemy.vy = (targetLaneY - enemy.y) * 2.6 * speedMult;
+      enemy.vy = (targetLaneY - enemy.y) * 2.6 * moveMult;
       break;
     }
   }
@@ -1172,47 +1203,89 @@ export const COMBO_MILESTONES: readonly ComboMilestoneSpec[] = [
   {
     threshold: 5,
     rank: 'A',
-    title: '¡RACHA BOTÁNICA!',
-    subtitle: '5 bajas seguidas',
+    title: '¡ARRANCÓ LA SCALONETA!',
+    subtitle: '5 al hilo · Ni el VAR te frena',
     accentColor: '#4ADE80',
     secondaryColor: '#14532D',
   },
   {
     threshold: 10,
     rank: 'S',
-    title: '¡FURIA CARNÍVORA!',
-    subtitle: '10 bajas seguidas',
+    title: '¡ESTÁS RE MANIJA, PA!',
+    subtitle: '10 al hilo · Modo turbo prendido',
     accentColor: '#38BDF8',
     secondaryColor: '#0C4A6E',
   },
   {
-    threshold: 20,
+    threshold: 16,
+    rank: 'S+',
+    title: '¡FACHERÍSIMO MAL!',
+    subtitle: '16 al hilo · Puro lujo y facha',
+    accentColor: '#2DD4BF',
+    secondaryColor: '#134E4A',
+  },
+  {
+    threshold: 22,
     rank: 'SS',
-    title: '¡TORMENTA CLOROFILA!',
-    subtitle: '20 bajas seguidas',
+    title: '¡CHAMUYANDO BALAS!',
+    subtitle: '22 al hilo · Esquivás todo, rey',
     accentColor: '#FACC15',
     secondaryColor: '#713F12',
   },
   {
-    threshold: 35,
+    threshold: 30,
+    rank: 'SS+',
+    title: '¡NO SE INUNDA MÁAAAAS!',
+    subtitle: '30 al hilo · Lluvia de bichos al piso',
+    accentColor: '#FB923C',
+    secondaryColor: '#7C2D12',
+  },
+  {
+    threshold: 38,
     rank: 'SSS',
-    title: '¡DEPREDADOR SUPREMO!',
-    subtitle: '35 bajas seguidas',
+    title: '¡MUCHAAAACHOS!',
+    subtitle: '38 al hilo · Ahora nos volvimos a ilusionar',
+    accentColor: '#60A5FA',
+    secondaryColor: '#1E3A8A',
+  },
+  {
+    threshold: 48,
+    rank: 'CRACK',
+    title: '¡NI MESSI EN QATAR!',
+    subtitle: '48 al hilo · Gambeteando láseres',
     accentColor: '#FB7185',
     secondaryColor: '#881337',
   },
   {
-    threshold: 50,
-    rank: 'APEX',
-    title: '¡SOBRECARGA APEX!',
-    subtitle: '50 bajas seguidas',
-    accentColor: '#E879F9',
+    threshold: 60,
+    rank: 'CINE',
+    title: '¡CINE ABSOLUTO, CHE!',
+    subtitle: '60 al hilo · Totalmente desquiciado',
+    accentColor: '#C084FC',
     secondaryColor: '#581C87',
+  },
+  {
+    threshold: 75,
+    rank: 'D10S',
+    title: '¡MODO DIOS CON FERNET!',
+    subtitle: '75 al hilo · 70/30 pura mística',
+    accentColor: '#F43F5E',
+    secondaryColor: '#4C0519',
+  },
+  {
+    threshold: 95,
+    rank: 'GOAT',
+    title: '¡LA CABRA DEFINITIVA!',
+    subtitle: '95 al hilo · Leyenda del conurbano cósmico',
+    accentColor: '#FDE047',
+    secondaryColor: '#451A03',
   },
 ];
 
 export function getComboMultiplier(combo: number): number {
   const safe = Math.max(0, combo);
+  if (safe >= 95) return 6;
+  if (safe >= 60) return 5.5;
   return Math.min(5, 1 + Math.floor(safe / 4) * 0.5);
 }
 
@@ -1221,11 +1294,12 @@ export function getComboRank(combo: number): {
   accentColor: string;
   secondaryColor: string;
 } {
-  if (combo >= 50) return { rank: 'APEX', accentColor: '#E879F9', secondaryColor: '#581C87' };
-  if (combo >= 35) return { rank: 'SSS', accentColor: '#FB7185', secondaryColor: '#881337' };
-  if (combo >= 20) return { rank: 'SS', accentColor: '#FACC15', secondaryColor: '#713F12' };
-  if (combo >= 10) return { rank: 'S', accentColor: '#38BDF8', secondaryColor: '#0C4A6E' };
-  if (combo >= 5) return { rank: 'A', accentColor: '#4ADE80', secondaryColor: '#14532D' };
+  for (let i = COMBO_MILESTONES.length - 1; i >= 0; i--) {
+    const m = COMBO_MILESTONES[i];
+    if (combo >= m.threshold) {
+      return { rank: m.rank, accentColor: m.accentColor, secondaryColor: m.secondaryColor };
+    }
+  }
   if (combo >= 2) return { rank: 'B', accentColor: '#94A3B8', secondaryColor: '#1E293B' };
   return { rank: 'C', accentColor: '#64748B', secondaryColor: '#0F172A' };
 }
@@ -1253,7 +1327,13 @@ export function calculateKillScore(baseScore: number, combo: number): number {
 }
 
 export interface PetSpecialProfile {
-  kind: 'mating_call' | 'roy_scream' | 'sicario_mafia' | 'palito_charm' | 'carpincho_infernales';
+  kind:
+    | 'mating_call'
+    | 'roy_scream'
+    | 'sicario_mafia'
+    | 'palito_charm'
+    | 'carpincho_infernales'
+    | 'tucan_yungas';
   bulletClearRadius: number;
   damageRadius: number;
   enemyDamage: number;
@@ -1336,6 +1416,22 @@ export function getPetSpecialProfile(
       calloutColor: '#FACC15',
     };
   }
+  if (petId === 'tucan') {
+    return {
+      kind: 'tucan_yungas',
+      bulletClearRadius: 420 * specialPower,
+      damageRadius: 1600,
+      enemyDamage: Math.round(74 * specialPower),
+      bossDamage: Math.round(70 * specialPower),
+      stunSec: 1.6,
+      knockbackX: 48,
+      durationSec: 3.4,
+      squadSize: 8,
+      cooldownFactor: utriculariaLevel > 0 ? 1 - utriculariaLevel * 0.08 : 1,
+      calloutText: '¡TORMENTA DE LAS YUNGAS!!',
+      calloutColor: '#F59E0B',
+    };
+  }
   // Sapo Batricio: Llamado de Apareamiento — sings croaks summoning raining poisonous female frogs!
   return {
     kind: 'mating_call',
@@ -1407,7 +1503,7 @@ export function computeBeatSpawnEvents(
   beatsPerSpawn: number
 ): { count: number; hasDownbeat: boolean; lastSlotIndex: number } {
   const safeBpm = Math.max(40, bpm);
-  const slotSec = (60 / safeBpm) * Math.max(0.5, beatsPerSpawn);
+  const slotSec = (60 / safeBpm) * Math.max(0.25, beatsPerSpawn);
   const prevRel = prevTimeSec - firstDropSec;
   const nextRel = nextTimeSec - firstDropSec;
 
@@ -2542,6 +2638,7 @@ export function computeRelativeTouchTarget(
 // ============================================================================
 
 export const CARPINCHO_FACON_RANGE = 250;
+export const TUCAN_PECK_RANGE = 195;
 export const PALITO_CHARM_HITS_REQUIRED = 3;
 
 /**

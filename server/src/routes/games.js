@@ -10,11 +10,13 @@ import { getStoredAdminAccount, resolveAdminAccess } from '../middleware/require
 import { Game } from '../models/Game.js';
 import { GamePlayConfig } from '../models/GamePlayConfig.js';
 import { GameScore } from '../models/GameScore.js';
-import { gameScorePayloadSchema } from '../schemas/game-runtime-schemas.js';
+import {
+  gameScorePayloadSchema,
+  gameScoresQuerySchema,
+  sortGameScores,
+  toPublicGameScore,
+} from '../schemas/game-runtime-schemas.js';
 import { sanitizeGamesForViewer } from '../utils/game-visibility.js';
-
-const memoryGameConfigs = new Map();
-const memoryGameScores = [];
 
 async function loadGamesList() {
   if (isDatabaseConnected()) {
@@ -26,6 +28,8 @@ async function loadGamesList() {
 
 export function createGamesRouter({ auth = null, appEnv = env } = {}) {
   const router = Router();
+  const memoryGameConfigs = new Map();
+  const memoryGameScores = [];
 
   router.use(async (request, response, next) => {
     response.set('Cache-Control', 'no-store');
@@ -138,6 +142,52 @@ export function createGamesRouter({ auth = null, appEnv = env } = {}) {
     memoryGameScores.unshift(fallback);
     if (memoryGameScores.length > 250) memoryGameScores.length = 250;
     return response.status(201).json({ data: fallback });
+  });
+
+  router.get('/:slug/scores', async (request, response) => {
+    const slug = z.string().regex(/^[a-z0-9-]+$/).parse(request.params.slug);
+    const { limit } = gameScoresQuerySchema.parse(request.query ?? {});
+    const viewer = request.gameViewer;
+    const allGames = await loadGamesList();
+    const visibleGames = sanitizeGamesForViewer(allGames, { isAdmin: viewer.isAdmin });
+    const game = visibleGames.find((item) => item.slug === slug);
+    if (!game) {
+      return response.status(404).json({ error: { code: 'GAME_NOT_FOUND', message: 'No encontramos ese juego.' } });
+    }
+
+    if (isDatabaseConnected()) {
+      const docs = await GameScore.find(
+        { gameSlug: slug },
+        {
+          _id: 0,
+          scoreId: 1,
+          playerName: 1,
+          score: 1,
+          highScore: 1,
+          maxCombo: 1,
+          levelReached: 1,
+          victory: 1,
+          elapsedSec: 1,
+          enemiesDefeated: 1,
+          damageTaken: 1,
+          petId: 1,
+          difficulty: 1,
+          createdAt: 1,
+        },
+      )
+        .sort({ score: -1, victory: -1, levelReached: -1, maxCombo: -1, createdAt: -1 })
+        .limit(limit)
+        .lean();
+      return response.status(200).json({ ok: true, scores: docs.map(toPublicGameScore) });
+    }
+
+    const scores = memoryGameScores
+      .filter((item) => item.gameSlug === slug)
+      .sort(sortGameScores)
+      .slice(0, limit)
+      .map(toPublicGameScore);
+
+    return response.status(200).json({ ok: true, scores });
   });
 
   router.get('/:slug', async (request, response) => {

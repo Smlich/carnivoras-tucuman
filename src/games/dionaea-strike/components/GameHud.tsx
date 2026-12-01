@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { memo, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -13,6 +13,7 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react';
+import { getDifficultyProfile } from '../game/difficulty';
 import { getComboRank, getControlPrompts } from '../game/fusionRules';
 import { ALL_SPECIES_IDS, PET_CATALOG } from '../game/gameConfig';
 import type { GameConfig, HudSnapshot, PetId } from '../game/types';
@@ -85,9 +86,17 @@ const PET_HUD_THEME: Record<
     chargeBg: 'bg-orange-400/30',
     allyBarBg: 'bg-orange-400/25',
   },
+  tucan: {
+    shortLabel: 'Yungas',
+    desktopLabel: 'Tormenta Yungas',
+    readyClass: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
+    activeClass: 'bg-emerald-400/95 text-slate-950 border-emerald-200 cursor-default',
+    chargeBg: 'bg-amber-400/35',
+    allyBarBg: 'bg-amber-400/25',
+  },
 };
 
-export function GameHud({
+export const GameHud = memo(function GameHud({
   hud,
   config,
   muted,
@@ -115,6 +124,7 @@ export function GameHud({
   const isXbox = prompts.mode === 'xbox';
   const specialOngoing = Boolean(hud.activeSpecialLabel && hud.activeSpecialRemainingSec > 0.05);
   const showTouchThumbDock = isTouchDevice && !isXbox;
+  const diffProfile = getDifficultyProfile(hud.difficulty);
 
   const makeButtonHandlers = (action: () => void, disabled = false) => ({
     onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -141,11 +151,11 @@ export function GameHud({
   });
 
   return (
-    <div className="fixed inset-0 pointer-events-none select-none z-20 flex flex-col justify-between pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:p-3">
+    <div className="absolute inset-0 pointer-events-none select-none z-20 flex flex-col justify-between pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:p-3">
       {isCriticalHp && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none"
           style={{
             boxShadow: 'inset 0 0 80px rgba(225, 29, 72, 0.5)',
           }}
@@ -323,13 +333,37 @@ export function GameHud({
                   hud.isNewHighScore ? 'border-amber-400/80' : 'border-[#090D16]'
                 }`}
               >
-                <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-400 whitespace-nowrap leading-tight">
-                  {hud.bossActive
-                    ? hud.isMiniBoss
-                      ? `NV.${hud.levelIndex}/5 · MINI`
-                      : `NV.${hud.levelIndex}/5 · JEFE`
-                    : `NV.${hud.levelIndex}/5 · OL.${hud.waveInLevel}/${hud.wavesInLevel}`}
-                </span>
+                <div className="flex items-center gap-1.5 leading-tight">
+                  <span
+                    data-testid="hud-difficulty-badge"
+                    aria-label={`Dificultad ${diffProfile.label}`}
+                    className="text-[9px] font-mono font-extrabold uppercase tracking-wider whitespace-nowrap"
+                    style={{ color: diffProfile.accentColor }}
+                  >
+                    {diffProfile.shortLabel}
+                  </span>
+                  {hud.escalationTier >= 1 && (
+                    <span
+                      data-testid="hud-escalation-badge"
+                      title={`Enjambre acelerado: Vel. ${hud.dynamicVelocityMult.toFixed(2)}× · Oleadas ${hud.dynamicSpawnRateMult.toFixed(2)}×`}
+                      className="text-[9px] font-mono font-extrabold tabular-nums text-amber-300 whitespace-nowrap"
+                    >
+                      ⚡{hud.dynamicVelocityMult.toFixed(2)}×
+                    </span>
+                  )}
+                  <span aria-hidden="true" className="text-[9px] text-slate-600">
+                    ·
+                  </span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-400 whitespace-nowrap">
+                    {hud.isQueenBoss || hud.queenArenaActive
+                      ? 'FINAL · REINA NODRIZA'
+                      : hud.bossActive
+                      ? hud.isMiniBoss
+                        ? `NV.${hud.levelIndex}/5 · MINI`
+                        : `NV.${hud.levelIndex}/5 · JEFE`
+                      : `NV.${hud.levelIndex}/5 · OL.${hud.waveInLevel}/${hud.wavesInLevel}`}
+                  </span>
+                </div>
                 <span
                   aria-label={`Puntuación ${hud.score}`}
                   className="text-sm sm:text-lg font-display font-black tabular-nums leading-none text-white"
@@ -407,7 +441,7 @@ export function GameHud({
                   style={{ borderColor: rankStyle.accentColor }}
                 >
                   <div
-                    className="w-5 h-5 sm:w-6 sm:h-6 -skew-x-[10deg] rounded border border-[#090D16] flex items-center justify-center font-display font-black text-[11px] sm:text-xs"
+                    className="min-w-6 h-5 sm:min-w-7 sm:h-6 px-1 -skew-x-[10deg] rounded border border-[#090D16] flex items-center justify-center font-display font-black text-[10px] sm:text-[11px] whitespace-nowrap"
                     style={{ backgroundColor: rankStyle.secondaryColor, color: rankStyle.accentColor }}
                   >
                     <span className="skew-x-[10deg]">{hud.comboRank}</span>
@@ -447,10 +481,22 @@ export function GameHud({
         {(hud.bossActive || hud.banner || hud.invasionAlertLabel) && (
           <div className="self-center w-full max-w-xs sm:max-w-sm px-1 pointer-events-none flex flex-col items-center gap-1">
             {hud.bossActive && (
-              <div className="w-full px-2.5 py-1 rounded-lg bg-[#0B1422]/88 border border-[#090D16] shadow-[0_2px_0_#090D16]">
+              <div
+                className={`w-full px-2.5 py-1 rounded-lg bg-[#0B1422]/88 border shadow-[0_2px_0_#090D16] ${
+                  hud.isQueenBoss ? 'border-amber-400/70' : 'border-[#090D16]'
+                }`}
+              >
                 <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold mb-0.5 sm:mb-1 gap-2">
-                  <span className={`truncate ${hud.isMiniBoss ? 'text-amber-400 tracking-wide' : 'text-rose-400 tracking-wide'}`}>
-                    {hud.isMiniBoss ? 'MINI-JEFE · ' : ''}
+                  <span
+                    className={`truncate tracking-wide ${
+                      hud.isQueenBoss
+                        ? 'text-amber-300'
+                        : hud.isMiniBoss
+                        ? 'text-amber-400'
+                        : 'text-rose-400'
+                    }`}
+                  >
+                    {hud.isQueenBoss ? '👑 ' : hud.isMiniBoss ? 'MINI-JEFE · ' : ''}
                     {hud.bossName} {hud.bossPhase === 2 ? '· FASE 2' : ''}
                   </span>
                   <span className="tabular-nums text-slate-200 shrink-0">
@@ -459,7 +505,13 @@ export function GameHud({
                 </div>
                 <div className="h-1.5 sm:h-2 w-full rounded-full bg-slate-900 overflow-hidden border border-slate-700">
                   <div
-                    className={`h-full w-full origin-left ${hud.isMiniBoss ? 'bg-amber-500' : 'bg-rose-500'}`}
+                    className={`h-full w-full origin-left ${
+                      hud.isQueenBoss
+                        ? 'bg-gradient-to-r from-rose-600 via-rose-400 to-amber-400'
+                        : hud.isMiniBoss
+                        ? 'bg-amber-500'
+                        : 'bg-rose-500'
+                    }`}
                     style={{
                       transform: `scaleX(${Math.max(0, Math.min(1, hud.bossHp / Math.max(1, hud.bossMaxHp)))})`,
                     }}
@@ -494,14 +546,14 @@ export function GameHud({
         )}
       </div>
 
-      {/* Compact Anime Combo Milestone Cut-In Overlay (bottom-left safe-area perimeter) */}
+      {/* Compact Anime Combo Milestone Cut-In Overlay (elevated clear of bottom-left store bar on PC & touch) */}
       {hud.comboMilestone && (
         <div
           key={`${hud.comboMilestone.threshold}-${hud.comboMilestone.rank}`}
           data-testid="combo-milestone-overlay"
           role="status"
           aria-live="polite"
-          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] sm:bottom-5 sm:left-5 max-w-[calc(100vw-1.5rem)] pointer-events-none z-25"
+          className="absolute bottom-[max(3.5rem,calc(env(safe-area-inset-bottom)+3rem))] left-[max(0.75rem,env(safe-area-inset-left))] sm:bottom-14 sm:left-4 max-w-[calc(100%-1.5rem)] pointer-events-none z-30"
         >
           <div
             className="animate-anime-cutin relative overflow-hidden flex items-center gap-2 sm:gap-2.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg border-2 border-[#090D16] shadow-[0_4px_0_#090D16]"
@@ -522,14 +574,14 @@ export function GameHud({
             </svg>
 
             <div
-              className="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-md border border-[#090D16] flex flex-col items-center justify-center shrink-0"
+              className="relative z-10 min-w-10 sm:min-w-12 h-8 sm:h-10 px-1.5 rounded-md border border-[#090D16] flex flex-col items-center justify-center shrink-0"
               style={{ backgroundColor: hud.comboMilestone.secondaryColor }}
             >
               <span className="text-[7px] sm:text-[8px] font-bold uppercase tracking-widest text-slate-200 leading-none">
                 Rango
               </span>
               <span
-                className="text-lg sm:text-xl font-display font-black leading-none anime-stroke"
+                className="text-sm sm:text-base font-display font-black leading-none anime-stroke whitespace-nowrap"
                 style={{ color: hud.comboMilestone.accentColor }}
               >
                 {hud.comboMilestone.rank}
@@ -557,11 +609,11 @@ export function GameHud({
         </div>
       )}
 
-      {/* Bottom-Left Subtle Touch Drag Hint (only on touch devices when no milestone cut-in is visible) */}
+      {/* Bottom-Left Subtle Touch Drag Hint (elevated clear of bottom-left navigation links) */}
       {showTouchThumbDock && !hud.comboMilestone && (
         <div
           aria-hidden="true"
-          className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] pointer-events-none px-2 py-1 rounded-md bg-[#0B1422]/60 border border-slate-700/50 text-[10px] font-semibold tracking-wide text-slate-300/85"
+          className="absolute bottom-[max(3.5rem,calc(env(safe-area-inset-bottom)+3rem))] left-[max(0.75rem,env(safe-area-inset-left))] pointer-events-none px-2 py-1 rounded-md bg-[#0B1422]/60 border border-slate-700/50 text-[10px] font-semibold tracking-wide text-slate-300/85"
         >
           ◀ Mover ▶
         </div>
@@ -726,5 +778,5 @@ export function GameHud({
       </div>
     </div>
   );
-}
+});
 

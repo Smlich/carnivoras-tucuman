@@ -75,6 +75,9 @@ import {
 } from '../../server/src/utils/game-visibility.js';
 import {
   gameScorePayloadSchema,
+  gameScoresQuerySchema,
+  sortGameScores,
+  toPublicGameScore,
   validateGameRuntimeConfig,
 } from '../../server/src/schemas/game-runtime-schemas.js';
 import {
@@ -1296,6 +1299,22 @@ export function createApiHandler({
         }
 
         const scoresMatch = /^\/api\/games\/([a-z0-9-]+)\/scores$/.exec(path);
+        if (scoresMatch && method === 'GET') {
+          const { limit } = gameScoresQuerySchema.parse(Object.fromEntries(url.searchParams.entries()));
+          const slug = scoresMatch[1];
+          const game = visibleGames.find((item) => item.slug === slug);
+          if (!game) {
+            return errorResponse(404, 'GAME_NOT_FOUND', 'No encontramos ese juego.');
+          }
+          const allScores = await readJsonBlob(store, KEYS.gameScores, []);
+          const scores = (Array.isArray(allScores) ? allScores : [])
+            .filter((item) => item?.gameSlug === slug)
+            .sort(sortGameScores)
+            .slice(0, limit)
+            .map(toPublicGameScore);
+          return jsonResponse({ ok: true, scores });
+        }
+
         if (scoresMatch && method === 'POST') {
           if (!isSameOriginRequest(request, url)) {
             return errorResponse(403, 'FORBIDDEN_ORIGIN', 'Origen no autorizado.');
@@ -1319,8 +1338,10 @@ export function createApiHandler({
             return errorResponse(404, 'GAME_NOT_FOUND', 'No encontramos ese juego.');
           }
           const scoreInput = gameScorePayloadSchema.parse(await parseJsonBody(request));
+          const scoreId = 'SCR-' + Date.now().toString(36).toUpperCase() + '-' + randomBytes(2).toString('hex').toUpperCase();
           const record = {
-            id: 'SCR-' + Date.now().toString(36).toUpperCase() + '-' + randomBytes(2).toString('hex').toUpperCase(),
+            id: scoreId,
+            scoreId,
             gameSlug: slug,
             playerName: viewer.playerName,
             playerEmail: viewer.email,

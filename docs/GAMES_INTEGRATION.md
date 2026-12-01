@@ -6,7 +6,7 @@ La sección **Zona de juegos gratis** (`/juegos.html`) permite jugar gratis a cl
 
 El juego principal **Dionaea Strike** vive compilado y editable directamente dentro de este repositorio:
 - Código fuente React/Canvas 2D + TypeScript: `src/games/dionaea-strike/` (`components/`, `game/`, `assets/images/`, `dionaea.css`, `dionaea-embed.ts`).
-- Pistas musicales `.m4a`: `public/assets/aistudio/`.
+- Pistas musicales `.m4a` y video de intro: `public/assets/audio/` y `public/assets/video/`.
 - Entrada aislada en Vite (para no mezclar Tailwind CSS con la tienda): [jugar-dionaea.html](jugar-dionaea.html) y [src/pages/jugar-dionaea-main.jsx](src/pages/jugar-dionaea-main.jsx).
 - Verificación de tipos y reglas de fusión: `npm run lint:game` y `npm test`.
 

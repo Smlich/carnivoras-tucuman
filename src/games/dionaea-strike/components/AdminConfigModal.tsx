@@ -89,7 +89,7 @@ export function AdminConfigModal({ config, onSave, onUnlocksChanged, onClose }: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 sm:p-6"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-modal-title"
@@ -475,7 +475,7 @@ export function AdminConfigModal({ config, onSave, onUnlocksChanged, onClose }: 
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white cursor-pointer"
                   >
                     <Unlock className="w-3.5 h-3.5" />
-                    <span>Desbloquear Todas (8 + 5 Mascotas)</span>
+                    <span>Desbloquear Todas (8 + 6 Mascotas)</span>
                   </button>
                   <button
                     type="button"

@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { StrictMode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../games/dionaea-strike/dionaea.css';
 import { AuthProvider, useAuth } from '../context/AuthContext';
@@ -223,10 +223,41 @@ function DionaeaPlayerWorkspace() {
   const [serverConfig, setServerConfig] = useState(undefined);
   const [serverIsAdmin, setServerIsAdmin] = useState(false);
   const [saveNotice, setSaveNotice] = useState('');
+  const [globalScores, setGlobalScores] = useState([]);
+  const [globalScoresLoading, setGlobalScoresLoading] = useState(true);
+  const [globalScoresError, setGlobalScoresError] = useState(null);
+  const mountedRef = useRef(true);
+  const scoresRequestIdRef = useRef(0);
   const canUseAdmin = Boolean(hasAdminAccess || serverIsAdmin);
   const effectiveIsAdmin = Boolean(canUseAdmin && adminModeEnabled);
 
+  const refreshGlobalScores = useCallback(async () => {
+    const reqId = ++scoresRequestIdRef.current;
+    setGlobalScoresLoading(true);
+    setGlobalScoresError(null);
+    try {
+      const response = await fetch('/api/games/dionaea-strike/scores?limit=10', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      const payload = await response.json().catch(() => null);
+      if (!mountedRef.current || reqId !== scoresRequestIdRef.current) return;
+      if (!response.ok) {
+        throw new Error(payload?.error?.message || 'No pudimos cargar el ranking global.');
+      }
+      setGlobalScores(Array.isArray(payload?.scores) ? payload.scores : []);
+    } catch (error) {
+      if (!mountedRef.current || reqId !== scoresRequestIdRef.current) return;
+      setGlobalScoresError(error?.message || 'No pudimos cargar el ranking global.');
+    } finally {
+      if (mountedRef.current && reqId === scoresRequestIdRef.current) {
+        setGlobalScoresLoading(false);
+      }
+    }
+  }, []);
+
   useEffect(() => {
+    mountedRef.current = true;
     let active = true;
     fetch('/api/games/dionaea-strike/config', {
       credentials: 'include',
@@ -243,10 +274,14 @@ function DionaeaPlayerWorkspace() {
         }
       })
       .catch(() => {});
+
+    refreshGlobalScores();
+
     return () => {
       active = false;
+      mountedRef.current = false;
     };
-  }, []);
+  }, [refreshGlobalScores]);
 
   const handleAdminConfigSave = useCallback(async (nextConfig) => {
     if (!effectiveIsAdmin) return;
@@ -280,16 +315,26 @@ function DionaeaPlayerWorkspace() {
       credentials: 'include',
       keepalive: true,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(result),
-    }).catch(() => {});
-  }, []);
+      body: JSON.stringify({
+        ...result,
+        difficulty: result?.difficulty || 'normal',
+      }),
+    })
+      .then((res) => {
+        if (res.ok && mountedRef.current) {
+          return refreshGlobalScores();
+        }
+        return undefined;
+      })
+      .catch(() => {});
+  }, [refreshGlobalScores]);
 
   return (
     <div className="relative w-full h-dvh overflow-hidden">
-      <div className="fixed left-3 bottom-3 z-40 flex flex-wrap items-center gap-2">
+      <div className="fixed left-3 bottom-2.5 z-30 flex flex-wrap items-center gap-1.5">
         <a
           href="/juegos.html"
-          className="dionaea-back-link inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#0B1422]/88 px-3 py-1.5 text-xs font-bold text-slate-200 shadow-lg backdrop-blur hover:border-lime-400/60 hover:text-white"
+          className="dionaea-back-link inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0B1422]/88 px-2.5 py-1 text-[11px] font-bold text-slate-200 shadow-lg backdrop-blur hover:border-lime-400/60 hover:text-white"
         >
           ← Volver a la tienda
         </a>
@@ -301,7 +346,7 @@ function DionaeaPlayerWorkspace() {
             aria-checked={adminModeEnabled}
             aria-label={adminModeEnabled ? 'Desactivar modo administrador' : 'Activar modo administrador'}
             onClick={toggleAdminMode}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold shadow-lg backdrop-blur cursor-pointer transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-extrabold shadow-lg backdrop-blur cursor-pointer transition-colors ${
               adminModeEnabled
                 ? 'border-lime-400/70 bg-lime-400/20 text-lime-200 hover:bg-lime-400/30'
                 : 'border-slate-600/80 bg-[#0B1422]/88 text-slate-300 hover:border-slate-400 hover:text-white'
@@ -340,6 +385,10 @@ function DionaeaPlayerWorkspace() {
           initialConfig={serverConfig}
           onConfigChange={effectiveIsAdmin ? handleAdminConfigSave : undefined}
           onScoreSubmit={handleScoreSubmit}
+          globalScores={globalScores}
+          globalScoresLoading={globalScoresLoading}
+          globalScoresError={globalScoresError}
+          onRefreshGlobalScores={refreshGlobalScores}
           assetBasePath="/"
         />
       </Suspense>

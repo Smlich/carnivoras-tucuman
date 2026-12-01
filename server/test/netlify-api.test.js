@@ -855,3 +855,190 @@ test('Facebook OAuth inicia flujo, valida state, registra cliente y nunca eleva 
   const adminCheck = await call('/api/admin/orders', { headers: { cookie: userCookie } });
   assert.equal(adminCheck.status, 401);
 });
+
+test('GET y POST /api/games/:slug/scores en Netlify manejan difficulty, petId tucan, legado, ordenamiento, límites y sin PII', async () => {
+  const { call, store } = setup(testEnv, { scoresMax: 3 });
+
+  // Unauthenticated GET -> 401
+  const unauthGet = await call('/api/games/dionaea-strike/scores');
+  assert.equal(unauthGet.status, 401);
+  assert.equal((await unauthGet.json()).error.code, 'AUTH_REQUIRED');
+
+  const playerToken = createUserToken({ id: 'u-rank', email: 'secreto@example.com', name: 'Valeria' }, ADMIN_SECRET);
+  const playerHeaders = {
+    cookie: `ct_user_session=${encodeURIComponent(playerToken)}`,
+    origin: ORIGIN,
+    'x-nf-client-connection-ip': '198.51.100.44',
+  };
+
+  // Seed legacy Blob record lacking difficulty & scoreId, plus tie-breaker cases
+  await store.setJSON('game-scores', [
+    {
+      id: 'SCR-LEGACY-1',
+      gameSlug: 'dionaea-strike',
+      playerName: 'LegacyPlayer',
+      playerEmail: 'legacy.pii@example.com',
+      isAdmin: true,
+      score: 9000,
+      highScore: 9000,
+      maxCombo: 15,
+      levelReached: 4,
+      victory: true,
+      elapsedSec: 120,
+      enemiesDefeated: 40,
+      damageTaken: 2,
+      petId: 'batricio',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'SCR-TIE-LOSS',
+      gameSlug: 'dionaea-strike',
+      playerName: 'TieLoss',
+      playerEmail: 'tieloss@example.com',
+      isAdmin: false,
+      score: 9000,
+      highScore: 9000,
+      maxCombo: 45,
+      levelReached: 5,
+      victory: false,
+      elapsedSec: 140,
+      enemiesDefeated: 55,
+      damageTaken: 4,
+      petId: 'roy',
+      difficulty: 'easy',
+      createdAt: '2026-02-01T00:00:00.000Z',
+    },
+    {
+      id: 'SCR-TIE-COMBO',
+      gameSlug: 'dionaea-strike',
+      playerName: 'TieWinHigherCombo',
+      playerEmail: 'tiecombo@example.com',
+      isAdmin: false,
+      score: 9000,
+      highScore: 9000,
+      maxCombo: 28,
+      levelReached: 4,
+      victory: true,
+      elapsedSec: 115,
+      enemiesDefeated: 44,
+      damageTaken: 1,
+      petId: 'carpincho',
+      difficulty: 'normal',
+      createdAt: '2026-01-15T00:00:00.000Z',
+    },
+    {
+      id: 'SCR-OTHER-GAME',
+      gameSlug: 'otro-juego',
+      playerName: 'Otro',
+      playerEmail: 'otro@example.com',
+      isAdmin: false,
+      score: 999999,
+      createdAt: '2026-03-01T00:00:00.000Z',
+    },
+  ]);
+
+  // Invalid difficulty -> 400
+  const invalidDiff = await call('/api/games/dionaea-strike/scores', {
+    method: 'POST',
+    body: { score: 15000, difficulty: 'nightmare' },
+    headers: playerHeaders,
+  });
+  assert.equal(invalidDiff.status, 400);
+  assert.equal((await invalidDiff.json()).error.code, 'VALIDATION_ERROR');
+
+  // Valid POST #1 with difficulty: 'hard' & petId: 'tucan'
+  const validHard = await call('/api/games/dionaea-strike/scores', {
+    method: 'POST',
+    body: {
+      score: 16400,
+      highScore: 16400,
+      maxCombo: 42,
+      levelReached: 5,
+      victory: true,
+      elapsedSec: 275,
+      enemiesDefeated: 96,
+      damageTaken: 1,
+      petId: 'tucan',
+      difficulty: 'hard',
+    },
+    headers: playerHeaders,
+  });
+  assert.equal(validHard.status, 201);
+  const validHardBody = await validHard.json();
+  assert.equal(validHardBody.data.difficulty, 'hard');
+  assert.equal(validHardBody.data.petId, 'tucan');
+  assert.ok(validHardBody.data.scoreId && validHardBody.data.scoreId === validHardBody.data.id);
+
+  // Valid POST #2 (exhausts scoresMax = 2)
+  const validNormal = await call('/api/games/dionaea-strike/scores', {
+    method: 'POST',
+    body: { score: 5200, highScore: 5200, maxCombo: 12, levelReached: 3, victory: false, petId: 'palito' },
+    headers: playerHeaders,
+  });
+  assert.equal(validNormal.status, 201);
+  const validNormalBody = await validNormal.json();
+
+  // 3rd POST is rate-limited (429)
+  const limitedPost = await call('/api/games/dionaea-strike/scores', {
+    method: 'POST',
+    body: { score: 100 },
+    headers: playerHeaders,
+  });
+  assert.equal(limitedPost.status, 429);
+
+  // GET /scores is NOT affected by POST scoresMax rate limit
+  const getRes = await call('/api/games/dionaea-strike/scores?limit=99', { headers: playerHeaders });
+  assert.equal(getRes.status, 200);
+  const getBody = await getRes.json();
+  assert.equal(getBody.ok, true);
+  assert.equal(getBody.scores.length, 5);
+
+  assert.deepEqual(
+    getBody.scores.map((s) => ({
+      scoreId: s.scoreId,
+      playerName: s.playerName,
+      score: s.score,
+      difficulty: s.difficulty,
+      petId: s.petId,
+    })),
+    [
+      { scoreId: validHardBody.data.scoreId, playerName: 'Valeria', score: 16400, difficulty: 'hard', petId: 'tucan' },
+      { scoreId: 'SCR-TIE-COMBO', playerName: 'TieWinHigherCombo', score: 9000, difficulty: 'normal', petId: 'carpincho' },
+      { scoreId: 'SCR-LEGACY-1', playerName: 'LegacyPlayer', score: 9000, difficulty: 'normal', petId: 'batricio' },
+      { scoreId: 'SCR-TIE-LOSS', playerName: 'TieLoss', score: 9000, difficulty: 'easy', petId: 'roy' },
+      { scoreId: validNormalBody.data.scoreId, playerName: 'Valeria', score: 5200, difficulty: 'normal', petId: 'palito' },
+    ],
+  );
+
+  // Strict PII check
+  for (const row of getBody.scores) {
+    assert.equal('playerEmail' in row, false);
+    assert.equal('isAdmin' in row, false);
+    assert.equal('_id' in row, false);
+    assert.equal('gameSlug' in row, false);
+  }
+
+  // Invalid limit & unknown slug
+  assert.equal((await call('/api/games/dionaea-strike/scores?limit=abc', { headers: playerHeaders })).status, 400);
+  assert.equal((await call('/api/games/dionaea-strike/scores?limit=0', { headers: playerHeaders })).status, 400);
+  const unknownSlugRes = await call('/api/games/no-existe/scores', { headers: playerHeaders });
+  assert.equal(unknownSlugRes.status, 404);
+  assert.equal((await unknownSlugRes.json()).error.code, 'GAME_NOT_FOUND');
+
+  // Clamping > 50 to 50
+  const manyScores = Array.from({ length: 56 }, (_, idx) => ({
+    id: `SCR-BULK-${idx}`,
+    gameSlug: 'dionaea-strike',
+    playerName: `Bulk${idx}`,
+    playerEmail: `bulk${idx}@example.com`,
+    score: 1000 + idx,
+    createdAt: '2026-03-01T00:00:00.000Z',
+  }));
+  await store.setJSON('game-scores', manyScores);
+  const clampedGet = await call('/api/games/dionaea-strike/scores?limit=99', { headers: playerHeaders });
+  assert.equal(clampedGet.status, 200);
+  const clampedJson = await clampedGet.json();
+  assert.equal(clampedJson.scores.length, 50);
+  assert.equal(clampedJson.scores[0].score, 1055);
+  assert.equal(clampedJson.scores[0].difficulty, 'normal');
+});
