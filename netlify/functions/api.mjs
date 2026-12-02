@@ -85,6 +85,16 @@ import {
   isManagedMediaReferenced,
 } from '../../server/src/utils/media-cleanup.js';
 import { resolveOrderItems } from '../../server/src/utils/order-pricing.js';
+import {
+  applyVisitIncrement,
+  buildAdminVisitStats,
+  buildPublicVisitSummary,
+  buildVisitCookie,
+  createVisitorFingerprint,
+  hasActiveVisitCookie,
+  isAutomatedVisit,
+  normalizeVisitRecord,
+} from '../../server/src/utils/visit-analytics.js';
 
 export const config = { path: '/api/*' };
 
@@ -258,24 +268,80 @@ function pruneLoginThrottle(map, now) {
   return next;
 }
 
-async function readVisitCount(store) {
+async function readVisitRecord(store, now = new Date()) {
   const entry = await store.getWithMetadata(KEYS.visits, { type: 'json', consistency: 'strong' });
-  return Number.isSafeInteger(entry?.data?.count) && entry.data.count >= 0 ? entry.data.count : 0;
+  return normalizeVisitRecord(entry?.data, now);
 }
 
-async function incrementVisitCount(store) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const current = await store.getWithMetadata(KEYS.visits, { type: 'json', consistency: 'strong' });
-    if (!current) {
-      const created = await store.setJSON(KEYS.visits, { count: 1 }, { onlyIfNew: true });
-      if (created.modified) return 1;
-      continue;
-    }
-    const count = Number.isSafeInteger(current.data?.count) && current.data.count >= 0 ? current.data.count : 0;
-    const updated = await store.setJSON(KEYS.visits, { count: count + 1 }, { onlyIfMatch: current.etag });
-    if (updated.modified) return count + 1;
+async function recordVisit(store, { request, envConfig, accountOverride, https }) {
+  const now = new Date();
+  const ua = request.headers.get('user-agent') || '';
+  const secPurpose = request.headers.get('sec-purpose') || '';
+  const purpose = request.headers.get('purpose') || '';
+  const xPurpose = request.headers.get('x-purpose') || '';
+
+  if (isAutomatedVisit({ userAgent: ua, secPurpose, purpose, xPurpose })) {
+    const current = await readVisitRecord(store, now);
+    return {
+      summary: buildPublicVisitSummary(current, { now, counted: false, reason: 'bot' }),
+      cookie: null,
+    };
   }
-  throw new Error('No se pudo actualizar el contador de visitas.');
+
+  const adminUser = resolveNetlifyAdminUser(request, envConfig, accountOverride);
+  if (adminUser) {
+    const current = await readVisitRecord(store, now);
+    return {
+      summary: buildPublicVisitSummary(current, { now, counted: false, reason: 'admin' }),
+      cookie: null,
+    };
+  }
+
+  const cookieHeader = request.headers.get('cookie') || '';
+  if (hasActiveVisitCookie(cookieHeader, now.getTime())) {
+    const current = await readVisitRecord(store, now);
+    return {
+      summary: buildPublicVisitSummary(current, { now, counted: false, reason: 'session-active' }),
+      cookie: null,
+    };
+  }
+
+  const todayDate = getArgentinaDateKey(now);
+  const salt = envConfig.ADMIN_SESSION_SECRET || envConfig.USER_SESSION_SECRET || 'ct-visit-salt';
+  const fingerprint = createVisitorFingerprint({
+    ip: getClientIp(request),
+    userAgent: ua,
+    dateKey: todayDate,
+    salt,
+  });
+
+  const outcome = await updateJsonBlob(store, KEYS.visits, { count: 0, daily: {}, recentVisitors: {} }, (current) => {
+    const applied = applyVisitIncrement(current, { now, fingerprint });
+    if (!applied.counted) {
+      return { response: applied };
+    }
+    return { value: applied.record, result: applied };
+  });
+
+  if (outcome.response) {
+    return {
+      summary: buildPublicVisitSummary(outcome.response.record, {
+        now,
+        counted: false,
+        reason: outcome.response.reason,
+      }),
+      cookie: buildVisitCookie({ dateKey: todayDate, timestampMs: now.getTime(), secure: https }),
+    };
+  }
+
+  return {
+    summary: buildPublicVisitSummary(outcome.result.record, {
+      now,
+      counted: true,
+      reason: 'counted',
+    }),
+    cookie: buildVisitCookie({ dateKey: todayDate, timestampMs: now.getTime(), secure: https }),
+  };
 }
 
 function isSameOriginRequest(request, url) {
@@ -508,6 +574,10 @@ export function createApiHandler({
   const checkOrdersLimit = createMemoryLimiter({
     windowMs: rateLimits.ordersWindowMs ?? 5 * 60_000,
     max: rateLimits.ordersMax ?? 15,
+  });
+  const checkVisitsLimit = createMemoryLimiter({
+    windowMs: rateLimits.visitsWindowMs ?? 60_000,
+    max: rateLimits.visitsMax ?? 20,
   });
   const checkAssistantLimit = createMemoryLimiter({
     windowMs: rateLimits.assistantWindowMs ?? 10 * 60_000,
@@ -1062,7 +1132,8 @@ export function createApiHandler({
 
       if (path === '/api/visits') {
         if (method === 'GET') {
-          return jsonResponse({ count: await readVisitCount(store) });
+          const visitRecord = await readVisitRecord(store);
+          return jsonResponse(buildPublicVisitSummary(visitRecord, { counted: false }));
         }
         if (method === 'POST') {
           if (!isSameOriginRequest(request, url)) {
@@ -1071,7 +1142,23 @@ export function createApiHandler({
           if (request.headers.get('x-counter-request') !== '1') {
             return errorResponse(400, 'INVALID_REQUEST', 'Solicitud de contador inválida.');
           }
-          return jsonResponse({ count: await incrementVisitCount(store) });
+          const retryAfter = checkVisitsLimit(getClientIp(request));
+          if (retryAfter > 0) {
+            return jsonResponse(
+              {
+                error: {
+                  code: 'RATE_LIMIT_EXCEEDED',
+                  message: 'Demasiadas consultas en poco tiempo. Esperá unos segundos y volvé a intentarlo.',
+                },
+              },
+              429,
+              { 'Retry-After': String(retryAfter) },
+            );
+          }
+
+          const accountOverride = await readJsonBlob(store, KEYS.adminAccount, null);
+          const { summary, cookie } = await recordVisit(store, { request, envConfig, accountOverride, https });
+          return jsonResponse(summary, 200, {}, cookie ? [cookie] : []);
         }
       }
 
@@ -1581,8 +1668,8 @@ export function createApiHandler({
         }
 
         if (path === '/api/admin/overview' && method === 'GET') {
-          const [visitsCount, allProducts, allGallery, allGames, allOrders, allUsers, settings] = await Promise.all([
-            readVisitCount(store),
+          const [visitRecord, allProducts, allGallery, allGames, allOrders, allUsers, settings] = await Promise.all([
+            readVisitRecord(store),
             loadProducts(store),
             loadGallery(store),
             loadGames(store),
@@ -1590,10 +1677,11 @@ export function createApiHandler({
             loadRegisteredUsers(store),
             loadMergedSettings(store),
           ]);
+          const visitStats = buildAdminVisitStats(visitRecord);
 
           return jsonResponse({
             data: {
-              visitsCount,
+              ...visitStats,
               productsTotal: allProducts.length,
               activeProducts: allProducts.filter((item) => item.isActive !== false).length,
               galleryTotal: allGallery.filter((item) => item.isActive !== false).length,

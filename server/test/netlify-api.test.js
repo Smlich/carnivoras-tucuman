@@ -1042,3 +1042,120 @@ test('GET y POST /api/games/:slug/scores en Netlify manejan difficulty, petId tu
   assert.equal(clampedJson.scores[0].score, 1055);
   assert.equal(clampedJson.scores[0].difficulty, 'normal');
 });
+
+test('/api/visits en Netlify filtra bots y admin, deduplica por cookie/huella y alimenta el resumen diario', async () => {
+  const store = createFakeStore();
+  const handler = createApiHandler({
+    getSiteStore: () => store,
+    getMediaStore: () => store,
+    env: (key) => testEnv[key],
+    rateLimits: { visitsMax: 5 },
+  });
+
+  async function call(path, options = {}) {
+    return handler(new Request(`${ORIGIN}${path}`, {
+      method: options.method || 'GET',
+      headers: options.headers || {},
+    }));
+  }
+
+  // 1. Lectura inicial sin registrar visita
+  const initialGet = await call('/api/visits');
+  assert.equal(initialGet.status, 200);
+  assert.equal((await initialGet.json()).count, 0);
+
+  // 2. Exige cabecera X-Counter-Request
+  const invalidPost = await call('/api/visits', { method: 'POST' });
+  assert.equal(invalidPost.status, 400);
+
+  // 3. Visita real desde navegador cuenta 1 vez y devuelve cookie ct_visit_v1
+  const humanHeaders = {
+    'x-counter-request': '1',
+    'x-nf-client-connection-ip': '190.10.20.30',
+    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+  };
+  const firstVisit = await call('/api/visits', { method: 'POST', headers: humanHeaders });
+  assert.equal(firstVisit.status, 200);
+  const firstBody = await firstVisit.json();
+  assert.equal(firstBody.count, 1);
+  assert.equal(firstBody.todayCount, 1);
+  assert.equal(firstBody.counted, true);
+  const setCookie = firstVisit.headers.get('set-cookie') || '';
+  assert.match(setCookie, /ct_visit_v1=/);
+  const visitCookie = setCookie.split(';')[0];
+
+  // 4. Reintento dentro de la ventana de 30 min con cookie no vuelve a incrementar
+  const repeatCookie = await call('/api/visits', {
+    method: 'POST',
+    headers: { ...humanHeaders, cookie: visitCookie },
+  });
+  const repeatCookieBody = await repeatCookie.json();
+  assert.equal(repeatCookieBody.count, 1);
+  assert.equal(repeatCookieBody.counted, false);
+  assert.equal(repeatCookieBody.reason, 'session-active');
+
+  // 5. Ventana incógnito desde misma IP+UA tampoco infla el contador
+  const incognitoRepeat = await call('/api/visits', { method: 'POST', headers: humanHeaders });
+  const incognitoBody = await incognitoRepeat.json();
+  assert.equal(incognitoBody.count, 1);
+  assert.equal(incognitoBody.counted, false);
+  assert.equal(incognitoBody.reason, 'recent-visit');
+
+  // 6. Bots / crawlers / prefetches no cuentan
+  const botVisit = await call('/api/visits', {
+    method: 'POST',
+    headers: {
+      'x-counter-request': '1',
+      'x-nf-client-connection-ip': '66.249.66.1',
+      'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    },
+  });
+  const botBody = await botVisit.json();
+  assert.equal(botBody.count, 1);
+  assert.equal(botBody.counted, false);
+  assert.equal(botBody.reason, 'bot');
+
+  // 7. Otro visitante real sí incrementa a 2
+  const secondHuman = await call('/api/visits', {
+    method: 'POST',
+    headers: {
+      'x-counter-request': '1',
+      'x-nf-client-connection-ip': '181.45.99.12',
+      'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1',
+    },
+  });
+  const secondBody = await secondHuman.json();
+  assert.equal(secondBody.count, 2);
+  assert.equal(secondBody.todayCount, 2);
+  assert.equal(secondBody.counted, true);
+
+  // 8. Admin con sesión activa no infla el contador público
+  const adminToken = createAdminToken({ email: testEnv.ADMIN_EMAIL, name: 'Admin' }, ADMIN_SECRET);
+  const adminVisit = await call('/api/visits', {
+    method: 'POST',
+    headers: {
+      'x-counter-request': '1',
+      'x-nf-client-connection-ip': '200.1.2.3',
+      'user-agent': 'Mozilla/5.0 Chrome/131.0.0.0',
+      cookie: `ct_admin_session=${adminToken}`,
+    },
+  });
+  const adminVisitBody = await adminVisit.json();
+  assert.equal(adminVisitBody.count, 2);
+  assert.equal(adminVisitBody.counted, false);
+  assert.equal(adminVisitBody.reason, 'admin');
+
+  // 9. Overview Admin incluye total, hoy, últimos 7 días e historial diario
+  const overviewRes = await call('/api/admin/overview', {
+    headers: { cookie: `ct_admin_session=${adminToken}` },
+  });
+  assert.equal(overviewRes.status, 200);
+  const overviewJson = await overviewRes.json();
+  assert.equal(overviewJson.data.visitsCount, 2);
+  assert.equal(overviewJson.data.visitsToday, 2);
+  assert.equal(overviewJson.data.visitsLast7Days, 2);
+  assert.equal(overviewJson.data.visitsDaily.length, 7);
+  assert.equal(overviewJson.data.visitsDaily[6].label, 'Hoy');
+  assert.equal(overviewJson.data.visitsDaily[6].count, 2);
+});
+

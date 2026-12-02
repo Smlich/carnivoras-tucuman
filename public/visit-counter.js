@@ -1,78 +1,232 @@
-const storageKey = 'carnivoras-tucuman:visit-count:v1';
-const counterSelector = '[data-visit-counter]';
+const STORAGE_KEY = 'carnivoras-tucuman:visit-session:v2';
+const LEGACY_STORAGE_KEY = 'carnivoras-tucuman:visit-count:v1';
+const COUNTER_SELECTOR = '[data-visit-counter]';
+const VISIT_WINDOW_MS = 30 * 60 * 1000;
+const COUNT_ANIMATION_MS = 420;
+
+const numberFormatter = new Intl.NumberFormat('es-AR');
 
 function formatCount(count) {
-  return new Intl.NumberFormat('es-AR').format(count);
+  return numberFormatter.format(count);
 }
 
-function updateCounter(element, count, caption) {
-  const value = element.querySelector('[data-visit-count]');
-  const note = element.querySelector('[data-visit-caption]');
-
-  if (value) value.textContent = count === null ? '—' : formatCount(count);
-  if (note && caption) note.textContent = caption;
+function prefersReducedMotion() {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function getSavedCount() {
+function readStoredState() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-    return Number.isSafeInteger(saved?.count) && saved.count >= 0 ? saved.count : null;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Number.isSafeInteger(parsed.count) && parsed.count >= 0) {
+        return {
+          count: parsed.count,
+          todayCount: Number.isSafeInteger(parsed.todayCount) && parsed.todayCount >= 0 ? parsed.todayCount : 0,
+          last7DaysCount: Number.isSafeInteger(parsed.last7DaysCount) && parsed.last7DaysCount >= 0 ? parsed.last7DaysCount : 0,
+          lastCountedAt: Number.isFinite(parsed.lastCountedAt) ? parsed.lastCountedAt : 0,
+          cachedAt: Number.isFinite(parsed.cachedAt) ? parsed.cachedAt : 0,
+        };
+      }
+    }
   } catch {
-    return null;
+    // Ignore storage access errors in restricted browsing modes.
+  }
+
+  try {
+    const legacy = JSON.parse(window.sessionStorage.getItem(LEGACY_STORAGE_KEY) || 'null');
+    if (legacy && Number.isSafeInteger(legacy.count) && legacy.count >= 0) {
+      return {
+        count: legacy.count,
+        todayCount: 0,
+        last7DaysCount: 0,
+        lastCountedAt: Date.now(),
+        cachedAt: Date.now(),
+      };
+    }
+  } catch {
+    // Ignore legacy storage read errors.
+  }
+
+  return null;
+}
+
+function writeStoredState(nextState) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+  } catch {
+    // Fallback to in-page display only.
   }
 }
 
-function saveCount(count) {
-  try {
-    sessionStorage.setItem(storageKey, JSON.stringify({ count }));
-  } catch {
-    // The current page still displays the count when browser storage is disabled.
+function hasRecentVisit(storedState, nowMs = Date.now()) {
+  return Boolean(storedState?.lastCountedAt && (nowMs - storedState.lastCountedAt) < VISIT_WINDOW_MS);
+}
+
+function formatLiveCaption(summary) {
+  if (Number.isSafeInteger(summary?.todayCount) && summary.todayCount > 0) {
+    return `${formatCount(summary.todayCount)} hoy · visitas reales`;
   }
+  return 'visitas reales del vivero';
+}
+
+function renderCounter(element, count, caption, state, { animate = false } = {}) {
+  const valueEl = element.querySelector('[data-visit-count]');
+  const noteEl = element.querySelector('[data-visit-caption]');
+
+  if (state) {
+    element.dataset.visitState = state;
+  } else {
+    delete element.dataset.visitState;
+  }
+
+  if (noteEl && caption) {
+    noteEl.textContent = caption;
+  }
+
+  if (!valueEl) return;
+
+  if (count === null || !Number.isSafeInteger(count) || count < 0) {
+    valueEl.textContent = '—';
+    return;
+  }
+
+  const prevTarget = Number(valueEl.dataset.targetCount);
+  valueEl.dataset.targetCount = String(count);
+
+  if (!animate || prefersReducedMotion() || count === 0 || prevTarget === count || typeof window.requestAnimationFrame !== 'function') {
+    valueEl.textContent = formatCount(count);
+    return;
+  }
+
+  const startValue = Number.isFinite(prevTarget) && prevTarget >= 0 && prevTarget < count
+    ? prevTarget
+    : Math.max(0, count - Math.min(28, Math.ceil(count * 0.12)));
+  const startTime = performance.now();
+
+  function step(now) {
+    const progress = Math.min(1, (now - startTime) / COUNT_ANIMATION_MS);
+    const eased = 1 - ((1 - progress) ** 3);
+    const currentValue = Math.round(startValue + (count - startValue) * eased);
+    valueEl.textContent = formatCount(currentValue);
+    if (progress < 1) {
+      window.requestAnimationFrame(step);
+    } else {
+      valueEl.textContent = formatCount(count);
+    }
+  }
+
+  window.requestAnimationFrame(step);
 }
 
 function getEndpoint(element) {
   return element.dataset.visitEndpoint || '/api/visits';
 }
 
-async function requestCount(element) {
+async function fetchVisitSummary(element, { register = false } = {}) {
   const response = await fetch(getEndpoint(element), {
-    method: 'POST',
-    headers: { 'X-Counter-Request': '1' },
+    method: register ? 'POST' : 'GET',
+    headers: register ? { 'X-Counter-Request': '1' } : undefined,
     cache: 'no-store',
+    credentials: 'same-origin',
   });
-  if (!response.ok) throw new Error('The shared visit counter is unavailable.');
-  return response.json();
+  if (!response.ok) {
+    throw new Error('The shared visit counter is unavailable.');
+  }
+  const result = await response.json();
+  if (!Number.isSafeInteger(result?.count) || result.count < 0) {
+    throw new Error('The visit counter returned an invalid count.');
+  }
+  return result;
 }
 
-async function loadSharedCount(element) {
-  const savedCount = getSavedCount();
-  if (savedCount !== null) {
-    updateCounter(element, savedCount, 'total compartido · una visita por sesión');
-    return;
+function isAutomatedClient() {
+  return typeof navigator !== 'undefined' && navigator.webdriver === true;
+}
+
+function waitUntilPageVisible() {
+  if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    function handleVisibility() {
+      if (document.visibilityState === 'visible') {
+        document.removeEventListener('visibilitychange', handleVisibility);
+        resolve();
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility);
+  });
+}
+
+async function syncCounter(element) {
+  const stored = readStoredState();
+  if (stored !== null) {
+    renderCounter(element, stored.count, 'sincronizando visitas…', 'cached', { animate: false });
   }
 
-  try {
-    const result = await requestCount(element);
-    if (!Number.isSafeInteger(result.count) || result.count < 0) throw new Error('The visit counter returned an invalid count.');
+  const readOnlyClient = isAutomatedClient();
+  if (!readOnlyClient) {
+    await waitUntilPageVisible();
+  }
 
-    saveCount(result.count);
-    updateCounter(element, result.count, 'total compartido · una visita por sesión');
+  const freshStored = readStoredState();
+  const shouldRegister = !readOnlyClient && !hasRecentVisit(freshStored);
+
+  try {
+    const summary = await fetchVisitSummary(element, { register: shouldRegister });
+    const nowMs = Date.now();
+    const prevLastCounted = freshStored?.lastCountedAt || 0;
+    const nextLastCounted = summary.counted || summary.reason === 'session-active' || summary.reason === 'recent-visit'
+      ? Math.max(prevLastCounted, nowMs)
+      : prevLastCounted;
+
+    writeStoredState({
+      count: summary.count,
+      todayCount: summary.todayCount ?? 0,
+      last7DaysCount: summary.last7DaysCount ?? 0,
+      lastCountedAt: nextLastCounted,
+      cachedAt: nowMs,
+    });
+
+    renderCounter(element, summary.count, formatLiveCaption(summary), 'live', { animate: true });
   } catch {
-    updateCounter(element, null, 'contador temporalmente no disponible');
+    if (freshStored !== null) {
+      renderCounter(element, freshStored.count, 'último registro guardado', 'cached', { animate: false });
+    } else {
+      renderCounter(element, null, 'contador temporalmente no disponible', 'offline', { animate: false });
+    }
+  }
+}
+
+function handleCrossTabStorage(event) {
+  if (event.key !== STORAGE_KEY || !event.newValue) return;
+  try {
+    const parsed = JSON.parse(event.newValue);
+    if (!Number.isSafeInteger(parsed?.count) || parsed.count < 0) return;
+    document.querySelectorAll(COUNTER_SELECTOR).forEach((element) => {
+      renderCounter(element, parsed.count, formatLiveCaption(parsed), 'live', { animate: false });
+    });
+  } catch {
+    // Ignore malformed cross-tab payloads.
   }
 }
 
 function initializeCounter(element) {
   if (element.dataset.initialized) return;
   element.dataset.initialized = 'true';
-  loadSharedCount(element);
+  syncCounter(element);
 }
 
 function initializeCounters() {
-  const counters = document.querySelectorAll(counterSelector);
+  const counters = document.querySelectorAll(COUNTER_SELECTOR);
   counters.forEach(initializeCounter);
   if (counters.length) observer.disconnect();
 }
+
+window.addEventListener('storage', handleCrossTabStorage);
 
 const observer = new MutationObserver(initializeCounters);
 observer.observe(document.documentElement, { childList: true, subtree: true });

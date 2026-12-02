@@ -2350,14 +2350,44 @@ h2 em {
   font-family: var(--font-display);
   font-size: 21px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .visit-counter__caption {
   grid-column: 2 / -1;
   align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: #a9c2aa;
   font-size: 11px;
   text-align: left;
+}
+
+.visit-counter__caption::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .55;
+  flex-shrink: 0;
+}
+
+.visit-counter[data-visit-state="live"] .visit-counter__caption::before {
+  background: var(--lime);
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(183, 244, 62, .22);
+}
+
+.visit-counter[data-visit-state="cached"] .visit-counter__caption::before {
+  background: var(--dew);
+  opacity: .9;
+}
+
+.visit-counter[data-visit-state="offline"] .visit-counter__caption::before {
+  background: var(--crimson);
+  opacity: .85;
 }
 
 /* AVISO EN VIVO Y CARRITO LATERAL */

@@ -13,6 +13,14 @@ const siteMetricSchema = new mongoose.Schema({
     default: 0,
     min: 0,
   },
+  daily: {
+    type: mongoose.Schema.Types.Mixed,
+    default: () => ({}),
+  },
+  recentVisitors: {
+    type: mongoose.Schema.Types.Mixed,
+    default: () => ({}),
+  },
 }, {
   timestamps: true,
   versionKey: false,

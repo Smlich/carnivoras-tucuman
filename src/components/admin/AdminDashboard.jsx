@@ -164,9 +164,11 @@ export default function AdminDashboard() {
                 <h1 id="overview-title" className="visually-hidden">Resumen general del sitio</h1>
                 <div className="admin-kpi-grid">
                   <article className="admin-kpi">
-                    <span>Visitas compartidas</span>
-                    <strong>{data.overview?.visitsCount ?? 0}</strong>
-                    <small>Acumuladas del vivero</small>
+                    <span>Visitas reales</span>
+                    <strong>{new Intl.NumberFormat('es-AR').format(data.overview?.visitsCount ?? 0)}</strong>
+                    <small>
+                      Hoy: {new Intl.NumberFormat('es-AR').format(data.overview?.visitsToday ?? 0)} · 7 días: {new Intl.NumberFormat('es-AR').format(data.overview?.visitsLast7Days ?? 0)}
+                    </small>
                   </article>
                   <article className="admin-kpi">
                     <span>Productos en catálogo</span>
@@ -193,6 +195,42 @@ export default function AdminDashboard() {
                     </small>
                   </article>
                 </div>
+
+                {Array.isArray(data.overview?.visitsDaily) && data.overview.visitsDaily.length > 0 && (() => {
+                  const maxDaily = Math.max(1, ...data.overview.visitsDaily.map((item) => item.count || 0));
+                  return (
+                    <div className="admin-panel admin-visits-panel">
+                      <div className="admin-panel__head">
+                        <div>
+                          <h2>Visitas reales (últimos 7 días)</h2>
+                          <p>Sesiones únicas en hora de Tucumán (sin bots, prerenders ni cuentas de administrador).</p>
+                        </div>
+                        <span className="admin-tag">
+                          Total 7 días: {new Intl.NumberFormat('es-AR').format(data.overview.visitsLast7Days ?? 0)}
+                        </span>
+                      </div>
+                      <div className="admin-visits-chart" role="list" aria-label="Visitas por día en los últimos 7 días">
+                        {data.overview.visitsDaily.map((day) => {
+                          const heightPct = day.count > 0 ? Math.max(12, Math.round((day.count / maxDaily) * 100)) : 4;
+                          return (
+                            <div className="admin-visits-bar" role="listitem" key={day.date}>
+                              <strong className="admin-visits-bar__count">
+                                {new Intl.NumberFormat('es-AR').format(day.count)}
+                              </strong>
+                              <div className="admin-visits-bar__track" aria-hidden="true">
+                                <span
+                                  className={'admin-visits-bar__fill' + (day.label === 'Hoy' ? ' is-today' : '')}
+                                  style={{ height: `${heightPct}%` }}
+                                />
+                              </div>
+                              <span className="admin-visits-bar__label">{day.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div className="admin-panel admin-oauth-status">
                   <h2>Acceso y registro de clientes</h2>

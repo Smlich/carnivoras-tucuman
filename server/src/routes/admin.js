@@ -36,6 +36,7 @@ import { OrderInquiry } from '../models/OrderInquiry.js';
 import { Product } from '../models/Product.js';
 import { SiteMetric } from '../models/SiteMetric.js';
 import { SiteSettings } from '../models/SiteSettings.js';
+import { buildAdminVisitStats } from '../utils/visit-analytics.js';
 import {
   adminAccountUpdateSchema,
   adminLoginSchema,
@@ -402,9 +403,10 @@ export function createAdminRouter({ auth = null, appEnv = env, fetchImpl = globa
 
   router.get('/overview', async (request, response) => {
     if (!isDatabaseConnected()) {
+      const visitStats = buildAdminVisitStats(null);
       return response.status(200).json({
         data: {
-          visitsCount: 0,
+          ...visitStats,
           productsTotal: defaultAdminProducts.length,
           activeProducts: defaultAdminProducts.length,
           galleryTotal: defaultGalleryItems.length,
@@ -436,10 +438,11 @@ export function createAdminRouter({ auth = null, appEnv = env, fetchImpl = globa
     const effGalleryTotal = (await GalleryItem.countDocuments()) > 0 ? galleryCount : defaultGalleryItems.length;
     const effGamesTotal = gameCount > 0 ? gameCount : defaultAdminGames.length;
     const mergedSettings = settingsDoc?.settings ? { ...defaultSiteSettings, ...settingsDoc.settings } : defaultSiteSettings;
+    const visitStats = buildAdminVisitStats(metricDoc);
 
     return response.status(200).json({
       data: {
-        visitsCount: metricDoc?.count ?? 0,
+        ...visitStats,
         productsTotal: effProductsTotal,
         activeProducts: effActiveProducts,
         galleryTotal: effGalleryTotal,
