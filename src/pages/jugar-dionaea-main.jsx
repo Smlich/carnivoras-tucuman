@@ -31,7 +31,7 @@ function GameAccessGate({ children }) {
 
   if (isLoading || isAdminLoading) {
     return (
-      <main className="min-h-dvh grid place-items-center bg-[#08101C] text-slate-100 p-6 text-center">
+      <main className="min-h-dvh grid place-items-center bg-[#040c0a] text-slate-100 p-6 text-center">
         <div className="space-y-3 max-w-md">
           <p className="text-sm font-mono uppercase tracking-widest text-lime-300">Carnívoras Tucumán</p>
           <h1 className="text-2xl font-display font-extrabold">Comprobando tu acceso…</h1>
@@ -48,8 +48,8 @@ function GameAccessGate({ children }) {
     const anyAuthAvailable = googleAvailable || facebookAvailable || emailAvailable;
 
     return (
-      <main className="min-h-dvh grid place-items-center bg-[#08101C] text-slate-100 p-6">
-        <section className="w-full max-w-md rounded-2xl border-2 border-lime-300/30 bg-[#0d1a2c] p-7 text-center shadow-2xl space-y-4">
+      <main className="min-h-dvh grid place-items-center bg-[#040c0a] text-slate-100 p-6">
+        <section className="w-full max-w-md rounded-2xl border border-lime-400/30 bg-gradient-to-b from-[#0b1c19] to-[#05100e] p-7 text-center shadow-[0_10px_0_#030807,0_24px_56px_rgba(0,0,0,0.6)] space-y-4">
           <p className="text-xs font-mono uppercase tracking-widest text-lime-300">Zona de juegos gratis</p>
           <h1 className="text-2xl font-display font-extrabold text-white">Dionaea Strike</h1>
           <p className="text-sm text-slate-300 leading-relaxed">

@@ -175,7 +175,7 @@ export const GameHud = memo(function GameHud({
           <div className="flex flex-col gap-1 sm:gap-1.5 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
               {/* Vitality Chip */}
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg bg-[#0B1422]/86 border border-[#090D16] shadow-[0_2px_0_#090D16]">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg ds-hud-chip">
                 <div className="flex items-center gap-0.5" aria-label={`Salud ${hud.hp} de ${hud.maxHp}`}>
                   {Array.from({ length: hud.maxHp }).map((_, idx) => {
                     const state =
@@ -187,7 +187,7 @@ export const GameHud = memo(function GameHud({
                     return <VitalityLeafSocket key={idx} state={state} />;
                   })}
                 </div>
-                <span className="text-[11px] sm:text-xs font-display font-extrabold tabular-nums text-white pl-1 border-l border-slate-700/80">
+                <span className="text-[11px] sm:text-xs font-display font-extrabold tabular-nums text-white pl-1 border-l border-lime-400/25">
                   {hud.hp}/{hud.maxHp}
                 </span>
               </div>
@@ -220,7 +220,7 @@ export const GameHud = memo(function GameHud({
 
               {/* Active-Only Carnivorous Evolutions Chip */}
               <div
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 sm:py-1 rounded-lg bg-[#0B1422]/86 border border-[#090D16] shadow-[0_2px_0_#090D16]"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 sm:py-1 rounded-lg ds-hud-chip"
                 aria-label="Niveles de mutaciones carnívoras"
               >
                 {activeSpeciesIds.map((id) => {
@@ -361,8 +361,8 @@ export const GameHud = memo(function GameHud({
           <div className="flex flex-col items-end gap-1 sm:gap-1.5 shrink-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div
-                className={`flex flex-col items-end px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-[#0B1422]/86 border shadow-[0_2px_0_#090D16] ${
-                  hud.isNewHighScore ? 'border-amber-400/80' : 'border-[#090D16]'
+                className={`flex flex-col items-end px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg ds-hud-chip ${
+                  hud.isNewHighScore ? '!border-amber-400/85' : ''
                 }`}
               >
                 <div className="flex items-center gap-1.5 leading-tight">
@@ -437,7 +437,7 @@ export const GameHud = memo(function GameHud({
                     {...makeButtonHandlers(onToggleFullscreen)}
                     aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
                     title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
-                    className="touch-manipulation w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-[#0B1422]/86 border border-[#090D16] shadow-[0_2px_0_#090D16] flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"
+                    className="touch-manipulation w-8 h-8 sm:w-7 sm:h-7 rounded-md ds-hud-chip flex items-center justify-center text-lime-200 hover:text-white cursor-pointer"
                   >
                     {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
                   </button>
@@ -448,9 +448,9 @@ export const GameHud = memo(function GameHud({
                   {...makeButtonHandlers(onToggleMute)}
                   aria-label={muted ? 'Activar sonido (M)' : 'Silenciar sonido (M)'}
                   title={muted ? 'Activar sonido [M]' : 'Silenciar [M]'}
-                  className="touch-manipulation w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-[#0B1422]/86 border border-[#090D16] shadow-[0_2px_0_#090D16] flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"
+                  className="touch-manipulation w-8 h-8 sm:w-7 sm:h-7 rounded-md ds-hud-chip flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
                 >
-                  {muted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5" />}
+                  {muted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-lime-300" />}
                 </button>
                 <button
                   type="button"
@@ -458,7 +458,7 @@ export const GameHud = memo(function GameHud({
                   {...makeButtonHandlers(onRestart)}
                   aria-label="Reiniciar partida (R)"
                   title="Reiniciar [R]"
-                  className="touch-manipulation w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-[#0B1422]/86 border border-[#090D16] shadow-[0_2px_0_#090D16] flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"
+                  className="touch-manipulation w-8 h-8 sm:w-7 sm:h-7 rounded-md ds-hud-chip flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -468,7 +468,7 @@ export const GameHud = memo(function GameHud({
                   {...makeButtonHandlers(onPause)}
                   aria-label={`Pausar juego (${prompts.pauseShort})`}
                   title={`Pausa [${prompts.pauseShort}]`}
-                  className="touch-manipulation min-w-8 h-8 sm:h-7 px-1.5 rounded-md bg-[#0B1422]/86 border border-[#090D16] shadow-[0_2px_0_#090D16] inline-flex items-center justify-center gap-1 text-slate-200 hover:bg-slate-800 cursor-pointer"
+                  className="touch-manipulation min-w-8 h-8 sm:h-7 px-1.5 rounded-md ds-hud-chip inline-flex items-center justify-center gap-1 text-slate-200 hover:text-white cursor-pointer"
                 >
                   <Pause className="w-3.5 h-3.5" />
                   {isXbox && <span className="hidden sm:inline text-[9px] font-mono font-bold text-slate-300">☰</span>}
@@ -708,8 +708,8 @@ export const GameHud = memo(function GameHud({
           <div
             aria-label={`Habilidad principal automática ${hud.apexFusionAutoName ?? primarySp.name}`}
             title={`Principal (Auto-Disparo): ${hud.apexFusionAutoName ?? primarySp.name}`}
-            className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B1422]/88 border shadow-[0_2px_0_#090D16] ${
-              hud.isSuperSaiyanFusion ? 'border-amber-400/80' : 'border-[#090D16]'
+            className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ds-hud-chip ${
+              hud.isSuperSaiyanFusion ? '!border-amber-400/85' : ''
             }`}
           >
             <SpeciesEmblem

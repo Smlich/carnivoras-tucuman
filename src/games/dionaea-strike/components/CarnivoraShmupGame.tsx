@@ -1524,10 +1524,10 @@ export function CarnivoraShmupGame({
               />
             )}
 
-            {/* Measured editorial scrim keeping left UI >= 4.5:1 while letting protagonist biplane shine brightly on right */}
+            {/* Measured bio-avionics scrim keeping left UI >= 4.5:1 while letting protagonist biplane shine brightly on right */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#070E1A]/90 via-[#091220]/78 to-[#070E1A]/94 lg:bg-gradient-to-r lg:from-[#070E1A]/95 lg:via-[#081220]/76 lg:via-[46%] lg:to-transparent"
+              className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#040f0c]/92 via-[#061512]/80 to-[#040c0a]/94 lg:bg-gradient-to-r lg:from-[#040f0c]/96 lg:via-[#061512]/78 lg:via-[46%] lg:to-transparent"
             />
 
             {/* Top Utility Bar: Xbox Detection Banner + Audio Toggle */}
@@ -1553,9 +1553,9 @@ export function CarnivoraShmupGame({
                   <button
                     type="button"
                     onClick={() => setShowAdmin(true)}
-                    className="hidden [@media(max-height:540px)]:inline-flex touch-manipulation items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0F172A]/95 hover:bg-[#1E293B] text-slate-100 text-xs font-semibold border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] cursor-pointer"
+                    className="hidden [@media(max-height:540px)]:inline-flex touch-manipulation items-center gap-1.5 px-2.5 py-1 rounded-xl ds-btn-ghost text-slate-100 text-xs font-semibold cursor-pointer"
                   >
-                    <Settings2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <Settings2 className="w-3.5 h-3.5 text-lime-400" />
                     <span>Admin</span>
                   </button>
                 )}
@@ -1569,7 +1569,7 @@ export function CarnivoraShmupGame({
                   }}
                   aria-expanded={showAudioPopover}
                   aria-label="Abrir menú de volumen de música y efectos"
-                  className="hidden [@media(max-height:540px)]:inline-flex touch-manipulation items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0F172A]/92 hover:bg-[#1E293B] text-slate-100 text-xs font-semibold border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] cursor-pointer"
+                  className="hidden [@media(max-height:540px)]:inline-flex touch-manipulation items-center gap-1.5 px-2.5 py-1 rounded-xl ds-btn-ghost text-slate-100 text-xs font-semibold cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 text-sky-400" />
                   <span>Volumen</span>
@@ -1583,12 +1583,12 @@ export function CarnivoraShmupGame({
                   }}
                   aria-label={muted ? 'Activar música y sonido' : 'Silenciar música y sonido'}
                   title="Silenciar / Activar Audio (M)"
-                  className="touch-manipulation inline-flex items-center gap-1.5 px-3 py-1.5 [@media(max-height:540px)]:py-1 rounded-xl bg-[#0F172A]/92 hover:bg-[#1E293B] text-slate-100 text-xs font-semibold border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] cursor-pointer"
+                  className="touch-manipulation inline-flex items-center gap-1.5 px-3 py-1.5 [@media(max-height:540px)]:py-1 rounded-xl ds-btn-ghost text-slate-100 text-xs font-semibold cursor-pointer"
                 >
                   {muted ? (
                     <VolumeX className="w-4 h-4 text-rose-400" />
                   ) : (
-                    <Volume2 className="w-4 h-4 text-emerald-400" />
+                    <Volume2 className="w-4 h-4 text-lime-400" />
                   )}
                   <span>{muted ? 'Audio Off' : 'Audio On'}</span>
                 </button>
@@ -1600,9 +1600,9 @@ export function CarnivoraShmupGame({
                     onClick={() => void handleToggleFullscreen()}
                     aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
                     title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
-                    className="touch-manipulation inline-flex items-center gap-1 px-2.5 py-1.5 [@media(max-height:540px)]:py-1 rounded-xl bg-[#0F172A]/92 hover:bg-[#1E293B] text-slate-100 text-xs font-semibold border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] cursor-pointer"
+                    className="touch-manipulation inline-flex items-center gap-1 px-2.5 py-1.5 [@media(max-height:540px)]:py-1 rounded-xl ds-btn-ghost text-slate-100 text-xs font-semibold cursor-pointer"
                   >
-                    <Maximize2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <Maximize2 className="w-3.5 h-3.5 text-lime-400" />
                   </button>
                 )}
 
@@ -1611,7 +1611,7 @@ export function CarnivoraShmupGame({
                   <div
                     role="region"
                     aria-label="Mezclador de volumen rápido"
-                    className="hidden [@media(max-height:540px)]:block absolute right-0 top-9 w-60 p-3 rounded-xl bg-[#0B1422]/96 border-2 border-[#090D16] shadow-[0_6px_0_#090D16] space-y-2.5 z-30"
+                    className="hidden [@media(max-height:540px)]:block absolute right-0 top-9 w-60 p-3 rounded-xl ds-modal space-y-2.5 z-30"
                   >
                     <label className="flex flex-col gap-1 text-[11px] font-semibold text-slate-200">
                       <div className="flex items-center justify-between">
@@ -1712,10 +1712,10 @@ export function CarnivoraShmupGame({
                 {/* Block 2: Co-Pilot Pet Hangar Deck (occupies right column on short landscape screens) */}
                 <div
                   data-testid="pet-hangar-panel"
-                  className="w-full max-w-2xl [@media(max-height:540px)]:row-span-2 rounded-2xl bg-[#091220]/90 border-2 border-[#050810] shadow-[0_6px_0_#050810] p-2.5 sm:p-3 [@media(max-height:540px)]:p-2 space-y-2 [@media(max-height:540px)]:space-y-1.5"
+                  className="w-full max-w-2xl [@media(max-height:540px)]:row-span-2 rounded-2xl ds-panel p-2.5 sm:p-3 [@media(max-height:540px)]:p-2 space-y-2 [@media(max-height:540px)]:space-y-1.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                    <div className="text-[11px] [@media(max-height:540px)]:text-[10px] font-display font-black uppercase tracking-wider text-sky-300">
+                    <div className="text-[11px] [@media(max-height:540px)]:text-[10px] font-display font-black uppercase tracking-wider text-lime-300">
                       Hangar de Mascotas Copiloto
                     </div>
                     <div className="text-[10px] font-semibold text-slate-300 shrink-0">
@@ -1773,10 +1773,10 @@ export function CarnivoraShmupGame({
                           }
                           className={`touch-manipulation overflow-hidden min-h-[44px] [@media(max-height:540px)]:min-h-[36px] flex items-center gap-1.5 sm:gap-2 px-2 py-1 rounded-xl border-2 text-left transition-colors ${
                             isSelected
-                              ? 'bg-[#122840] border-sky-400 text-white shadow-[0_3px_0_#050810] cursor-pointer'
+                              ? 'bg-[#0e302a] border-lime-400 text-white shadow-[inset_0_1px_0_rgba(183,244,62,0.28),0_3px_0_#030807] cursor-pointer'
                               : isPlayable
-                              ? 'bg-[#0C1829] border-[#050810] hover:border-slate-500 text-slate-100 cursor-pointer'
-                              : 'bg-[#0B1525] border-[#050810] text-slate-400 cursor-not-allowed'
+                              ? 'bg-[#071311]/95 border-[#17332c] hover:border-sky-400/60 text-slate-100 cursor-pointer'
+                              : 'bg-[#050d0c] border-[#112621] text-slate-400 cursor-not-allowed'
                           }`}
                         >
                           <div className="shrink-0">
@@ -1803,7 +1803,7 @@ export function CarnivoraShmupGame({
                   </div>
 
                   {/* Active Pet Combat Briefing Strip */}
-                  <div className="[@media(max-height:600px)]:hidden rounded-xl bg-[#0D1A2C] border border-slate-700/70 px-3 py-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3 text-[11px]">
+                  <div className="[@media(max-height:600px)]:hidden rounded-xl ds-recess px-3 py-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3 text-[11px]">
                     <div className="flex items-start gap-1.5 min-w-0">
                       <Shield className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
                       <div className="leading-snug min-w-0">
@@ -1832,7 +1832,7 @@ export function CarnivoraShmupGame({
                       type="button"
                       data-start="true"
                       onClick={handleStart}
-                      className="touch-manipulation w-full sm:w-auto [@media(max-height:540px)]:w-full min-h-[46px] [@media(max-height:540px)]:min-h-[40px] inline-flex items-center justify-center gap-2.5 px-6 py-2.5 [@media(max-height:540px)]:py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-display font-black text-sm sm:text-base tracking-wide border-2 border-[#050810] shadow-[0_4px_0_#050810] active:translate-y-0.5 transition-transform cursor-pointer whitespace-nowrap"
+                      className="touch-manipulation w-full sm:w-auto [@media(max-height:540px)]:w-full min-h-[46px] [@media(max-height:540px)]:min-h-[40px] inline-flex items-center justify-center gap-2.5 px-6 py-2.5 [@media(max-height:540px)]:py-1.5 rounded-xl ds-btn-ignition text-white font-display font-black text-sm sm:text-base tracking-wide active:translate-y-0.5 cursor-pointer whitespace-nowrap"
                     >
                       {isXbox && (
                         <span className="w-5 h-5 rounded-full bg-[#107C10] border border-emerald-200 text-[11px] font-mono font-black inline-flex items-center justify-center shadow-inner">
@@ -1847,9 +1847,9 @@ export function CarnivoraShmupGame({
                       <button
                         type="button"
                         onClick={() => setShowAdmin(true)}
-                        className="[@media(max-height:540px)]:hidden touch-manipulation inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A]/95 hover:bg-[#1E293B] text-slate-100 font-semibold text-xs sm:text-sm border-2 border-[#050810] shadow-[0_4px_0_#050810] transition-colors cursor-pointer whitespace-nowrap"
+                        className="[@media(max-height:540px)]:hidden touch-manipulation inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ds-btn-ghost text-slate-100 font-semibold text-xs sm:text-sm cursor-pointer whitespace-nowrap"
                       >
-                        <Settings2 className="w-4 h-4 text-emerald-400" />
+                        <Settings2 className="w-4 h-4 text-lime-400" />
                         <span>Administrar</span>
                       </button>
                     )}
@@ -1857,7 +1857,7 @@ export function CarnivoraShmupGame({
                     {/* Compact Inline Audio Mixer (Música & Efectos) */}
                     <div
                       data-testid="startup-volume-menu"
-                      className="flex-1 min-w-[230px] [@media(max-height:540px)]:hidden rounded-xl bg-[#091220]/90 border-2 border-[#050810] shadow-[0_4px_0_#050810] px-3 py-2 grid grid-cols-2 gap-3"
+                      className="flex-1 min-w-[230px] [@media(max-height:540px)]:hidden rounded-xl ds-panel px-3 py-2 grid grid-cols-2 gap-3"
                     >
                       <label className="flex flex-col gap-1 text-[11px] font-semibold text-slate-200">
                         <div className="flex items-center justify-between gap-1">
@@ -2015,14 +2015,14 @@ export function CarnivoraShmupGame({
       {/* LEVEL CLEAR INTERMISSION MODAL */}
       {status === 'level_clear' && hud.clearedLevelSummary && (
         <div
-          className="absolute inset-0 z-40 flex items-start sm:items-center justify-center overflow-y-auto bg-slate-950/75 p-3 sm:p-4"
+          className="absolute inset-0 z-40 flex items-start sm:items-center justify-center overflow-y-auto bg-[#020806]/78 p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label={`Nivel ${hud.clearedLevelSummary.clearedLevel} completado`}
         >
-          <div className="my-auto w-full max-w-md rounded-2xl bg-[#101B2C] border-2 border-[#0B1120] shadow-[0_8px_0_#0B1120] p-4 sm:p-6 text-center space-y-3 sm:space-y-4">
+          <div className="my-auto w-full max-w-md rounded-2xl ds-modal ds-modal-enter p-4 sm:p-6 text-center space-y-3 sm:space-y-4">
             <div>
-              <div className="text-xs font-bold uppercase tracking-widest text-emerald-400">
+              <div className="text-xs font-mono font-bold uppercase tracking-widest text-lime-300">
                 Nivel {hud.clearedLevelSummary.clearedLevel} Completado · +1 HP Reparado
               </div>
               <h2 className="text-2xl sm:text-3xl font-display font-black text-white mt-1">
@@ -2034,19 +2034,19 @@ export function CarnivoraShmupGame({
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-left">
-              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 sm:p-3 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Puntuación</div>
                 <div className="text-base sm:text-lg font-display font-extrabold tabular-nums text-white">
                   {hud.score.toLocaleString('es-ES')}
                 </div>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 sm:p-3 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Récord</div>
                 <div className="text-base sm:text-lg font-display font-extrabold tabular-nums text-amber-400">
                   {hud.highScore.toLocaleString('es-ES')}
                 </div>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 sm:p-3 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Combo Máx.</div>
                 <div className="text-base sm:text-lg font-display font-extrabold tabular-nums text-cyan-400">
                   {hud.maxCombo}
@@ -2110,7 +2110,7 @@ export function CarnivoraShmupGame({
                 type="button"
                 data-continue="true"
                 onClick={handleContinueNextLevel}
-                className="touch-manipulation w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-sm border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="touch-manipulation w-full py-3 rounded-xl ds-btn-confirm text-white font-display font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isXbox && (
                   <span className="w-5 h-5 rounded-full bg-[#107C10] border border-emerald-200 text-[10px] font-mono font-black inline-flex items-center justify-center">
@@ -2123,7 +2123,7 @@ export function CarnivoraShmupGame({
               <button
                 type="button"
                 onClick={handleReturnToTitle}
-                className="touch-manipulation w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-xs border border-slate-700 cursor-pointer"
+                className="touch-manipulation w-full py-2.5 rounded-xl ds-btn-ghost text-slate-100 font-semibold text-xs cursor-pointer"
               >
                 Volver al Menú
               </button>
@@ -2135,30 +2135,30 @@ export function CarnivoraShmupGame({
       {/* PAUSED MODAL */}
       {status === 'paused' && !(isAdmin && showAdmin) && (
         <div
-          className="absolute inset-0 z-40 flex items-start sm:items-center justify-center overflow-y-auto bg-slate-950/70 p-3 sm:p-4"
+          className="absolute inset-0 z-40 flex items-start sm:items-center justify-center overflow-y-auto bg-[#020806]/76 p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Juego en pausa"
         >
-          <div className="my-auto w-full max-w-sm rounded-2xl bg-[#101B2C] border-2 border-[#0B1120] shadow-[0_8px_0_#0B1120] p-4 sm:p-6 text-center space-y-4 sm:space-y-5">
+          <div className="my-auto w-full max-w-sm rounded-2xl ds-modal ds-modal-enter p-4 sm:p-6 text-center space-y-4 sm:space-y-5">
             <h2 className="text-xl sm:text-2xl font-display font-black text-white tracking-wide">
               Misión en Pausa
             </h2>
 
             <div className="grid grid-cols-3 gap-2 text-left">
-              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Puntos</div>
                 <div className="text-base sm:text-lg font-display font-extrabold tabular-nums text-white">
                   {hud.score.toLocaleString('es-ES')}
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Récord</div>
                 <div className="text-base sm:text-lg font-display font-extrabold tabular-nums text-amber-400">
                   {hud.highScore.toLocaleString('es-ES')}
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Mutac.</div>
                 <div className="text-base sm:text-lg font-display font-extrabold tabular-nums text-emerald-400">
                   {hud.secretEvolution ? 'S5' : `${activeMutationsCount}/${hud.maxSlots}`}
@@ -2175,7 +2175,7 @@ export function CarnivoraShmupGame({
             />
 
             {/* Pause Audio Volume Controls */}
-            <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5 text-left">
+            <div className="p-3 rounded-xl ds-recess space-y-2.5 text-left">
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-200">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-sky-300">
@@ -2223,7 +2223,7 @@ export function CarnivoraShmupGame({
               <button
                 type="button"
                 onClick={handleTogglePause}
-                className="touch-manipulation w-full py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="touch-manipulation w-full py-2.5 sm:py-3 rounded-xl ds-btn-confirm text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isXbox && (
                   <span className="w-5 h-5 rounded-full bg-[#107C10] border border-emerald-200 text-[10px] font-mono font-black inline-flex items-center justify-center">
@@ -2235,7 +2235,7 @@ export function CarnivoraShmupGame({
               <button
                 type="button"
                 onClick={handleRestart}
-                className="touch-manipulation w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm border border-slate-700 cursor-pointer"
+                className="touch-manipulation w-full py-2.5 rounded-xl ds-btn-ghost text-slate-100 font-semibold text-sm cursor-pointer"
               >
                 Reiniciar
               </button>
@@ -2245,7 +2245,7 @@ export function CarnivoraShmupGame({
                     type="button"
                     data-testid="pause-admin-skip-level-btn"
                     onClick={handleAdminSkipLevel}
-                    className="touch-manipulation w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-sm border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="touch-manipulation w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-sm border-2 border-[#030807] shadow-[0_3px_0_#030807] inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <FastForward className="w-4 h-4" />
                     <span>Saltar Nivel (Admin)</span>
@@ -2253,7 +2253,7 @@ export function CarnivoraShmupGame({
                   <button
                     type="button"
                     onClick={() => setShowAdmin(true)}
-                    className="touch-manipulation w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm border border-slate-700 cursor-pointer"
+                    className="touch-manipulation w-full py-2.5 rounded-xl ds-btn-ghost text-slate-100 font-semibold text-sm cursor-pointer"
                   >
                     Administrar Parámetros
                   </button>
@@ -2274,12 +2274,12 @@ export function CarnivoraShmupGame({
       {/* VICTORY / GAME OVER MODAL */}
       {(status === 'victory' || status === 'gameover') && (
         <div
-          className="absolute inset-0 z-40 flex items-start sm:items-center justify-center overflow-y-auto bg-slate-950/75 p-3 sm:p-4"
+          className="absolute inset-0 z-40 flex items-start sm:items-center justify-center overflow-y-auto bg-[#020806]/78 p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label={status === 'victory' ? 'Victoria' : 'Fin de la partida'}
         >
-          <div className="my-auto w-full max-w-md rounded-2xl bg-[#101B2C] border-2 border-[#0B1120] shadow-[0_8px_0_#0B1120] p-4 sm:p-6 text-center space-y-4 sm:space-y-5">
+          <div className="my-auto w-full max-w-md rounded-2xl ds-modal ds-modal-enter p-4 sm:p-6 text-center space-y-4 sm:space-y-5">
             <div>
               <div
                 className={`text-xs font-bold uppercase tracking-widest ${
@@ -2349,15 +2349,15 @@ export function CarnivoraShmupGame({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 text-left">
-              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 sm:p-3 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Puntos</div>
                 <div className="text-base sm:text-lg font-display font-extrabold tabular-nums text-white">
                   {hud.score.toLocaleString('es-ES')}
                 </div>
               </div>
               <div
-                className={`p-2.5 sm:p-3 rounded-xl bg-slate-900 border ${
-                  hud.isNewHighScore && hud.score > 0 ? 'border-amber-400/70' : 'border-slate-800'
+                className={`p-2.5 sm:p-3 rounded-xl ds-recess ${
+                  hud.isNewHighScore && hud.score > 0 ? '!border-amber-400/70' : ''
                 }`}
               >
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Récord</div>
@@ -2365,13 +2365,13 @@ export function CarnivoraShmupGame({
                   {hud.highScore.toLocaleString('es-ES')}
                 </div>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 sm:p-3 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">Combo Máx.</div>
                 <div className="text-base sm:text-lg font-display font-extrabold tabular-nums text-cyan-400">
                   {hud.maxCombo}
                 </div>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 sm:p-3 rounded-xl ds-recess">
                 <div className="text-[10px] uppercase text-slate-400 font-semibold">
                   {status === 'victory' ? 'Tiempo' : 'Progreso'}
                 </div>
@@ -2386,7 +2386,7 @@ export function CarnivoraShmupGame({
                 type="button"
                 data-start="true"
                 onClick={handleRestart}
-                className="touch-manipulation w-full py-2.5 sm:py-3 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-display font-extrabold text-sm border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="touch-manipulation w-full py-2.5 sm:py-3 rounded-xl ds-btn-ignition text-white font-display font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isXbox && (
                   <span className="w-5 h-5 rounded-full bg-[#107C10] border border-emerald-200 text-[10px] font-mono font-black inline-flex items-center justify-center">
@@ -2404,7 +2404,7 @@ export function CarnivoraShmupGame({
                     onRefreshGlobalScores?.();
                     setShowRecordsModal(true);
                   }}
-                  className="touch-manipulation flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-slate-700 inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="touch-manipulation flex-1 py-2.5 rounded-xl ds-btn-ghost text-amber-300 font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <Trophy className="w-3.5 h-3.5" />
                   <span>Ver Récords</span>
@@ -2416,7 +2416,7 @@ export function CarnivoraShmupGame({
                       soundEngine.playUiClick();
                       setShowAdmin(true);
                     }}
-                    className="touch-manipulation flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-xs border border-slate-700 cursor-pointer whitespace-nowrap"
+                    className="touch-manipulation flex-1 py-2.5 rounded-xl ds-btn-ghost text-slate-100 font-semibold text-xs cursor-pointer whitespace-nowrap"
                   >
                     Administrar
                   </button>
@@ -2424,7 +2424,7 @@ export function CarnivoraShmupGame({
                 <button
                   type="button"
                   onClick={handleReturnToTitle}
-                  className="touch-manipulation flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-xs border border-slate-700 cursor-pointer whitespace-nowrap"
+                  className="touch-manipulation flex-1 py-2.5 rounded-xl ds-btn-ghost text-slate-100 font-semibold text-xs cursor-pointer whitespace-nowrap"
                 >
                   Menú Principal
                 </button>
@@ -2467,10 +2467,10 @@ export function CarnivoraShmupGame({
           role="dialog"
           aria-modal="true"
           aria-label="Girá tu teléfono a modo horizontal para jugar"
-          className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-4 px-6 py-4 overflow-y-auto text-center bg-[#08101C]/96 backdrop-blur-md"
+          className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-4 px-6 py-4 overflow-y-auto text-center bg-[#040d0b]/96 backdrop-blur-md"
         >
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#0F1C30] border-2 border-emerald-400/50 shadow-[0_6px_0_#050810] flex items-center justify-center shrink-0">
-            <Smartphone className="w-10 h-10 sm:w-12 sm:h-12 text-emerald-400 animate-rotate-phone" />
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl ds-panel flex items-center justify-center shrink-0">
+            <Smartphone className="w-10 h-10 sm:w-12 sm:h-12 text-lime-400 animate-rotate-phone" />
           </div>
 
           <div className="space-y-2 max-w-xs">
@@ -2491,12 +2491,12 @@ export function CarnivoraShmupGame({
             </div>
           )}
 
-          <div className="flex flex-col items-center gap-2.5 w-full max-w-xs">
+            <div className="flex flex-col items-center gap-2.5 w-full max-w-xs">
             <button
               type="button"
               data-testid="rotate-landscape-btn"
               onClick={() => void requestMobileLandscapeFullscreen(true)}
-              className="touch-manipulation w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm border-2 border-[#050810] shadow-[0_4px_0_#050810] cursor-pointer"
+              className="touch-manipulation w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl ds-btn-confirm text-white font-display font-bold text-sm cursor-pointer"
             >
               <Maximize2 className="w-4 h-4" />
               <span>Pasar a pantalla horizontal</span>
@@ -2506,7 +2506,7 @@ export function CarnivoraShmupGame({
               type="button"
               data-testid="continue-portrait-btn"
               onClick={() => setAllowPortraitFallback(true)}
-              className="touch-manipulation w-full inline-flex items-center justify-center px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-600/80 cursor-pointer"
+              className="touch-manipulation w-full inline-flex items-center justify-center px-4 py-2 rounded-xl ds-btn-ghost text-slate-200 font-semibold text-xs cursor-pointer"
             >
               Jugar en vertical
             </button>

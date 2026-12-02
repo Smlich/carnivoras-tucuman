@@ -115,8 +115,9 @@ export default function HomeHighlights({ products, onAdd }) {
           </div>
 
           <div className="home-directory__grid">
-            {SITE_DIRECTORY.map((item) => (
+            {SITE_DIRECTORY.map((item, idx) => (
               <a className="directory-card" key={item.href} href={item.href}>
+                <span className="directory-card__index" aria-hidden="true">{String(idx + 1).padStart(2, '0')} · SECCIÓN</span>
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
                 <span className="directory-card__cta">{item.cta} <span aria-hidden="true">→</span></span>

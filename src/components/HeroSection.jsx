@@ -48,6 +48,7 @@ export default function HeroSection() {
 
   return (
     <section className="hero-stage" id="inicio" aria-labelledby="hero-title">
+      <div className="hero-stage__grid" aria-hidden="true" />
       <div className="hero page-shell">
         <div className="hero__copy">
           <div className="hero__eyebrow-wrap" ref={latWrapRef}>
@@ -112,19 +113,29 @@ export default function HeroSection() {
         </div>
 
         <div className="hero__visual">
-          <div className="hero__photo-frame">
-            <img
-              className="hero__photo"
-              src="/images/gallery/optimized/jarro-con-gotas-480w.jpg"
-              srcSet="/images/gallery/optimized/jarro-con-gotas-480w.jpg 480w, /images/gallery/jarro-con-gotas.jpeg 960w"
-              sizes="(max-width: 860px) 90vw, 42vw"
-              alt="Trampa verde lima de Nepenthes cubierta de gotas de agua en el vivero."
-              width="960"
-              height="1280"
-              fetchPriority="high"
-              decoding="async"
-            />
-          </div>
+          <figure className="hero__plate">
+            <span className="hero__plate-tick hero__plate-tick--tl" aria-hidden="true" />
+            <span className="hero__plate-tick hero__plate-tick--tr" aria-hidden="true" />
+            <span className="hero__plate-tick hero__plate-tick--bl" aria-hidden="true" />
+            <span className="hero__plate-tick hero__plate-tick--br" aria-hidden="true" />
+            <div className="hero__photo-frame">
+              <img
+                className="hero__photo"
+                src="/images/gallery/optimized/jarro-con-gotas-480w.jpg"
+                srcSet="/images/gallery/optimized/jarro-con-gotas-480w.jpg 480w, /images/gallery/jarro-con-gotas.jpeg 960w"
+                sizes="(max-width: 860px) 90vw, 42vw"
+                alt="Trampa verde lima de Nepenthes cubierta de gotas de agua en el vivero."
+                width="960"
+                height="1280"
+                fetchPriority="high"
+                decoding="async"
+              />
+            </div>
+            <figcaption className="hero__plate-caption">
+              <span>LÁMINA 01 · YUNGAS 26°48′S</span>
+              <em>Nepenthes · Vivero Tucumán</em>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>

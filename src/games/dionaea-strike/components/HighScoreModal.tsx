@@ -83,7 +83,7 @@ export function HighScoreModal({
 
   return (
     <div
-      className="absolute inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-slate-950/80 p-3 sm:p-5"
+      className="absolute inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-[#020806]/84 p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="highscores-modal-title"
@@ -92,12 +92,12 @@ export function HighScoreModal({
       <div
         className={`my-auto w-full ${
           hasGlobalSection ? 'max-w-3xl' : 'max-w-lg'
-        } rounded-2xl bg-[#0D1726] border-2 border-[#050810] shadow-[0_8px_0_#050810] overflow-hidden text-slate-100`}
+        } rounded-2xl ds-modal ds-modal-enter overflow-hidden text-slate-100`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800/90">
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-lime-400/20 bg-[#05100d]/60">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/45 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(251,191,36,0.25)]">
               <Trophy className="w-5 h-5 text-amber-400" />
             </div>
             <div className="min-w-0">
@@ -107,7 +107,7 @@ export function HighScoreModal({
               >
                 {hasGlobalSection ? 'Récords y Ranking Global' : 'Récord Local'}
               </h2>
-              <p className="text-xs text-slate-400 truncate">
+              <p className="text-xs text-emerald-200/75 truncate">
                 {hasGlobalSection
                   ? 'Top global del servidor y tus mejores marcas locales'
                   : 'Guardados automáticamente en este navegador'}
@@ -118,7 +118,7 @@ export function HighScoreModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar tabla de récords"
-            className="touch-manipulation w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 cursor-pointer shrink-0"
+            className="touch-manipulation w-9 h-9 rounded-lg ds-btn-ghost flex items-center justify-center text-slate-200 cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -157,7 +157,7 @@ export function HighScoreModal({
                 {globalScoresLoading && safeGlobalScores.length === 0 ? (
                   <div
                     data-testid="global-scores-loading"
-                    className="rounded-xl bg-[#08101C] border border-slate-800/90 px-4 py-8 text-center space-y-2"
+                    className="rounded-xl ds-recess px-4 py-8 text-center space-y-2"
                   >
                     <RefreshCw className="w-5 h-5 text-sky-400 animate-spin mx-auto" />
                     <p className="text-xs font-semibold text-slate-300">
@@ -187,9 +187,9 @@ export function HighScoreModal({
                 ) : safeGlobalScores.length === 0 ? (
                   <div
                     data-testid="global-scores-empty"
-                    className="rounded-xl bg-[#08101C] border border-slate-800/90 px-4 py-6 text-center space-y-1"
+                    className="rounded-xl ds-recess px-4 py-6 text-center space-y-1"
                   >
-                    <Trophy className="w-6 h-6 text-slate-500 mx-auto" />
+                    <Trophy className="w-6 h-6 text-lime-400/50 mx-auto" />
                     <p className="text-sm font-semibold text-slate-200">
                       Todavía no hay puntajes globales registrados
                     </p>
@@ -200,7 +200,7 @@ export function HighScoreModal({
                 ) : (
                   <div
                     data-testid="global-leaderboard-list"
-                    className="rounded-xl bg-[#08101C] border border-slate-800/90 divide-y divide-slate-800/80 overflow-hidden"
+                    className="rounded-xl ds-recess divide-y divide-lime-400/15 overflow-hidden"
                   >
                     {safeGlobalScores.map((entry, idx) => {
                       const petInfo = resolvePetMeta(entry.petId);
@@ -272,7 +272,7 @@ export function HighScoreModal({
 
               {/* Best Performance Summary */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="p-3 rounded-xl bg-[#08101C] border border-amber-500/35 flex flex-col justify-between">
+                <div className="p-3 rounded-xl ds-recess !border-amber-400/40 flex flex-col justify-between">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300 whitespace-nowrap">
                     Récord
                   </div>
@@ -284,7 +284,7 @@ export function HighScoreModal({
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#08101C] border border-slate-800 flex flex-col justify-between">
+                <div className="p-3 rounded-xl ds-recess flex flex-col justify-between">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
                     Combo Máx.
                   </div>
@@ -293,7 +293,7 @@ export function HighScoreModal({
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#08101C] border border-slate-800 flex flex-col justify-between">
+                <div className="p-3 rounded-xl ds-recess flex flex-col justify-between">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
                     Nivel Máx.
                   </div>
@@ -302,7 +302,7 @@ export function HighScoreModal({
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#08101C] border border-slate-800 flex flex-col justify-between">
+                <div className="p-3 rounded-xl ds-recess flex flex-col justify-between">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
                     Victorias
                   </div>
@@ -327,9 +327,9 @@ export function HighScoreModal({
                 {records.topRuns.length === 0 ? (
                   <div
                     data-testid="records-empty-state"
-                    className="rounded-xl bg-[#08101C] border border-slate-800/90 px-4 py-6 text-center space-y-1"
+                    className="rounded-xl ds-recess px-4 py-6 text-center space-y-1"
                   >
-                    <Award className="w-6 h-6 text-slate-500 mx-auto" />
+                    <Award className="w-6 h-6 text-lime-400/50 mx-auto" />
                     <p className="text-sm font-semibold text-slate-200">
                       Aún no hay partidas registradas
                     </p>
@@ -340,7 +340,7 @@ export function HighScoreModal({
                 ) : (
                   <div
                     data-testid="records-leaderboard-list"
-                    className="rounded-xl bg-[#08101C] border border-slate-800/90 divide-y divide-slate-800/80 overflow-hidden"
+                    className="rounded-xl ds-recess divide-y divide-lime-400/15 overflow-hidden"
                   >
                     {records.topRuns.map((run, idx) => {
                       const petInfo = resolvePetMeta(run.petId);
@@ -397,7 +397,7 @@ export function HighScoreModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 bg-[#09111E] border-t border-slate-800/90">
+        <div className="flex items-center justify-between gap-3 px-5 py-3.5 bg-[#040c0a] border-t border-lime-400/15">
           {records.bestScore > 0 || records.topRuns.length > 0 ? (
             confirmReset ? (
               <div className="flex items-center gap-2">

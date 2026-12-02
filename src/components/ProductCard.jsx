@@ -1,8 +1,9 @@
 import { formatPrice } from '../utils/format-price';
 import CatalogImage from './CatalogImage';
 
-export default function ProductCard({ product, onAdd, onInspect }) {
+export default function ProductCard({ product, index = 0, onAdd, onInspect }) {
   const isOutOfStock = product.stockStatus === 'unavailable';
+  const specimenCode = `ESP. ${String((Number.isFinite(index) ? index : 0) + 1).padStart(2, '0')}`;
 
   return (
     <article className={'product-card' + (isOutOfStock ? ' is-unavailable' : '')} data-category={product.category}>
@@ -29,6 +30,7 @@ export default function ProductCard({ product, onAdd, onInspect }) {
       </div>
       <div className="product-card__body">
         <div className="product-card__meta">
+          <span className="product-card__index">{specimenCode}</span>
           <p className="product-card__species">{product.species}</p>
         </div>
         <h3>{product.name}</h3>

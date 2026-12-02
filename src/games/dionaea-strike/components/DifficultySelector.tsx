@@ -55,10 +55,10 @@ export function DifficultySelector({
     return (
       <div
         data-testid={`${testIdPrefix}-selector`}
-        className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2 text-left"
+        className="p-2.5 rounded-xl ds-recess space-y-2 text-left"
       >
         <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-          <span className="inline-flex items-center gap-1.5 text-slate-200">
+          <span className="inline-flex items-center gap-1.5 text-lime-200">
             <Gauge className="w-3.5 h-3.5 text-sky-400" />
             <span>Dificultad</span>
           </span>
@@ -86,8 +86,8 @@ export function DifficultySelector({
                 onClick={() => onChange(id)}
                 className={`touch-manipulation min-h-[34px] px-2 py-1.5 rounded-lg border text-xs font-display font-extrabold transition-colors cursor-pointer inline-flex items-center justify-center gap-1 ${
                   isSelected
-                    ? `${style.selectedBg} ${style.selectedBorder} text-white`
-                    : 'bg-slate-950/80 border-slate-800 hover:border-slate-600 text-slate-300'
+                    ? `${style.selectedBg} ${style.selectedBorder} text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]`
+                    : 'bg-[#071311] border-[#19352e] hover:border-lime-400/50 text-slate-300'
                 }`}
               >
                 <span>{prof.label}</span>
@@ -103,10 +103,10 @@ export function DifficultySelector({
   return (
     <div
       data-testid={`${testIdPrefix}-selector`}
-      className="w-full max-w-2xl rounded-2xl bg-[#091220]/90 border-2 border-[#050810] shadow-[0_5px_0_#050810] px-3 py-2 sm:px-3.5 sm:py-2 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1.5 space-y-1.5 [@media(max-height:540px)]:space-y-1"
+      className="w-full max-w-2xl rounded-2xl ds-panel px-3 py-2 sm:px-3.5 sm:py-2 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1.5 space-y-1.5 [@media(max-height:540px)]:space-y-1"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-        <div className="inline-flex items-center gap-1.5 text-[11px] [@media(max-height:540px)]:text-[10px] font-display font-black uppercase tracking-wider text-sky-300">
+        <div className="inline-flex items-center gap-1.5 text-[11px] [@media(max-height:540px)]:text-[10px] font-display font-black uppercase tracking-wider text-lime-300">
           <Gauge className="w-3.5 h-3.5 [@media(max-height:540px)]:w-3 [@media(max-height:540px)]:h-3 text-sky-400" />
           <span>Dificultad</span>
         </div>
@@ -138,8 +138,8 @@ export function DifficultySelector({
               onClick={() => onChange(id)}
               className={`touch-manipulation min-h-[40px] [@media(max-height:540px)]:min-h-[32px] px-2.5 py-1 [@media(max-height:540px)]:px-1.5 rounded-xl border-2 text-left transition-colors cursor-pointer flex flex-col justify-center ${
                 isSelected
-                  ? `${style.selectedBg} ${style.selectedBorder} text-white shadow-[0_3px_0_#050810]`
-                  : 'bg-[#0C1829] border-[#050810] hover:border-slate-500 text-slate-200'
+                  ? `${style.selectedBg} ${style.selectedBorder} text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_3px_0_#030807]`
+                  : 'bg-[#071311]/95 border-[#17332c] hover:border-lime-400/50 text-slate-200'
               }`}
             >
               <div className="flex items-center justify-between gap-1 leading-tight">
