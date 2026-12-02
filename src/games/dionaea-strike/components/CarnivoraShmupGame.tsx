@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  FastForward,
   Gamepad2,
   Lock,
   Maximize2,
@@ -113,6 +114,10 @@ function createInitialHud(cfg: GameConfig): HudSnapshot {
   return {
     hp: cfg.player.maxHp,
     maxHp: cfg.player.maxHp,
+    shieldCharges: 0,
+    maxShieldCharges: 2,
+    powerBoostTimer: 0,
+    powerBoostDuration: 9.0,
     score: 0,
     highScore: best,
     previousHighScore: best,
@@ -240,6 +245,7 @@ export function CarnivoraShmupGame({
     typeof document !== 'undefined' ? Boolean(document.fullscreenElement) : false
   );
   const [orientationHint, setOrientationHint] = useState<string | null>(null);
+  const [allowPortraitFallback, setAllowPortraitFallback] = useState<boolean>(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -251,6 +257,8 @@ export function CarnivoraShmupGame({
   const showRecordsRef = useRef<boolean>(false);
   const onScoreSubmitRef = useRef(onScoreSubmit);
   const submittedRunRef = useRef<boolean>(false);
+  const wasPortraitRef = useRef<boolean>(requiresLandscape);
+  const pendingLandscapeFullscreenRef = useRef<boolean>(false);
   const touchMoveRef = useRef<{
     pointerId: number;
     anchorPlayerX: number;
@@ -264,9 +272,7 @@ export function CarnivoraShmupGame({
   };
   const docEl = typeof document !== 'undefined' ? (document.documentElement as FullscreenDocEl) : null;
   const canFullscreen = Boolean(docEl && (docEl.requestFullscreen || docEl.webkitRequestFullscreen));
-  const canOrientationLock =
-    typeof screen !== 'undefined' &&
-    Boolean(screen.orientation && 'lock' in screen.orientation);
+  const showRotateGate = requiresLandscape && !allowPortraitFallback;
 
   statusRef.current = status;
   hudRef.current = hud;
@@ -406,45 +412,6 @@ export function CarnivoraShmupGame({
     simRef.current?.setStatus('title');
   }, []);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const syncOrientationGate = () => {
-      const w = window.visualViewport?.width ?? window.innerWidth;
-      const h = window.visualViewport?.height ?? window.innerHeight;
-      const nextRequires = shouldRequireLandscape(w, h, isTouchDevice);
-      setRequiresLandscape(nextRequires);
-      if (!nextRequires) {
-        setOrientationHint(null);
-      }
-    };
-    const syncFullscreen = () => {
-      const docWithWebkit = document as Document & { webkitFullscreenElement?: Element | null };
-      setIsFullscreen(Boolean(document.fullscreenElement || docWithWebkit.webkitFullscreenElement));
-      syncOrientationGate();
-    };
-    syncOrientationGate();
-    window.addEventListener('resize', syncOrientationGate);
-    window.addEventListener('orientationchange', syncOrientationGate);
-    window.visualViewport?.addEventListener('resize', syncOrientationGate);
-    screen.orientation?.addEventListener?.('change', syncOrientationGate);
-    document.addEventListener('fullscreenchange', syncFullscreen);
-    return () => {
-      window.removeEventListener('resize', syncOrientationGate);
-      window.removeEventListener('orientationchange', syncOrientationGate);
-      window.visualViewport?.removeEventListener('resize', syncOrientationGate);
-      screen.orientation?.removeEventListener?.('change', syncOrientationGate);
-      document.removeEventListener('fullscreenchange', syncFullscreen);
-    };
-  }, [isTouchDevice]);
-
-  useEffect(() => {
-    if (requiresLandscape && statusRef.current === 'playing') {
-      touchMoveRef.current = null;
-      simRef.current?.clearInputs();
-      simRef.current?.setStatus('paused');
-    }
-  }, [requiresLandscape]);
-
   const requestMobileLandscapeFullscreen = useCallback(
     async (showFeedback = false) => {
       if (showFeedback) {
@@ -489,13 +456,21 @@ export function CarnivoraShmupGame({
         }
       }
 
+      if (typeof window !== 'undefined') {
+        try {
+          window.scrollTo(0, 1);
+        } catch {
+          // Ignore scroll nudge error
+        }
+      }
+
       if (showFeedback && typeof window !== 'undefined') {
         await new Promise((resolve) => window.setTimeout(resolve, 180));
         const w = window.visualViewport?.width ?? window.innerWidth;
         const h = window.visualViewport?.height ?? window.innerHeight;
         if (shouldRequireLandscape(w, h, isTouchDevice)) {
           setOrientationHint(
-            'Tu navegador no permitió girar automáticamente. Activá "Giro automático" en tu teléfono y ponelo horizontal.'
+            'Tu navegador (ej. Safari en iPhone) no permite girar por código. Desbloqueá la rotación del teléfono y giralo de lado, o tocá Compartir -> "Agregar a inicio" para abrirlo a pantalla completa.'
           );
         }
       }
@@ -503,11 +478,80 @@ export function CarnivoraShmupGame({
     [isTouchDevice]
   );
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncOrientationGate = () => {
+      const w = window.visualViewport?.width ?? window.innerWidth;
+      const h = window.visualViewport?.height ?? window.innerHeight;
+      document.documentElement.style.setProperty('--dionaea-vh', `${Math.max(160, Math.round(h))}px`);
+
+      const nextRequires = shouldRequireLandscape(w, h, isTouchDevice);
+      const transitionedToLandscape = wasPortraitRef.current && !nextRequires;
+      wasPortraitRef.current = nextRequires;
+
+      setRequiresLandscape(nextRequires);
+      if (!nextRequires) {
+        setOrientationHint(null);
+        setAllowPortraitFallback(false);
+        const docWithWebkit = document as Document & { webkitFullscreenElement?: Element | null };
+        const currentlyFullscreen = Boolean(document.fullscreenElement || docWithWebkit.webkitFullscreenElement);
+        if (isTouchDevice && canFullscreen && !currentlyFullscreen) {
+          pendingLandscapeFullscreenRef.current = true;
+        }
+        if (transitionedToLandscape) {
+          void requestMobileLandscapeFullscreen(false);
+        }
+      } else {
+        pendingLandscapeFullscreenRef.current = false;
+      }
+    };
+    const syncFullscreen = () => {
+      const docWithWebkit = document as Document & { webkitFullscreenElement?: Element | null };
+      const fs = Boolean(document.fullscreenElement || docWithWebkit.webkitFullscreenElement);
+      setIsFullscreen(fs);
+      if (fs) {
+        pendingLandscapeFullscreenRef.current = false;
+      }
+      syncOrientationGate();
+    };
+    syncOrientationGate();
+    window.addEventListener('resize', syncOrientationGate);
+    window.addEventListener('orientationchange', syncOrientationGate);
+    window.visualViewport?.addEventListener('resize', syncOrientationGate);
+    window.visualViewport?.addEventListener('scroll', syncOrientationGate);
+    screen.orientation?.addEventListener?.('change', syncOrientationGate);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+    return () => {
+      window.removeEventListener('resize', syncOrientationGate);
+      window.removeEventListener('orientationchange', syncOrientationGate);
+      window.visualViewport?.removeEventListener('resize', syncOrientationGate);
+      window.visualViewport?.removeEventListener('scroll', syncOrientationGate);
+      screen.orientation?.removeEventListener?.('change', syncOrientationGate);
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
+    };
+  }, [canFullscreen, isTouchDevice, requestMobileLandscapeFullscreen]);
+
+  useEffect(() => {
+    if (showRotateGate && statusRef.current === 'playing') {
+      touchMoveRef.current = null;
+      simRef.current?.clearInputs();
+      simRef.current?.setStatus('paused');
+    }
+  }, [showRotateGate]);
+
   const handleToggleFullscreen = useCallback(async () => {
     soundEngine.playUiClick();
     try {
+      const docWithWebkit = document as Document & {
+        webkitFullscreenElement?: Element | null;
+        webkitExitFullscreen?: () => Promise<void> | void;
+      };
       if (document.fullscreenElement) {
         await document.exitFullscreen();
+      } else if (docWithWebkit.webkitFullscreenElement && docWithWebkit.webkitExitFullscreen) {
+        await docWithWebkit.webkitExitFullscreen();
       } else {
         await requestMobileLandscapeFullscreen();
       }
@@ -646,6 +690,27 @@ export function CarnivoraShmupGame({
     }
   }, []);
 
+  const handleAdminSkipLevel = useCallback(() => {
+    if (!isAdmin) return;
+    const sim = simRef.current;
+    if (!sim) return;
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    soundEngine.unlockMusicOnGesture();
+    const res = sim.adminSkipLevel();
+    if (!res.skipped) return;
+    statusRef.current = res.status;
+    soundEngine.playUiConfirm();
+    if (res.status === 'playing') {
+      soundEngine.restartLevelMusic(res.levelIndex);
+      if (res.queenArenaActive) {
+        soundEngine.syncMusicTempo(true, 2);
+      }
+      canvasRef.current?.focus();
+    }
+  }, [isAdmin]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
@@ -671,6 +736,10 @@ export function CarnivoraShmupGame({
     let activeDpr = Math.min(window.devicePixelRatio || 1, adaptiveDprCap);
 
     const updateSize = () => {
+      const vvH = window.visualViewport?.height ?? window.innerHeight;
+      if (Number.isFinite(vvH) && vvH > 0) {
+        document.documentElement.style.setProperty('--dionaea-vh', `${Math.max(160, Math.round(vvH))}px`);
+      }
       const rect = container.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, adaptiveDprCap);
       activeDpr = dpr;
@@ -1318,6 +1387,12 @@ export function CarnivoraShmupGame({
   return (
     <div
       ref={containerRef}
+      onPointerDownCapture={() => {
+        if (pendingLandscapeFullscreenRef.current && isTouchDevice && canFullscreen && !requiresLandscape) {
+          pendingLandscapeFullscreenRef.current = false;
+          void requestMobileLandscapeFullscreen(false);
+        }
+      }}
       onContextMenu={(e) => {
         if (!showAdminRef.current) {
           e.preventDefault();
@@ -1337,7 +1412,7 @@ export function CarnivoraShmupGame({
           }
         }}
         onPointerDown={(e) => {
-          if (status !== 'playing' || requiresLandscape) return;
+          if (status !== 'playing' || showRotateGate) return;
           soundEngine.unlockMusicOnGesture();
           if (e.pointerType === 'touch') {
             if (!isTouchDevice) setIsTouchDevice(true);
@@ -1368,7 +1443,7 @@ export function CarnivoraShmupGame({
           simRef.current?.setPointerTarget(true, pt.x, pt.y);
         }}
         onPointerMove={(e) => {
-          if (status !== 'playing' || requiresLandscape) return;
+          if (status !== 'playing' || showRotateGate) return;
           if (e.pointerType === 'touch') {
             const activeTouch = touchMoveRef.current;
             if (!activeTouch || activeTouch.pointerId !== e.pointerId) return;
@@ -1429,7 +1504,7 @@ export function CarnivoraShmupGame({
       {status === 'title' && (
         <div
           data-testid="title-screen-container"
-          className="absolute inset-0 z-30 h-full overflow-hidden [@media(max-height:280px)]:overflow-y-auto overscroll-contain"
+          className="absolute inset-0 z-30 h-full overflow-hidden [@media(max-height:420px)]:overflow-y-auto overscroll-contain"
         >
           <div className="relative h-full min-h-0 flex flex-col justify-between">
             {!bgFailed ? (
@@ -1518,6 +1593,19 @@ export function CarnivoraShmupGame({
                   <span>{muted ? 'Audio Off' : 'Audio On'}</span>
                 </button>
 
+                {isTouchDevice && canFullscreen && (
+                  <button
+                    type="button"
+                    data-testid="title-fullscreen-btn"
+                    onClick={() => void handleToggleFullscreen()}
+                    aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                    title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                    className="touch-manipulation inline-flex items-center gap-1 px-2.5 py-1.5 [@media(max-height:540px)]:py-1 rounded-xl bg-[#0F172A]/92 hover:bg-[#1E293B] text-slate-100 text-xs font-semibold border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] cursor-pointer"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5 text-emerald-400" />
+                  </button>
+                )}
+
                 {/* Short-landscape popover volume mixer */}
                 {showAudioPopover && (
                   <div
@@ -1566,11 +1654,11 @@ export function CarnivoraShmupGame({
 
             {/* Main Reworked Hero & Tactical Hangar Stage (2-column compact on short landscape phones) */}
             <div
-              className={`relative z-10 flex-1 min-h-0 flex items-center pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-10 lg:px-12 py-2 [@media(max-height:540px)]:py-1 ${
+              className={`relative z-10 flex-1 min-h-0 flex items-center pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-10 lg:px-12 py-2 [@media(max-height:540px)]:py-1 [@media(max-height:400px)]:py-0.5 ${
                 titleRevealFromIntro ? 'animate-title-stage-reveal' : ''
               }`}
             >
-              <div className="w-full max-w-3xl [@media(max-height:540px)]:max-w-5xl grid grid-cols-1 [@media(max-height:540px)]:grid-cols-[minmax(195px,0.82fr)_minmax(0,1.18fr)] gap-2.5 sm:gap-3 [@media(max-height:540px)]:gap-x-4 [@media(max-height:540px)]:gap-y-2 items-start [@media(max-height:540px)]:items-center">
+              <div className="w-full max-w-3xl [@media(max-height:540px)]:max-w-5xl grid grid-cols-1 [@media(max-height:540px)]:grid-cols-[minmax(195px,0.82fr)_minmax(0,1.18fr)] gap-2.5 sm:gap-3 [@media(max-height:540px)]:gap-x-4 [@media(max-height:540px)]:gap-y-2 [@media(max-height:400px)]:gap-1 items-start [@media(max-height:540px)]:items-center">
                 {/* Block 1: Main Logo Emblem + Title + Global High Score */}
                 <div className="flex flex-col items-start gap-1 [@media(max-height:540px)]:gap-1 min-w-0">
                   <TitleLogoLockup title={config.gameTitle} />
@@ -1909,6 +1997,7 @@ export function CarnivoraShmupGame({
           hud={hud}
           config={config}
           muted={muted}
+          isAdmin={isAdmin}
           isTouchDevice={isTouchDevice}
           isFullscreen={isFullscreen}
           canFullscreen={canFullscreen}
@@ -1916,6 +2005,7 @@ export function CarnivoraShmupGame({
           onToggleMute={handleToggleMute}
           onPause={handleTogglePause}
           onRestart={handleRestart}
+          onAdminSkipLevel={isAdmin ? handleAdminSkipLevel : undefined}
           onTriggerSpecial={() => simRef.current?.triggerSpecialPulse()}
           onFireSecondary={() => simRef.current?.fireSecondaryAbility()}
           onSwapAbilities={() => simRef.current?.swapActiveAbilities()}
@@ -2150,13 +2240,24 @@ export function CarnivoraShmupGame({
                 Reiniciar
               </button>
               {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => setShowAdmin(true)}
-                  className="touch-manipulation w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm border border-slate-700 cursor-pointer"
-                >
-                  Administrar Parámetros
-                </button>
+                <>
+                  <button
+                    type="button"
+                    data-testid="pause-admin-skip-level-btn"
+                    onClick={handleAdminSkipLevel}
+                    className="touch-manipulation w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-sm border-2 border-[#0B1120] shadow-[0_3px_0_#0B1120] inline-flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <FastForward className="w-4 h-4" />
+                    <span>Saltar Nivel (Admin)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAdmin(true)}
+                    className="touch-manipulation w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm border border-slate-700 cursor-pointer"
+                  >
+                    Administrar Parámetros
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -2360,16 +2461,16 @@ export function CarnivoraShmupGame({
       )}
 
       {/* MANDATORY LANDSCAPE ORIENTATION GATE FOR PORTRAIT MOBILE/TABLET */}
-      {requiresLandscape && (
+      {showRotateGate && (
         <div
           data-testid="rotate-landscape-overlay"
           role="dialog"
           aria-modal="true"
           aria-label="Girá tu teléfono a modo horizontal para jugar"
-          className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-5 px-6 text-center bg-[#08101C]/96 backdrop-blur-md"
+          className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-4 px-6 py-4 overflow-y-auto text-center bg-[#08101C]/96 backdrop-blur-md"
         >
-          <div className="w-24 h-24 rounded-3xl bg-[#0F1C30] border-2 border-emerald-400/50 shadow-[0_6px_0_#050810] flex items-center justify-center">
-            <Smartphone className="w-12 h-12 text-emerald-400 animate-rotate-phone" />
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#0F1C30] border-2 border-emerald-400/50 shadow-[0_6px_0_#050810] flex items-center justify-center shrink-0">
+            <Smartphone className="w-10 h-10 sm:w-12 sm:h-12 text-emerald-400 animate-rotate-phone" />
           </div>
 
           <div className="space-y-2 max-w-xs">
@@ -2390,16 +2491,26 @@ export function CarnivoraShmupGame({
             </div>
           )}
 
-          {(canFullscreen || canOrientationLock) && (
+          <div className="flex flex-col items-center gap-2.5 w-full max-w-xs">
             <button
               type="button"
+              data-testid="rotate-landscape-btn"
               onClick={() => void requestMobileLandscapeFullscreen(true)}
-              className="touch-manipulation inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm border-2 border-[#050810] shadow-[0_4px_0_#050810] cursor-pointer"
+              className="touch-manipulation w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm border-2 border-[#050810] shadow-[0_4px_0_#050810] cursor-pointer"
             >
               <Maximize2 className="w-4 h-4" />
               <span>Pasar a pantalla horizontal</span>
             </button>
-          )}
+
+            <button
+              type="button"
+              data-testid="continue-portrait-btn"
+              onClick={() => setAllowPortraitFallback(true)}
+              className="touch-manipulation w-full inline-flex items-center justify-center px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-600/80 cursor-pointer"
+            >
+              Jugar en vertical
+            </button>
+          </div>
 
           {orientationHint && (
             <p className="max-w-xs px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/50 text-[11px] font-medium text-amber-200 leading-relaxed">

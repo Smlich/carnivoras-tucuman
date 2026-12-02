@@ -3,12 +3,14 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Crosshair,
+  FastForward,
   Flame,
   Gamepad2,
   Maximize2,
   Minimize2,
   Pause,
   RotateCcw,
+  Shield,
   Volume2,
   VolumeX,
   Zap,
@@ -23,6 +25,7 @@ interface GameHudProps {
   hud: HudSnapshot;
   config: GameConfig;
   muted: boolean;
+  isAdmin?: boolean;
   isTouchDevice?: boolean;
   isFullscreen?: boolean;
   canFullscreen?: boolean;
@@ -30,6 +33,7 @@ interface GameHudProps {
   onToggleMute: () => void;
   onPause: () => void;
   onRestart: () => void;
+  onAdminSkipLevel?: () => void;
   onTriggerSpecial: () => void;
   onFireSecondary: () => void;
   onSwapAbilities: () => void;
@@ -100,6 +104,7 @@ export const GameHud = memo(function GameHud({
   hud,
   config,
   muted,
+  isAdmin = false,
   isTouchDevice = false,
   isFullscreen = false,
   canFullscreen = false,
@@ -107,6 +112,7 @@ export const GameHud = memo(function GameHud({
   onToggleMute,
   onPause,
   onRestart,
+  onAdminSkipLevel,
   onTriggerSpecial,
   onFireSecondary,
   onSwapAbilities,
@@ -151,7 +157,7 @@ export const GameHud = memo(function GameHud({
   });
 
   return (
-    <div className="absolute inset-0 pointer-events-none select-none z-20 flex flex-col justify-between pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:p-3">
+    <div className="absolute inset-0 pointer-events-none select-none z-20 flex flex-col justify-between pt-[max(0.5rem,env(safe-area-inset-top))] [@media(max-height:420px)]:pt-[max(0.25rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] [@media(max-height:420px)]:pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:p-3 [@media(max-height:420px)]:p-1.5">
       {isCriticalHp && (
         <div
           aria-hidden="true"
@@ -185,6 +191,32 @@ export const GameHud = memo(function GameHud({
                   {hud.hp}/{hud.maxHp}
                 </span>
               </div>
+
+              {/* Catchable Shield Charges Badge */}
+              {(hud.shieldCharges ?? 0) > 0 && (
+                <div
+                  data-testid="hud-shield-badge"
+                  aria-label={`Escudo activo ${hud.shieldCharges} cargas`}
+                  title="Escudo atrapado: absorbe el próximo impacto sin perder vidas ni combo"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 sm:py-1 rounded-lg bg-cyan-950/90 border border-cyan-400/80 shadow-[0_2px_0_#090D16] text-[10px] font-extrabold text-cyan-200 whitespace-nowrap"
+                >
+                  <Shield className="w-3 h-3 text-cyan-300" />
+                  <span className="tabular-nums">×{hud.shieldCharges}</span>
+                </div>
+              )}
+
+              {/* Catchable Overdrive Booster Timer Badge */}
+              {(hud.powerBoostTimer ?? 0) > 0 && (
+                <div
+                  data-testid="hud-boost-badge"
+                  aria-label={`Bonificador Overdrive activo ${hud.powerBoostTimer.toFixed(1)} segundos`}
+                  title="Overdrive activo: mayor cadencia de disparo, daño y recarga especial"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 sm:py-1 rounded-lg bg-amber-950/90 border border-amber-400/85 shadow-[0_2px_0_#090D16] text-[10px] font-extrabold text-amber-200 whitespace-nowrap"
+                >
+                  <Zap className="w-3 h-3 text-amber-300" />
+                  <span className="tabular-nums">{hud.powerBoostTimer.toFixed(1)}s</span>
+                </div>
+              )}
 
               {/* Active-Only Carnivorous Evolutions Chip */}
               <div
@@ -384,6 +416,20 @@ export const GameHud = memo(function GameHud({
               </div>
 
               <div className="flex items-center gap-1 pointer-events-auto">
+                {Boolean(isAdmin && onAdminSkipLevel) && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    data-testid="admin-skip-level-btn"
+                    {...makeButtonHandlers(onAdminSkipLevel!)}
+                    aria-label="Admin: Pasar de nivel al instante"
+                    title="Admin: Pasar de nivel al instante"
+                    className="touch-manipulation h-8 sm:h-7 px-2 rounded-md bg-amber-500/95 hover:bg-amber-400 border border-[#090D16] shadow-[0_2px_0_#090D16] inline-flex items-center justify-center gap-1 text-[10px] font-display font-black uppercase tracking-wider text-slate-950 cursor-pointer"
+                  >
+                    <FastForward className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">Nv+</span>
+                  </button>
+                )}
                 {isTouchDevice && canFullscreen && onToggleFullscreen && (
                   <button
                     type="button"
@@ -609,11 +655,11 @@ export const GameHud = memo(function GameHud({
         </div>
       )}
 
-      {/* Bottom-Left Subtle Touch Drag Hint (elevated clear of bottom-left navigation links) */}
+      {/* Bottom-Left Subtle Touch Drag Hint (hidden on ultra-short mobile browser heights) */}
       {showTouchThumbDock && !hud.comboMilestone && (
         <div
           aria-hidden="true"
-          className="absolute bottom-[max(3.5rem,calc(env(safe-area-inset-bottom)+3rem))] left-[max(0.75rem,env(safe-area-inset-left))] pointer-events-none px-2 py-1 rounded-md bg-[#0B1422]/60 border border-slate-700/50 text-[10px] font-semibold tracking-wide text-slate-300/85"
+          className="[@media(max-height:400px)]:hidden absolute bottom-[max(3.5rem,calc(env(safe-area-inset-bottom)+3rem))] left-[max(0.75rem,env(safe-area-inset-left))] pointer-events-none px-2 py-1 rounded-md bg-[#0B1422]/60 border border-slate-700/50 text-[10px] font-semibold tracking-wide text-slate-300/85"
         >
           ◀ Mover ▶
         </div>
@@ -622,7 +668,7 @@ export const GameHud = memo(function GameHud({
       {/* Bottom-Right Dual-Mode Ability Dock: Slot 1 (Auto) <-> Swap <-> Slot 2 (Manual) + Touch Pet Special */}
       <div
         data-testid="dual-ability-dock"
-        className="self-end flex flex-col items-end gap-1.5 pointer-events-auto"
+        className="self-end flex flex-col items-end gap-1.5 [@media(max-height:420px)]:gap-1 pointer-events-auto"
       >
         {showTouchThumbDock && (
           <button
@@ -633,7 +679,7 @@ export const GameHud = memo(function GameHud({
             data-testid="touch-pet-special-btn"
             aria-label={`Activar ${petInfo.specialName}`}
             title={`${petInfo.name} — ${petInfo.specialName}: ${petInfo.specialDesc}`}
-            className={`touch-manipulation relative overflow-hidden inline-flex items-center gap-1.5 min-h-[46px] px-3 py-1.5 rounded-xl border-2 border-[#090D16] shadow-[0_3px_0_#090D16] text-xs font-extrabold whitespace-nowrap transition-transform active:translate-y-0.5 ${
+            className={`touch-manipulation relative overflow-hidden inline-flex items-center gap-1.5 min-h-[46px] [@media(max-height:420px)]:min-h-[36px] px-3 [@media(max-height:420px)]:px-2.5 py-1.5 [@media(max-height:420px)]:py-1 rounded-xl border-2 border-[#090D16] shadow-[0_3px_0_#090D16] text-xs font-extrabold whitespace-nowrap transition-transform active:translate-y-0.5 ${
               specialOngoing
                 ? petTheme.activeClass
                 : specialReady
@@ -696,8 +742,8 @@ export const GameHud = memo(function GameHud({
                 : `Recoge una 2ª evolución para rotar habilidades [${prompts.swapShort}]`
             }
             className={`touch-manipulation inline-flex items-center gap-1 ${
-              showTouchThumbDock ? 'min-h-[46px] px-3' : 'min-h-[40px] sm:min-h-[34px] px-2.5'
-            } py-1.5 rounded-lg border border-[#090D16] shadow-[0_2px_0_#090D16] text-[11px] font-bold whitespace-nowrap transition-transform active:translate-y-0.5 ${
+              showTouchThumbDock ? 'min-h-[46px] [@media(max-height:420px)]:min-h-[36px] px-3 [@media(max-height:420px)]:px-2.5' : 'min-h-[40px] sm:min-h-[34px] px-2.5'
+            } py-1.5 [@media(max-height:420px)]:py-1 rounded-lg border border-[#090D16] shadow-[0_2px_0_#090D16] text-[11px] font-bold whitespace-nowrap transition-transform active:translate-y-0.5 ${
               hud.canSwapAbilities
                 ? isXbox
                   ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white cursor-pointer'
@@ -727,8 +773,8 @@ export const GameHud = memo(function GameHud({
             aria-label={`Disparar habilidad secundaria ${hud.secondaryName} con ${prompts.secondaryFull}`}
             title={`Secundaria Manual [${prompts.secondaryFull}]: ${hud.secondaryName}`}
             className={`touch-manipulation relative overflow-hidden inline-flex items-center gap-1.5 ${
-              showTouchThumbDock ? 'min-h-[46px] px-3.5' : 'min-h-[40px] sm:min-h-[34px] px-3'
-            } py-1.5 rounded-lg border-2 border-[#090D16] shadow-[0_3px_0_#090D16] text-left whitespace-nowrap transition-transform active:translate-y-0.5 ${
+              showTouchThumbDock ? 'min-h-[46px] [@media(max-height:420px)]:min-h-[36px] px-3.5 [@media(max-height:420px)]:px-2.5' : 'min-h-[40px] sm:min-h-[34px] px-3'
+            } py-1.5 [@media(max-height:420px)]:py-1 rounded-lg border-2 border-[#090D16] shadow-[0_3px_0_#090D16] text-left whitespace-nowrap transition-transform active:translate-y-0.5 ${
               secondaryReady
                 ? 'bg-[#111C2E] text-white cursor-pointer'
                 : 'bg-[#0B1422]/88 text-slate-400 cursor-not-allowed'

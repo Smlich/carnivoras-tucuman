@@ -432,3 +432,42 @@ test('playMusicLoop with fadeInSec ramps musicGain from 0 and cancels cleanly on
   assert.ok(fakeGain.gain.cancelCount > cancelsBefore);
   assert.ok(Math.abs((fakeGain.gain.lastTarget ?? 0) - 0.9 * 0.54) < 1e-6);
 });
+
+test('PCM silence-trimming detects tight loopStart/loopEnd bounds so tracks restart without dead air', async () => {
+  const sampleRate = 10000;
+  const duration = 6;
+  const totalLen = sampleRate * duration;
+  const ch = new Float32Array(totalLen);
+  // Active audio only between 0.6s and 5.1s (leading 0.6s + trailing 0.9s silence)
+  for (let i = Math.floor(0.6 * sampleRate); i < Math.floor(5.1 * sampleRate); i++) {
+    ch[i] = 0.25 * Math.sin(i * 0.05);
+  }
+  const trimmedBuffer = {
+    duration,
+    length: totalLen,
+    sampleRate,
+    numberOfChannels: 1,
+    getChannelData: () => ch,
+  } as unknown as AudioBuffer;
+
+  const harness = createFakeAudioContext('running');
+  const manager = new WebAudioSoundManager({
+    createContext: () => harness.ctx,
+    fetchAudioBuffer: async () => trimmedBuffer,
+  });
+
+  manager.playMusicLoop('level-2', '/assets/audio/level-2-cumbia.m4a', { restart: true });
+  await flushAsync();
+
+  const src = harness.bufferSources[0];
+  assert.ok(src, 'Expected buffer source created');
+  assert.ok(src.loopStart > 0.5 && src.loopStart < 0.62, `Expected trimmed loopStart ~0.58, got ${src.loopStart}`);
+  assert.ok(src.loopEnd > 5.05 && src.loopEnd < 5.2, `Expected trimmed loopEnd ~5.12, got ${src.loopEnd}`);
+  assert.ok(src.startOffset !== null && src.startOffset >= src.loopStart - 1e-6, 'Track skips leading silence on start');
+
+  // Advancing past the trimmed active span wraps smoothly back inside [loopStart, loopEnd)
+  const span = src.loopEnd - src.loopStart;
+  harness.advanceTime(span + 0.4);
+  const t = manager.getMusicPlaybackTime('level-2');
+  assert.ok(t !== null && t >= src.loopStart && t < src.loopEnd);
+});

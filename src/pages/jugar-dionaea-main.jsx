@@ -330,8 +330,11 @@ function DionaeaPlayerWorkspace() {
   }, [refreshGlobalScores]);
 
   return (
-    <div className="relative w-full h-dvh overflow-hidden">
-      <div className="fixed left-3 bottom-2.5 z-30 flex flex-wrap items-center gap-1.5">
+    <div
+      className="relative w-full h-dvh overflow-hidden"
+      style={{ height: 'var(--dionaea-vh, 100dvh)' }}
+    >
+      <div className="dionaea-floating-nav fixed left-3 bottom-2.5 z-30 flex flex-wrap items-center gap-1.5">
         <a
           href="/juegos.html"
           className="dionaea-back-link inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0B1422]/88 px-2.5 py-1 text-[11px] font-bold text-slate-200 shadow-lg backdrop-blur hover:border-lime-400/60 hover:text-white"

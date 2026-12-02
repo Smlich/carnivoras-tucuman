@@ -343,9 +343,26 @@ export interface GlobalHighScoreState {
   updatedAt: string | null;
 }
 
+export type SupplyPickupKind = 'heart' | 'shield' | 'boost';
+
+export interface SupplyPickup {
+  id: number;
+  kind: SupplyPickupKind;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  age: number;
+}
+
 export interface HudSnapshot {
   hp: number;
   maxHp: number;
+  shieldCharges: number;
+  maxShieldCharges: number;
+  powerBoostTimer: number;
+  powerBoostDuration: number;
   score: number;
   highScore: number;
   previousHighScore: number;

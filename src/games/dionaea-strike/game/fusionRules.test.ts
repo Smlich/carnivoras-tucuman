@@ -344,8 +344,8 @@ test('sanitizeGameConfig handles 5 levels, 15 full-song waves, Earth landscapes,
   const clean = sanitizeGameConfig(legacyRaw);
   assert.equal(clean.player.mutagenCycleSec, 2.5);
   assert.equal(clean.player.frogAlly.tongueCooldownSec, 1.0);
-  assert.equal(clean.bosses[4].maxHp, 14000);
-  assert.equal(clean.miniBosses[2].maxHp, 8000);
+  assert.equal(clean.bosses[4].maxHp, 40000);
+  assert.equal(clean.miniBosses[2].maxHp, 15000);
   assert.equal(clean.enemies.hornet.hp, 85);
   assert.equal(clean.waves[0].landscape, 'pampa_dawn', 'Legacy orbit_dawn migrates cleanly to terrestrial pampa_dawn');
   assert.equal(clean.waves[14].landscape, 'humahuaca_andes', 'Legacy andean_zenith migrates cleanly to humahuaca_andes');
@@ -687,6 +687,12 @@ test('computeLogicalViewport maintains uniform playable proportions across mobil
   assert.ok(mobileLandscape.logicalHeight >= 550, 'Short landscape phone never clips vertical playfield');
   assert.ok(mobileLandscape.logicalWidth >= 1100);
 
+  // iPhone 12 Safari landscape with bottom/top search bar visible (~844x255)
+  const iphoneSearchBar = computeLogicalViewport(844, 255);
+  assert.equal(iphoneSearchBar.cssWidth, 844);
+  assert.equal(iphoneSearchBar.cssHeight, 255, 'Exact CSS height without vertical squeezing');
+  assert.ok(iphoneSearchBar.logicalHeight >= 550, 'Keeps full >= 550 logical arena height');
+
   const tablet = computeLogicalViewport(768, 1024);
   assert.equal(tablet.scale, 1);
   assert.equal(tablet.logicalWidth, 768);
@@ -911,6 +917,74 @@ test('Palito slow-charming hearts, Carpincho extended facón range, slower base 
   soundEngine.playMenuTransitionBridge();
   assert.equal(getMusicTrackForState('level_clear', 1), MENU_MUSIC_SRC);
   assert.equal(getMusicTrackForState('level_clear', 4), MENU_MUSIC_SRC);
+});
+
+test('Level-differentiated enemy AI, song-duration-aligned waves, and progressive high Boss HPs survive sanitization', () => {
+  // 1. Same archetype exhibits distinct kinematics per level (1..5)
+  const makeTestEnemy = (): SimEnemyState => ({
+    id: 1,
+    archetype: 'drone',
+    x: 680,
+    y: 360,
+    vx: -140,
+    vy: 0,
+    hp: 60,
+    maxHp: 60,
+    radius: 19,
+    age: 2.1,
+    phaseOffset: 0.4,
+    fireTimer: 0.005,
+    windupTimer: 0,
+    windupDuration: 0,
+    aimX: 0,
+    aimY: 0,
+    lungeState: 'track',
+    lungeTimer: 0.4,
+    shieldActive: false,
+    slowTimer: 0,
+    slowFactor: 0,
+    mucilageHits: 0,
+    rootedTimer: 0,
+    acidTimer: 0,
+    acidDps: 0,
+    hitFlashTimer: 0,
+    koTimer: 0,
+    dying: false,
+    orbitCenterX: 640,
+    orbitCenterY: 360,
+  });
+
+  const vyByLevel: number[] = [];
+  for (const lv of [1, 2, 3, 4, 5] as const) {
+    const enemy = makeTestEnemy();
+    const res = stepEnemyBehavior(enemy, 180, 355, 0.016, 960, 720, DEFAULT_GAME_CONFIG, 3, lv, 'normal', 1);
+    vyByLevel.push(enemy.vy);
+    if (lv >= 2) {
+      assert.equal(res.fireKind, 'twin', `Level ${lv} drone fires twin bursts after entry`);
+    }
+  }
+  assert.ok(new Set(vyByLevel.map((v) => Math.round(v))).size >= 4, 'Enemy velocities differ clearly across levels');
+
+  // 2. Boss HP scales sharply and progressively and is preserved through sanitizeGameConfig
+  const sanitized = sanitizeGameConfig(DEFAULT_GAME_CONFIG);
+  for (const lv of [1, 2, 3, 4, 5] as const) {
+    assert.equal(sanitized.bosses[lv - 1].maxHp, DEFAULT_GAME_CONFIG.bosses[lv - 1].maxHp);
+    assert.equal(sanitized.miniBosses[lv - 1].maxHp, DEFAULT_GAME_CONFIG.miniBosses[lv - 1].maxHp);
+    if (lv > 1) {
+      assert.ok(
+        sanitized.bosses[lv - 1].maxHp >= sanitized.bosses[lv - 2].maxHp * 1.5,
+        `Level ${lv} boss HP is substantially higher than Level ${lv - 1}`
+      );
+    }
+  }
+  assert.ok(QUEEN_BOSS_CONFIG.maxHp > sanitized.bosses[4].maxHp);
+
+  // 3. Wave totals per level follow real song durations (180s Lv3, 164s Lv1, 151s Lv5, 67s Lv2, 62s Lv4)
+  const waveSum = (lv: 1 | 2 | 3 | 4 | 5) =>
+    sanitized.waves.filter((w) => w.level === lv).reduce((acc, w) => acc + w.durationSec, 0);
+  assert.ok(waveSum(3) >= waveSum(1) && waveSum(1) > waveSum(5));
+  assert.ok(waveSum(5) > waveSum(2) && waveSum(2) > waveSum(4));
+  assert.ok(LEVEL_RHYTHM_PROFILES[2].trackDurationSec > 65 && LEVEL_RHYTHM_PROFILES[4].trackDurationSec > 60);
 });
 
 

@@ -981,25 +981,42 @@ export function stepEnemyBehavior(
   const baseSpeed = scaled.speed * speedMult;
   const moveMult = speedMult * combinedSpeedMult;
 
+  // Per-level regional behavioral signature layered onto each archetype
+  const levelVerticalBoost =
+    levelIndex === 2
+      ? 1.38
+      : levelIndex === 5
+      ? 1.28
+      : levelIndex === 4
+      ? 1.18
+      : levelIndex === 3
+      ? 1.12
+      : 0.95;
+
   switch (enemy.archetype) {
     case 'drone': {
-      // IA 1: Mosca Exploradora — oleada sinusoidal ágil que acelera suavemente en niveles altos
-      const waveFreq = 2.7 + (levelIndex - 1) * 0.28;
-      enemy.vx = -baseSpeed;
-      enemy.vy = Math.cos(enemy.age * waveFreq + enemy.phaseOffset) * 96 * moveMult;
+      // IA 1: Mosca Exploradora — diferenciada por sector (Pampa estable -> Selva ondulatoria -> Nocturno ráfagas -> Urbana zigzag -> Andino picada)
+      const waveFreq = 2.6 + (levelIndex - 1) * 0.42;
+      const urbanStep = levelIndex === 4 && Math.abs(playerY - enemy.y) < 34 ? 1.48 : 1;
+      const nightDash = levelIndex === 3 && Math.sin(enemy.age * 3.6 + enemy.phaseOffset) > 0.58 ? 1.55 : 1;
+      const andeanDive = levelIndex === 5 ? Math.sin(enemy.age * 4.4 + enemy.phaseOffset) * 58 : 0;
+      enemy.vx = -baseSpeed * nightDash;
+      enemy.vy =
+        Math.cos(enemy.age * waveFreq + enemy.phaseOffset) * 98 * moveMult * levelVerticalBoost * urbanStep +
+        andeanDive * moveMult;
       break;
     }
 
     case 'mosquito': {
-      // IA 2: Mosquito Lancero — se alinea en Y, retrocede en tensión 0.32s y embiste como aguijón
+      // IA 2: Mosquito Lancero — se alinea en Y, retrocede en tensión y embiste con más cadencia en sectores avanzados
       if (enemy.lungeState === 'track') {
         const dy = playerY - enemy.y;
-        enemy.vx = -baseSpeed * 0.52;
-        enemy.vy = Math.max(-baseSpeed * 1.15, Math.min(baseSpeed * 1.15, dy * 3.1));
+        enemy.vx = -baseSpeed * (levelIndex >= 4 ? 0.62 : 0.52);
+        enemy.vy = Math.max(-baseSpeed * 1.25 * levelVerticalBoost, Math.min(baseSpeed * 1.25 * levelVerticalBoost, dy * (2.9 + levelIndex * 0.25)));
         enemy.lungeTimer -= dt;
-        if (enemy.x < worldWidth - 65 && enemy.x > playerX + 85 && Math.abs(dy) < 56 && enemy.lungeTimer <= 0) {
+        if (enemy.x < worldWidth - 65 && enemy.x > playerX + 85 && Math.abs(dy) < 58 + levelIndex * 4 && enemy.lungeTimer <= 0) {
           enemy.lungeState = 'windup';
-          enemy.lungeTimer = 0.3;
+          enemy.lungeTimer = Math.max(0.2, 0.34 - levelIndex * 0.025);
           enemy.aimX = playerX;
           enemy.aimY = playerY;
         }
@@ -1009,88 +1026,93 @@ export function stepEnemyBehavior(
         enemy.lungeTimer -= dt;
         if (enemy.lungeTimer <= 0) {
           enemy.lungeState = 'lunge';
-          enemy.lungeTimer = 0.88;
+          enemy.lungeTimer = levelIndex >= 4 ? 0.76 : 0.88;
           const adx = Math.min(-95, enemy.aimX - enemy.x);
           const ady = enemy.aimY - enemy.y;
           const dist = Math.max(1, Math.hypot(adx, ady));
-          enemy.vx = (adx / dist) * baseSpeed * 2.25;
-          enemy.vy = (ady / dist) * baseSpeed * 2.25;
+          const lungeMult = 2.15 + levelIndex * 0.1;
+          enemy.vx = (adx / dist) * baseSpeed * lungeMult;
+          enemy.vy = (ady / dist) * baseSpeed * lungeMult;
         }
       } else {
         enemy.lungeTimer -= dt;
         if (enemy.lungeTimer <= 0) {
           enemy.lungeState = 'track';
-          enemy.lungeTimer = 0.92;
+          enemy.lungeTimer = Math.max(0.58, 1.0 - levelIndex * 0.08);
         }
       }
       break;
     }
 
     case 'tank': {
-      // IA 3: Acorazado Real — crucero blindado con escudo frontal que frena antes de disparar en abanico
+      // IA 3: Acorazado Real — crucero blindado con escudo frontal y balanceo pesado según el sector
       const windupSlow = enemy.windupTimer > 0 ? 0.16 : 1;
-      enemy.vx = -baseSpeed * windupSlow;
-      enemy.vy = Math.sin(enemy.age * 1.35 + enemy.phaseOffset) * 48 * speedMult * windupSlow;
+      const urbanBrace = levelIndex >= 4 ? 0.9 : 1;
+      enemy.vx = -baseSpeed * windupSlow * urbanBrace;
+      enemy.vy = Math.sin(enemy.age * (1.25 + levelIndex * 0.16) + enemy.phaseOffset) * 52 * levelVerticalBoost * speedMult * windupSlow;
       break;
     }
 
     case 'sniper': {
-      // IA 4: Mantis Monóculo — mantiene distancia táctica en el tercio derecho y esquiva hacia atrás
-      const hoverX = Math.max(worldWidth * 0.68, worldWidth - 220);
+      // IA 4: Mantis Monóculo — mantiene distancia táctica y reposiciona verticalmente según el nivel
+      const hoverX = Math.max(worldWidth * (levelIndex >= 4 ? 0.64 : 0.68), worldWidth - 220);
       const distToPlayer = Math.hypot(playerX - enemy.x, playerY - enemy.y);
       if (distToPlayer < 220 && enemy.windupTimer <= 0) {
-        enemy.vx = baseSpeed * 1.05;
-        enemy.vy = (enemy.y >= playerY ? 1 : -1) * baseSpeed * 1.32;
+        enemy.vx = baseSpeed * (1.0 + levelIndex * 0.06);
+        enemy.vy = (enemy.y >= playerY ? 1 : -1) * baseSpeed * 1.32 * levelVerticalBoost;
       } else if (enemy.x > hoverX) {
         enemy.vx = -baseSpeed * 1.2;
       } else {
-        enemy.vx = Math.sin(enemy.age * 2.2 + enemy.phaseOffset) * 28 * speedMult;
+        enemy.vx = Math.sin(enemy.age * (2.0 + levelIndex * 0.3) + enemy.phaseOffset) * 32 * speedMult;
       }
       if (enemy.windupTimer > 0) {
-        enemy.vy *= 0.4;
+        enemy.vy *= 0.35;
       } else if (distToPlayer >= 220) {
         const dy = playerY - enemy.y;
-        enemy.vy = Math.max(-baseSpeed, Math.min(baseSpeed, dy * 1.85));
+        enemy.vy = Math.max(-baseSpeed * levelVerticalBoost, Math.min(baseSpeed * levelVerticalBoost, dy * (1.75 + levelIndex * 0.18)));
       }
       break;
     }
 
     case 'flanker': {
-      // IA 5: Cazador Orbital — describe elipses amplias barriendo arriba y abajo mientras avanza
-      enemy.orbitCenterX = Math.max(worldWidth * 0.4, enemy.orbitCenterX - 46 * dt * moveMult);
-      enemy.orbitCenterY += Math.sin(enemy.age * 1.15 + enemy.phaseOffset) * 38 * dt * combinedSpeedMult;
-      const tx = enemy.orbitCenterX + Math.cos(enemy.age * 3.3 + enemy.phaseOffset) * 74;
-      const ty = enemy.orbitCenterY + Math.sin(enemy.age * 3.3 + enemy.phaseOffset) * 124;
-      enemy.vx = (tx - enemy.x) * 3.0 * moveMult;
+      // IA 5: Cazador Orbital — en Nv2+ describe elipses más rápidas y en Nv3+ cambia de carril con agresividad
+      const orbitSpeed = 3.0 + (levelIndex - 1) * 0.38;
+      enemy.orbitCenterX = Math.max(worldWidth * 0.38, enemy.orbitCenterX - (42 + levelIndex * 5) * dt * moveMult);
+      enemy.orbitCenterY += Math.sin(enemy.age * 1.2 + enemy.phaseOffset) * 42 * levelVerticalBoost * dt * combinedSpeedMult;
+      const tx = enemy.orbitCenterX + Math.cos(enemy.age * orbitSpeed + enemy.phaseOffset) * (72 + levelIndex * 5);
+      const ty = enemy.orbitCenterY + Math.sin(enemy.age * orbitSpeed + enemy.phaseOffset) * (116 * levelVerticalBoost);
+      enemy.vx = (tx - enemy.x) * 3.1 * moveMult;
       enemy.vy = (ty - enemy.y) * 3.4 * moveMult;
       break;
     }
 
     case 'hornet': {
-      // IA 6: Avispón Guardia — escolta real en patrón figura-8 barriendo el flanco derecho
-      const patrolX = Math.max(worldWidth * 0.54, worldWidth - 190 - enemy.age * 20 * combinedSpeedMult);
-      enemy.vx = enemy.x > patrolX ? -baseSpeed * 1.05 : Math.sin(enemy.age * 4.2 + enemy.phaseOffset) * 62 * moveMult;
-      enemy.vy = Math.cos(enemy.age * 2.35 + enemy.phaseOffset) * 168 * moveMult;
+      // IA 6: Avispón Guardia — patrulla figura-8 que envuelve al jugador en sectores nocturnos/andinos
+      const patrolX = Math.max(worldWidth * (levelIndex >= 4 ? 0.5 : 0.56), worldWidth - 190 - enemy.age * 20 * combinedSpeedMult);
+      const figureSpeed = 2.2 + (levelIndex - 1) * 0.25;
+      enemy.vx = enemy.x > patrolX ? -baseSpeed * 1.05 : Math.sin(enemy.age * (3.8 + levelIndex * 0.3) + enemy.phaseOffset) * 66 * moveMult;
+      enemy.vy = Math.cos(enemy.age * figureSpeed + enemy.phaseOffset) * 160 * levelVerticalBoost * moveMult;
       break;
     }
 
     case 'locust': {
-      // IA 7: Langosta Saltarina — saltos parabólicos altos con ráfaga doble en el aire
-      enemy.vx = -baseSpeed;
+      // IA 7: Langosta Saltarina — saltos parabólicos más altos en la selva y más frecuentes en Andes
+      enemy.vx = -baseSpeed * (levelIndex >= 4 ? 1.12 : 1);
       enemy.lungeTimer -= dt;
       if (enemy.lungeTimer <= 0) {
-        enemy.lungeTimer = 1.0 + (enemy.phaseOffset % 0.35);
-        enemy.vy = -275 * moveMult;
+        enemy.lungeTimer = Math.max(0.72, 1.05 - levelIndex * 0.06) + (enemy.phaseOffset % 0.28);
+        enemy.vy = (-260 - levelIndex * 18) * moveMult;
       } else {
-        enemy.vy += 480 * dt * moveMult;
+        enemy.vy += (460 + levelIndex * 24) * dt * moveMult;
       }
       break;
     }
 
     case 'bomber': {
-      // IA 8: Escarabajo Galeón — bombardero pesado en carril alto soltando bombas rebotantes
-      const targetLaneY = worldHeight * (0.21 + Math.sin(enemy.age * 1.15 + enemy.phaseOffset) * 0.09);
-      enemy.vx = -baseSpeed * 0.88;
+      // IA 8: Escarabajo Galeón — bombardero pesado en carril alto (en Nv4-5 oscila en diagonal)
+      const laneCenter = levelIndex >= 4 ? 0.24 : 0.21;
+      const targetLaneY = worldHeight * (laneCenter + Math.sin(enemy.age * (1.1 + levelIndex * 0.14) + enemy.phaseOffset) * (0.08 + levelIndex * 0.012));
+      enemy.vx = -baseSpeed * (levelIndex === 5 ? 0.96 : 0.88);
       enemy.vy = (targetLaneY - enemy.y) * 2.6 * moveMult;
       break;
     }
@@ -1164,9 +1186,10 @@ export function stepEnemyBehavior(
       return { shouldFire: false, fireKind: 'bomb', consumedToken: true };
     }
     enemy.fireTimer = scaled.fireInterval;
+    const isLevelTwin = (enemy.archetype === 'drone' || enemy.archetype === 'flanker') && levelIndex >= 2 && enemy.age > 1.8;
     return {
       shouldFire: true,
-      fireKind: enemy.archetype === 'locust' ? 'twin' : 'single',
+      fireKind: enemy.archetype === 'locust' || isLevelTwin ? 'twin' : 'single',
       consumedToken: true,
     };
   }
@@ -1544,19 +1567,19 @@ export interface LogicalViewport {
  * tablets, laptops, 4K, and ultrawide displays without black bars or distortion.
  */
 export function computeViewportScale(cssWidth: number, cssHeight: number): number {
-  const w = Math.max(280, cssWidth);
-  const h = Math.max(280, cssHeight);
+  const w = Math.max(160, cssWidth);
+  const h = Math.max(160, cssHeight);
   const minFit = Math.min(w / 620, h / 560);
   if (minFit < 1) {
-    return Math.max(0.42, minFit);
+    return Math.max(0.32, minFit);
   }
   const wideFit = Math.min(w / 1180, h / 720);
   return Math.max(1, Math.min(2, wideFit));
 }
 
 export function computeLogicalViewport(cssWidth: number, cssHeight: number): LogicalViewport {
-  const w = Math.max(280, Math.round(cssWidth));
-  const h = Math.max(280, Math.round(cssHeight));
+  const w = Math.max(160, Math.round(cssWidth));
+  const h = Math.max(160, Math.round(cssHeight));
   const scale = computeViewportScale(w, h);
   return {
     cssWidth: w,
@@ -2671,11 +2694,11 @@ export function applyPalitoHeartCharm(
 // ============================================================================
 
 export const BOSS_BASE_HP: Record<LevelNumber, number> = {
-  1: 1420,
-  2: 1840,
-  3: 2260,
-  4: 2740,
-  5: 3500,
+  1: 3600,
+  2: 4400,
+  3: 5600,
+  4: 7000,
+  5: 8800,
 };
 
 export function computeBossScaledMaxHp(baseHp: number, level: LevelNumber): number {

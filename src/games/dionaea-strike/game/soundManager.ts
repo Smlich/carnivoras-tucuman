@@ -111,6 +111,7 @@ export class WebAudioSoundManager {
   // Gapless Web Audio music loop state
   private readonly bufferCache = new Map<string, AudioBuffer>();
   private readonly pendingLoads = new Map<string, Promise<AudioBuffer | null>>();
+  private readonly loopBoundsCache = new WeakMap<AudioBuffer, { loopStart: number; loopEnd: number }>();
   private activeMusicSource: AudioBufferSourceNode | null = null;
   private activeMusicBuffer: AudioBuffer | null = null;
   private activeTrackId: string | null = null;
@@ -354,6 +355,96 @@ export class WebAudioSoundManager {
     }
   }
 
+  /**
+   * Detects active audible [loopStart, loopEnd] boundaries inside an AudioBuffer
+   * so any leading/trailing encoding silence is trimmed for instant seamless restarts.
+   */
+  public getActiveLoopBounds(buffer: AudioBuffer): { loopStart: number; loopEnd: number } {
+    const duration = Number.isFinite(buffer.duration) && buffer.duration > 0 ? buffer.duration : 0;
+    if (duration <= 0) return { loopStart: 0, loopEnd: 0 };
+
+    const cached = this.loopBoundsCache.get(buffer);
+    if (cached) return cached;
+
+    const fallback = { loopStart: 0, loopEnd: duration };
+    if (
+      typeof buffer.getChannelData !== 'function' ||
+      !Number.isFinite(buffer.numberOfChannels) ||
+      buffer.numberOfChannels <= 0 ||
+      !Number.isFinite(buffer.length) ||
+      buffer.length <= 0 ||
+      !Number.isFinite(buffer.sampleRate) ||
+      buffer.sampleRate <= 0
+    ) {
+      this.loopBoundsCache.set(buffer, fallback);
+      return fallback;
+    }
+
+    const threshold = 0.008;
+    const len = buffer.length;
+    const sr = buffer.sampleRate;
+    const stride = Math.max(1, Math.floor(sr * 0.003));
+    let firstIdx = -1;
+    let lastIdx = -1;
+
+    try {
+      const channels: Float32Array[] = [];
+      for (let c = 0; c < Math.min(2, buffer.numberOfChannels); c++) {
+        const data = buffer.getChannelData(c);
+        if (data && data.length === len) channels.push(data);
+      }
+      if (channels.length === 0) {
+        this.loopBoundsCache.set(buffer, fallback);
+        return fallback;
+      }
+
+      outerFirst: for (let i = 0; i < len; i += stride) {
+        for (let c = 0; c < channels.length; c++) {
+          if (Math.abs(channels[c][i]) >= threshold) {
+            firstIdx = Math.max(0, i - stride);
+            break outerFirst;
+          }
+        }
+      }
+
+      if (firstIdx >= 0) {
+        outerLast: for (let i = len - 1; i >= firstIdx; i -= stride) {
+          for (let c = 0; c < channels.length; c++) {
+            if (Math.abs(channels[c][i]) >= threshold) {
+              lastIdx = Math.min(len - 1, i + stride);
+              break outerLast;
+            }
+          }
+        }
+      }
+    } catch {
+      this.loopBoundsCache.set(buffer, fallback);
+      return fallback;
+    }
+
+    if (firstIdx < 0 || lastIdx <= firstIdx) {
+      this.loopBoundsCache.set(buffer, fallback);
+      return fallback;
+    }
+
+    const padSec = 0.015;
+    const loopStart = Math.max(0, firstIdx / sr - padSec);
+    const loopEnd = Math.min(duration, (lastIdx + 1) / sr + padSec);
+    const result = loopEnd - loopStart >= Math.min(0.5, duration * 0.5)
+      ? { loopStart, loopEnd }
+      : fallback;
+    this.loopBoundsCache.set(buffer, result);
+    return result;
+  }
+
+  private wrapMusicOffset(buffer: AudioBuffer, rawOffset: number): number {
+    const { loopStart, loopEnd } = this.getActiveLoopBounds(buffer);
+    const span = loopEnd - loopStart;
+    if (!Number.isFinite(span) || span <= 0.01) return 0;
+    const rel = rawOffset <= loopStart ? 0 : rawOffset - loopStart;
+    return loopStart + (((rel % span) + span) % span);
+  }
+
   private snapshotCurrentOffset() {
     if (!this.activeMusicSource || !this.activeMusicBuffer || !this.ctx) return;
     const duration = this.activeMusicBuffer.duration;
@@ -362,7 +453,7 @@ export class WebAudioSoundManager {
       return;
     }
     const elapsed = Math.max(0, this.ctx.currentTime - this.musicStartCtxTime) * this.musicPlaybackRate;
-    this.musicOffsetSec = (this.musicOffsetSec + elapsed) % duration;
+    this.musicOffsetSec = this.wrapMusicOffset(this.activeMusicBuffer, this.musicOffsetSec + elapsed);
     this.musicStartCtxTime = this.ctx.currentTime;
   }
 
@@ -412,15 +503,16 @@ export class WebAudioSoundManager {
     this.stopActiveSourceOnly();
 
     const duration = buffer.duration;
+    const bounds = this.getActiveLoopBounds(buffer);
     const safeOffset = Number.isFinite(duration) && duration > 0
-      ? ((this.musicOffsetSec % duration) + duration) % duration
+      ? this.wrapMusicOffset(buffer, this.musicOffsetSec)
       : 0;
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.loopStart = 0;
-    source.loopEnd = duration;
+    source.loopStart = bounds.loopStart;
+    source.loopEnd = bounds.loopEnd;
     if (source.playbackRate && typeof source.playbackRate.setValueAtTime === 'function') {
       source.playbackRate.setValueAtTime(this.musicPlaybackRate, ctx.currentTime);
     } else if (source.playbackRate) {
@@ -617,7 +709,7 @@ export class WebAudioSoundManager {
     const duration = this.activeMusicBuffer.duration;
     if (!Number.isFinite(duration) || duration <= 0) return null;
     const elapsed = Math.max(0, this.ctx.currentTime - this.musicStartCtxTime) * this.musicPlaybackRate;
-    const current = (this.musicOffsetSec + elapsed) % duration;
+    const current = this.wrapMusicOffset(this.activeMusicBuffer, this.musicOffsetSec + elapsed);
     return Number.isFinite(current) ? current : null;
   }
 

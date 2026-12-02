@@ -1,0 +1,23 @@
+{
+  "name": "Dionaea Strike — Carnívoras Tucumán",
+  "short_name": "Dionaea Strike",
+  "description": "Juego arcade aéreo con plantas carnívoras argentinas.",
+  "lang": "es-AR",
+  "start_url": "/jugar-dionaea.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "theme_color": "#08101C",
+  "background_color": "#08101C",
+  "icons": [
+    {
+      "src": "/images/catalog/optimized/favicon-64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/catalog/optimized/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

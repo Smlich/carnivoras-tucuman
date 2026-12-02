@@ -9,6 +9,7 @@ import type {
   PortalSequenceState,
   SpeciesId,
   SpeciesLevels,
+  SupplyPickup,
 } from './types';
 import type { FrogCompanionState, SimEnemyState } from './fusionRules';
 import type { Particle } from './particles';
@@ -198,6 +199,17 @@ export interface InfernalRiderUnit {
   hitIds: number[];
 }
 
+export interface BossBeamHazard {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  width: number;
+  telegraphTimer: number;
+  activeTimer: number;
+  color: string;
+}
+
 export interface BossState {
   active: boolean;
   level: LevelNumber;
@@ -215,6 +227,9 @@ export interface BossState {
   fireTimer: number;
   windupTimer: number;
   windupKind: 'fan' | 'beam' | 'dash' | 'boomerang' | 'bounce_orb' | 'gravity_well' | 'anvil';
+  heavyAttackTimer?: number;
+  heavyWindupTimer?: number;
+  heavyRamSpeedX?: number;
   hitFlashTimer: number;
   dyingTimer: number;
   shieldActive: boolean;
@@ -280,6 +295,10 @@ export interface RenderState {
   invasionIntensity: number; // 0..1 approaching invasion escalation
   invasionAlertLabel: string | null;
   superSaiyanActive: boolean;
+  playerShieldCharges?: number;
+  powerBoostTimer?: number;
+  supplyPickups?: SupplyPickup[];
+  bossBeams?: BossBeamHazard[];
   portal: PortalSequenceState | null;
   hidePlayerForPortal: boolean;
   frog: FrogCompanionState;
@@ -1299,6 +1318,112 @@ function drawEarthLevelBackdrop(ctx: CanvasRenderingContext2D, state: RenderStat
 }
 
 // ============================================================================
+// SUPER SAIYAN VISUAL HELPERS (Aura Flames, SSJ2 Bio-Lightning & Spiked Hair)
+// ============================================================================
+
+function drawSuperSaiyanAura(
+  ctx: CanvasRenderingContext2D,
+  rx: number,
+  ry: number,
+  time: number,
+  intensity = 1
+) {
+  const safeRx = Math.max(8, rx);
+  const safeRy = Math.max(8, ry);
+  ctx.save();
+  // Outer rising golden ki flame corona
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+  ctx.strokeStyle = '#FEF08A';
+  ctx.lineWidth = 2.1 * intensity;
+  ctx.beginPath();
+  const spikes = 18;
+  for (let s = 0; s <= spikes; s++) {
+    const ang = (s / spikes) * Math.PI * 2 - time * 4.2;
+    const flare = s % 2 === 0 ? 11 + Math.sin(time * 28 + s * 1.3) * 4.5 : -2;
+    const px = Math.cos(ang) * (safeRx + flare * intensity);
+    const py = Math.sin(ang) * (safeRy + flare * 0.72 * intensity) - (s % 2 === 0 ? 2 : 0);
+    if (s === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Inner fiery white-gold blaze
+  ctx.strokeStyle = 'rgba(254, 249, 195, 0.86)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, Math.max(4, safeRx * 0.88), Math.max(4, safeRy * 0.88), 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Crackling SSJ2 cyan-white bio-lightning arcs
+  ctx.strokeStyle = '#67E8F9';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  for (let b = 0; b < 3; b++) {
+    const a = time * 11 + b * 2.15;
+    const bx = Math.cos(a) * safeRx * 0.86;
+    const by = Math.sin(a) * safeRy * 0.86;
+    const jx = bx + Math.cos(time * 37 + b * 4) * 9;
+    const jy = by + Math.sin(time * 33 + b * 3) * 8;
+    const tx = jx + Math.cos(a + 0.45) * 10;
+    const ty = jy + Math.sin(a + 0.45) * 9;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(jx, jy);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSuperSaiyanHairCrest(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  time: number,
+  angleOffset = 0
+) {
+  const pulse = Math.sin(time * 18) * 1.1;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angleOffset);
+  ctx.scale(scale, scale);
+
+  // Sculpted cel-shaded golden Super Saiyan spiked hair
+  ctx.fillStyle = '#FACC15';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.7;
+  ctx.beginPath();
+  ctx.moveTo(-10, 2);
+  ctx.lineTo(-14, -9 - pulse);
+  ctx.lineTo(-6, -5);
+  ctx.lineTo(-5, -18 - pulse * 1.2);
+  ctx.lineTo(1, -8);
+  ctx.lineTo(6, -20 + pulse * 0.6);
+  ctx.lineTo(8, -8);
+  ctx.lineTo(15, -13 - pulse);
+  ctx.lineTo(10, 1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Sharp anime highlight locks
+  ctx.fillStyle = '#FEF9C3';
+  ctx.beginPath();
+  ctx.moveTo(-3, -4);
+  ctx.lineTo(-3.5, -14 - pulse);
+  ctx.lineTo(0, -6);
+  ctx.lineTo(5, -15);
+  ctx.lineTo(5.5, -4);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// ============================================================================
 // HIGH-DEFINITION ANIMATED HERO BIPLANE (Argentine Dionaea + Fluid Multi-Part Animation)
 // ============================================================================
 
@@ -1351,26 +1476,63 @@ function drawHeroBiplane(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.scale(playerScaleX * 0.88, playerScaleY * 0.88);
 
   const flash = playerHitFlash > 0;
-  const jade = flash ? '#FFFFFF' : '#2EB852';
-  const jadeDark = flash ? '#FFFFFF' : '#14532D';
-  const jadeMid = flash ? '#FFFFFF' : '#16A34A';
-  const jadeHi = flash ? '#FFFFFF' : '#86EFAC';
-  const crimson = flash ? '#FFFFFF' : config.species.dionaea.accentColor;
-  const crimsonDark = flash ? '#FFFFFF' : '#881337';
-  const crimsonBright = flash ? '#FFFFFF' : '#FB7185';
-  const toothCol = flash ? '#FFFFFF' : '#F8FAFC';
-  const brass = flash ? '#FFFFFF' : '#F59E0B';
+  const isSsj = Boolean(state.superSaiyanActive);
+  const jade = flash ? '#FFFFFF' : isSsj ? '#FACC15' : '#2EB852';
+  const jadeDark = flash ? '#FFFFFF' : isSsj ? '#B45309' : '#14532D';
+  const jadeMid = flash ? '#FFFFFF' : isSsj ? '#EAB308' : '#16A34A';
+  const jadeHi = flash ? '#FFFFFF' : isSsj ? '#FEF9C3' : '#86EFAC';
+  const crimson = flash ? '#FFFFFF' : isSsj ? '#EA580C' : config.species.dionaea.accentColor;
+  const crimsonDark = flash ? '#FFFFFF' : isSsj ? '#9A3412' : '#881337';
+  const crimsonBright = flash ? '#FFFFFF' : isSsj ? '#FDE047' : '#FB7185';
+  const toothCol = flash ? '#FFFFFF' : isSsj ? '#FEF9C3' : '#F8FAFC';
+  const brass = flash ? '#FFFFFF' : isSsj ? '#FDE047' : '#F59E0B';
   const brassHi = flash ? '#FFFFFF' : '#FEF08A';
 
   // Active secondary accent glow when secondary skill is 100% charged!
   const secAccent = config.species[secondarySpecies]?.accentColor ?? '#FB7185';
   const priAccent = config.species[primarySpecies]?.accentColor ?? '#E11D48';
 
+  // Catchable Shield Dome & Overdrive Speed Streaks around Hero
+  if ((state.playerShieldCharges ?? 0) > 0 && !flash) {
+    const shieldPulse = 1 + Math.sin(time * 9) * 0.04;
+    ctx.save();
+    ctx.scale(shieldPulse, shieldPulse);
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+    ctx.strokeStyle = '#22D3EE';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(3, 0, 52, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#CFFAFE';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    ctx.ellipse(3, 0, 56, 38, 0, time * 2.5, time * 2.5 + Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  if ((state.powerBoostTimer ?? 0) > 0 && !flash) {
+    ctx.save();
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(2, 0, 48, 30, 0, -time * 5, -time * 5 + Math.PI * 1.35);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // 1. Dynamic Wingtip Slipstream Contrails (curved smoothly by banking velocity)
   if (!flash) {
     const trailCurve = -bank * 14;
-    ctx.strokeStyle = secretLv5Id ? 'rgba(250, 204, 21, 0.65)' : 'rgba(224, 242, 254, 0.45)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = isSsj
+      ? 'rgba(254, 240, 138, 0.85)'
+      : secretLv5Id
+      ? 'rgba(250, 204, 21, 0.65)'
+      : 'rgba(224, 242, 254, 0.45)';
+    ctx.lineWidth = isSsj ? 2.8 : 2;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(-14, -22 + bank * 3);
@@ -1393,7 +1555,7 @@ function drawHeroBiplane(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.restore();
   }
 
-  // 3. Utricularia Lv 3+ Orbital Pressure Ring / Secret Lv 5 Golden Apex Aura
+  // 3. Utricularia Lv 3+ Orbital Pressure Ring / Secret Lv 5 & Super Saiyan Hero Transformation Aura
   if (uLv >= 3 && !flash) {
     ctx.save();
     ctx.strokeStyle = 'rgba(34, 211, 238, 0.68)';
@@ -1405,75 +1567,42 @@ function drawHeroBiplane(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.setLineDash([]);
     ctx.restore();
   }
-  if ((secretLv5Id || state.superSaiyanActive) && !flash) {
-    const spCol = config.species[secretLv5Id ?? primarySpecies]?.accentColor ?? '#FACC15';
-    ctx.save();
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.94)';
-    ctx.lineWidth = state.superSaiyanActive ? 4.2 : 3.2;
-    ctx.beginPath();
-    ctx.ellipse(6, -1, 58, 36, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = spCol;
-    ctx.globalAlpha = 0.82;
-    ctx.lineWidth = 2.6;
-    ctx.setLineDash([10, 6]);
-    ctx.beginPath();
-    ctx.ellipse(6, -1, 65, 42, 0, -time * 3.8, -time * 3.8 + Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    if (state.superSaiyanActive) {
-      // Super Saiyan golden spiky flame aura + crackling ki lightning!
-      ctx.globalAlpha = 0.88;
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
-      ctx.strokeStyle = '#FEF08A';
-      ctx.lineWidth = 2.2;
+  if ((secretLv5Id || isSsj) && !flash) {
+    if (isSsj) {
+      drawSuperSaiyanAura(ctx, 56, 36, time, 1.12);
+    } else {
+      const spCol = config.species[secretLv5Id ?? primarySpecies]?.accentColor ?? '#FACC15';
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.94)';
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      const spikes = 16;
-      for (let s = 0; s <= spikes; s++) {
-        const ang = (s / spikes) * Math.PI * 2 + time * 3.5;
-        const flare = s % 2 === 0 ? 16 + Math.sin(time * 28 + s) * 6 : 2;
-        const px = Math.cos(ang) * (54 + flare);
-        const py = Math.sin(ang) * (32 + flare * 0.65);
-        if (s === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
+      ctx.ellipse(6, -1, 58, 36, 0, 0, Math.PI * 2);
       ctx.stroke();
-
-      // Golden spiky Super Saiyan crest atop fuselage
-      ctx.fillStyle = '#FACC15';
-      ctx.strokeStyle = '#FEF9C3';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = spCol;
+      ctx.globalAlpha = 0.82;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([10, 6]);
       ctx.beginPath();
-      ctx.moveTo(-12, -26);
-      ctx.lineTo(-4, -44);
-      ctx.lineTo(3, -30);
-      ctx.lineTo(12, -46);
-      ctx.lineTo(14, -30);
-      ctx.lineTo(24, -40);
-      ctx.lineTo(18, -24);
-      ctx.closePath();
-      ctx.fill();
+      ctx.ellipse(6, -1, 65, 42, 0, -time * 3.8, -time * 3.8 + Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   // 4. Layered Anime Afterburner Thruster Exhaust (-X)
-  const flameW = 18 + Math.sin(time * 48) * 6 + heroRecoil * 8;
-  ctx.fillStyle = secretLv5Id ? '#FACC15' : priAccent;
+  const flameW = (isSsj ? 26 : 18) + Math.sin(time * 48) * 6 + heroRecoil * 8;
+  ctx.fillStyle = isSsj ? '#38BDF8' : secretLv5Id ? '#FACC15' : priAccent;
   ctx.beginPath();
-  ctx.moveTo(-33, -5.5);
-  ctx.lineTo(-33 - flameW * 1.15, 0);
-  ctx.lineTo(-33, 5.5);
+  ctx.moveTo(-33, isSsj ? -7.5 : -5.5);
+  ctx.lineTo(-33 - flameW * 1.18, 0);
+  ctx.lineTo(-33, isSsj ? 7.5 : 5.5);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#FEF9C3';
+  ctx.fillStyle = isSsj ? '#FEF08A' : '#FEF9C3';
   ctx.beginPath();
   ctx.moveTo(-33, -2.8);
-  ctx.lineTo(-33 - flameW * 0.62, 0);
+  ctx.lineTo(-33 - flameW * 0.65, 0);
   ctx.lineTo(-33, 2.8);
   ctx.closePath();
   ctx.fill();
@@ -1752,38 +1881,62 @@ function drawHeroBiplane(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.fill();
   ctx.stroke();
 
-  // Pilot aviator leather helmet + ear flap + glowing sky-blue goggles
-  ctx.fillStyle = '#92400E';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(-5, -11, 5.8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  if (!flash) {
-    // Leather helmet highlight
-    ctx.fillStyle = '#D97706';
-    ctx.beginPath();
-    ctx.arc(-6.4, -13, 2, 0, Math.PI * 2);
-    ctx.fill();
-    // Brass-rimmed reflective sky-blue aviator goggles
-    ctx.fillStyle = '#38BDF8';
-    ctx.strokeStyle = brass;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.roundRect(-2.5, -13.6, 5.2, 3.4, 1.4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(-1.4, -12.9, 1.8, 1.1);
-    // Angled glass windscreen in front of pilot
-    ctx.strokeStyle = '#BAE6FD';
+  // Pilot aviator leather helmet + ear flap + glowing sky-blue goggles (or Super Saiyan Pilot Form!)
+  if (isSsj && !flash) {
+    // Blazing Super Saiyan pilot head & sculpted golden SSJ hair
+    ctx.fillStyle = '#FDE68A';
+    ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(2, -9.5);
-    ctx.lineTo(-1, -15.5);
+    ctx.arc(-5, -11, 5.6, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
+
+    drawSuperSaiyanHairCrest(ctx, -5, -15, 0.95, time, -0.18);
+
+    // Glowing emerald-teal Super Saiyan visor eyes
+    ctx.fillStyle = '#10B981';
+    ctx.strokeStyle = '#FEF08A';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-2.6, -13.6, 5.4, 3.3, 1.4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#A7F3D0';
+    ctx.fillRect(-1.4, -12.9, 2.2, 1.1);
+  } else {
+    ctx.fillStyle = '#92400E';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-5, -11, 5.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (!flash) {
+      // Leather helmet highlight
+      ctx.fillStyle = '#D97706';
+      ctx.beginPath();
+      ctx.arc(-6.4, -13, 2, 0, Math.PI * 2);
+      ctx.fill();
+      // Brass-rimmed reflective sky-blue aviator goggles
+      ctx.fillStyle = '#38BDF8';
+      ctx.strokeStyle = brass;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(-2.5, -13.6, 5.2, 3.4, 1.4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(-1.4, -12.9, 1.8, 1.1);
+      // Angled glass windscreen in front of pilot
+      ctx.strokeStyle = '#BAE6FD';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(2, -9.5);
+      ctx.lineTo(-1, -15.5);
+      ctx.stroke();
+    }
   }
 
   // 12. Utricularia Dorsal Cyan Vacuum Turbine Nacelles
@@ -2114,8 +2267,12 @@ function drawMafiaCatSprite(
   hatBand: string,
   time: number,
   scale = 1,
-  withShades = false
+  withShades = false,
+  superSaiyan = false
 ) {
+  const effectiveCoat = superSaiyan ? '#FACC15' : coatColor;
+  const effectiveStripe = superSaiyan ? '#B45309' : stripeColor;
+  const effectiveBand = superSaiyan ? '#FEF08A' : hatBand;
   ctx.save();
   ctx.scale(scale, scale);
 
@@ -2123,9 +2280,9 @@ function drawMafiaCatSprite(
   const earTwitch = Math.sin(time * 9.5) > 0.85 ? 0.18 : 0;
 
   // ARTIFICIAL FLIGHT RIG: Twin-Thruster Pinstripe Gangster Rocket Sled!
-  const jetLen = 11 + Math.sin(time * 46) * 4;
+  const jetLen = (superSaiyan ? 15 : 11) + Math.sin(time * 46) * 4;
   for (const jy of [7.5, 13.5]) {
-    ctx.fillStyle = '#4ADE80';
+    ctx.fillStyle = superSaiyan ? '#FACC15' : '#4ADE80';
     ctx.beginPath();
     ctx.moveTo(-15, jy - 2.4);
     ctx.lineTo(-15 - jetLen, jy);
@@ -2150,8 +2307,8 @@ function drawMafiaCatSprite(
   ctx.fillRect(-16.5, 11.5, 4.5, 4);
   ctx.strokeRect(-16.5, 11.5, 4.5, 4);
 
-  // Sleek dark pinstripe rocket sled deck
-  ctx.fillStyle = '#0F172A';
+  // Sleek dark pinstripe (or gilded SSJ) rocket sled deck
+  ctx.fillStyle = superSaiyan ? '#78350F' : '#0F172A';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -2164,7 +2321,7 @@ function drawMafiaCatSprite(
   ctx.stroke();
 
   // Pinstripe trim + brass winglet
-  ctx.strokeStyle = hatBand;
+  ctx.strokeStyle = effectiveBand;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(-11, 10.8);
@@ -2180,15 +2337,15 @@ function drawMafiaCatSprite(
   ctx.moveTo(-9, 3.5);
   ctx.quadraticCurveTo(-19, -2 + tailWag * 0.4, -15, -10.5 + tailWag);
   ctx.stroke();
-  ctx.strokeStyle = coatColor;
+  ctx.strokeStyle = effectiveCoat;
   ctx.lineWidth = 3.4;
   ctx.beginPath();
   ctx.moveTo(-9, 3.5);
   ctx.quadraticCurveTo(-19, -2 + tailWag * 0.4, -15, -10.5 + tailWag);
   ctx.stroke();
 
-  // Gray tabby body + cel highlight + gangster trench coat
-  ctx.fillStyle = coatColor;
+  // Gray (or SSJ Golden) tabby body + cel highlight + gangster trench coat
+  ctx.fillStyle = effectiveCoat;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.1;
   ctx.beginPath();
@@ -2197,7 +2354,7 @@ function drawMafiaCatSprite(
   ctx.stroke();
 
   // Tabby stripes across back
-  ctx.strokeStyle = stripeColor;
+  ctx.strokeStyle = effectiveStripe;
   ctx.lineWidth = 2.1;
   for (const sx of [-6, -2, 2]) {
     ctx.beginPath();
@@ -2207,7 +2364,7 @@ function drawMafiaCatSprite(
   }
 
   // Mafia dark lapel + golden tie pin
-  ctx.fillStyle = '#0F172A';
+  ctx.fillStyle = superSaiyan ? '#451A03' : '#0F172A';
   ctx.beginPath();
   ctx.moveTo(-5.5, 3);
   ctx.lineTo(7.5, 3);
@@ -2215,7 +2372,7 @@ function drawMafiaCatSprite(
   ctx.lineTo(-4.5, 8.5);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = hatBand;
+  ctx.fillStyle = effectiveBand;
   ctx.fillRect(0.8, 4, 2, 3.8);
 
   // Twitching pointed tabby ears with pink inner triangles
@@ -2226,7 +2383,7 @@ function drawMafiaCatSprite(
   for (const [ex1, ex2, ex3, rot] of earCoords) {
     ctx.save();
     ctx.rotate(rot);
-    ctx.fillStyle = coatColor;
+    ctx.fillStyle = effectiveCoat;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.9;
     ctx.beginPath();
@@ -2236,7 +2393,7 @@ function drawMafiaCatSprite(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#FDA4AF';
+    ctx.fillStyle = superSaiyan ? '#FEF08A' : '#FDA4AF';
     ctx.beginPath();
     ctx.moveTo(ex1 + 1.5, -7.2);
     ctx.lineTo(ex2, -13.5);
@@ -2246,8 +2403,8 @@ function drawMafiaCatSprite(
     ctx.restore();
   }
 
-  // Gray tabby head + cel cheek fluff
-  ctx.fillStyle = coatColor;
+  // Tabby head + cel cheek fluff
+  ctx.fillStyle = effectiveCoat;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.1;
   ctx.beginPath();
@@ -2255,8 +2412,12 @@ function drawMafiaCatSprite(
   ctx.fill();
   ctx.stroke();
 
+  if (superSaiyan) {
+    drawSuperSaiyanHairCrest(ctx, 2, -12.5, 0.85, time, 0.08);
+  }
+
   // Tabby forehead "M" & cheek whiskers
-  ctx.strokeStyle = stripeColor;
+  ctx.strokeStyle = effectiveStripe;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(-4, -5);
@@ -2268,7 +2429,7 @@ function drawMafiaCatSprite(
   ctx.lineTo(4, -10.2);
   ctx.stroke();
 
-  // Vivid Emerald Green Eyes (#22C55E) with periodic blink — or Mafia Shades for squad
+  // Vivid Emerald Green Eyes (#22C55E / SSJ glowing teal-emerald) with periodic blink
   if (withShades) {
     ctx.fillStyle = '#090D16';
     ctx.strokeStyle = '#4ADE80';
@@ -2288,7 +2449,7 @@ function drawMafiaCatSprite(
     ctx.stroke();
   } else {
     for (const ex of [0.8, 6.8]) {
-      ctx.fillStyle = '#22C55E';
+      ctx.fillStyle = superSaiyan ? '#10B981' : '#22C55E';
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.3;
       ctx.beginPath();
@@ -2297,7 +2458,7 @@ function drawMafiaCatSprite(
       ctx.stroke();
       ctx.fillStyle = '#052E16';
       ctx.fillRect(ex - 0.5, -6.2, 1.0, 3.1);
-      ctx.fillStyle = '#DCFCE7';
+      ctx.fillStyle = superSaiyan ? '#A7F3D0' : '#DCFCE7';
       ctx.beginPath();
       ctx.arc(ex - 0.9, -5.6, 0.8, 0, Math.PI * 2);
       ctx.fill();
@@ -2316,11 +2477,11 @@ function drawMafiaCatSprite(
   ctx.quadraticCurveTo(4.6, 1.1, 7.4, -0.7);
   ctx.stroke();
 
-  // Tilted Mafia Fedora Hat with Fluttering Ribbon Tail
+  // Tilted Mafia Fedora Hat with Fluttering Ribbon Tail (gilded in SSJ mode!)
   ctx.save();
   ctx.translate(1.5, -10.8);
   ctx.rotate(-0.14);
-  ctx.fillStyle = '#1E293B';
+  ctx.fillStyle = superSaiyan ? '#B45309' : '#1E293B';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
@@ -2336,10 +2497,10 @@ function drawMafiaCatSprite(
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = hatBand;
+  ctx.fillStyle = effectiveBand;
   ctx.fillRect(-6.4, -2.4, 12.8, 2.2);
   // Fluttering hat ribbon tail
-  ctx.strokeStyle = hatBand;
+  ctx.strokeStyle = effectiveBand;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(-6.4, -1.3);
@@ -2347,24 +2508,24 @@ function drawMafiaCatSprite(
   ctx.stroke();
   ctx.restore();
 
-  // Sicario & Mafia Gatuna Pistol held forward in paw!
+  // Sicario & Mafia Gatuna Pistol held forward in paw (gilded plasma barrel in SSJ!)
   ctx.save();
   ctx.translate(11.5, 4.5);
   // Pistol grip
-  ctx.fillStyle = '#334155';
+  ctx.fillStyle = superSaiyan ? '#78350F' : '#334155';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.roundRect(-2.5, 1.5, 4.2, 6.5, 1.2);
   ctx.fill();
   ctx.stroke();
-  // Pistol steel slide & barrel
-  ctx.fillStyle = '#CBD5E1';
+  // Pistol steel (or SSJ Gold) slide & barrel
+  ctx.fillStyle = superSaiyan ? '#FACC15' : '#CBD5E1';
   ctx.beginPath();
   ctx.roundRect(-2.2, -2.2, 13.8, 4.6, 1.4);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#475569';
+  ctx.fillStyle = superSaiyan ? '#FEF08A' : '#475569';
   ctx.fillRect(-1.2, 0.2, 11.8, 1.6);
   ctx.restore();
 
@@ -2751,51 +2912,31 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
   if (!frog.enabled) return;
 
   if (superSaiyanActive) {
-    // Super Saiyan golden flame aura & spiky golden ki halo around active pet!
+    // Blazing Super Saiyan Ki Flame Aura + Bio-Lightning surrounding the transformed pet sprite!
     ctx.save();
     ctx.translate(frog.x, frog.y);
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
-    ctx.strokeStyle = '#FEF08A';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const spikes = 12;
-    for (let s = 0; s <= spikes; s++) {
-      const ang = (s / spikes) * Math.PI * 2 - time * 4.5;
-      const rad = (s % 2 === 0 ? 34 : 21) + Math.sin(time * 26 + s) * 3.5;
-      const px = Math.cos(ang) * rad;
-      const py = Math.sin(ang) * rad;
-      if (s === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Small golden Super Saiyan spiky crest above pet
-    ctx.fillStyle = '#FACC15';
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-7, -15);
-    ctx.lineTo(-3, -27);
-    ctx.lineTo(2, -18);
-    ctx.lineTo(7, -28);
-    ctx.lineTo(9, -15);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    drawSuperSaiyanAura(ctx, 29, 25, time, 0.9);
     ctx.restore();
   }
 
   if (petId === 'sicario') {
-    // Sicario uses PISTOL & GUNSHOTS (no tongue/claw slashes!)
+    // Sicario uses PISTOL & GUNSHOTS (Golden Don SSJ Cat when superSaiyanActive!)
     const muzzle = frog.muzzleFlashTimer ?? 0;
 
     ctx.save();
     ctx.translate(frog.x, frog.y);
     const tilt = Math.max(-0.22, Math.min(0.22, frog.vy / 900));
     ctx.rotate(tilt);
-    drawMafiaCatSprite(ctx, '#94A3B8', '#334155', '#E11D48', time, 1.08, false);
+    drawMafiaCatSprite(
+      ctx,
+      superSaiyanActive ? '#FACC15' : '#94A3B8',
+      superSaiyanActive ? '#B45309' : '#334155',
+      superSaiyanActive ? '#FEF08A' : '#E11D48',
+      time,
+      1.08,
+      false,
+      superSaiyanActive
+    );
 
     // Crisp muzzle flash burst at pistol barrel tip
     if (muzzle > 0) {
@@ -2886,8 +3027,10 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    // Yellow tabby body
-    ctx.fillStyle = '#FACC15';
+    // Yellow (or Radiant Golden SSJ) tabby body & head
+    const palitoFur = superSaiyanActive ? '#FEF08A' : '#FACC15';
+    const palitoStripe = superSaiyanActive ? '#D97706' : '#B45309';
+    ctx.fillStyle = palitoFur;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
@@ -2895,7 +3038,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.stroke();
     // Tabby stripes on back
-    ctx.strokeStyle = '#B45309';
+    ctx.strokeStyle = palitoStripe;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-5, -1.5);
@@ -2904,12 +3047,12 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.lineTo(1, 3.8);
     ctx.stroke();
 
-    // Pointy yellow ears
+    // Pointy ears
     for (const [x1, x2, x3] of [
       [-5.5, -9, -0.5],
       [2.5, 6, 8.8],
     ]) {
-      ctx.fillStyle = '#FACC15';
+      ctx.fillStyle = palitoFur;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.9;
       ctx.beginPath();
@@ -2919,7 +3062,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#FDBA74';
+      ctx.fillStyle = superSaiyanActive ? '#FDE047' : '#FDBA74';
       ctx.beginPath();
       ctx.moveTo(x1 + 1.5, -6.5);
       ctx.lineTo(x2, -13);
@@ -2928,8 +3071,8 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
       ctx.fill();
     }
 
-    // Round yellow tabby head
-    ctx.fillStyle = '#FACC15';
+    // Round tabby head
+    ctx.fillStyle = palitoFur;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
@@ -2937,8 +3080,12 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.stroke();
 
+    if (superSaiyanActive) {
+      drawSuperSaiyanHairCrest(ctx, 2.5, -11.5, 0.88, time, 0.05);
+    }
+
     // Forehead tabby M stripes
-    ctx.strokeStyle = '#B45309';
+    ctx.strokeStyle = palitoStripe;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(-1.5, -10.5);
@@ -2948,8 +3095,8 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.lineTo(6.5, -10.5);
     ctx.stroke();
 
-    // Bright affectionate eyes
-    ctx.fillStyle = '#FEF9C3';
+    // Bright affectionate eyes (emerald-cyan SSJ eyes when transformed!)
+    ctx.fillStyle = superSaiyanActive ? '#10B981' : '#FEF9C3';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.3;
     ctx.beginPath();
@@ -3070,8 +3217,10 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.restore();
 
-    // Stout brown Capybara body + Salta Red Gaucho Poncho wrapped over off-arm!
-    ctx.fillStyle = '#92400E';
+    // Stout Capybara body (Golden Gaucho SSJ when superSaiyanActive!) + Salta Gaucho Poncho!
+    const capyBody = superSaiyanActive ? '#FACC15' : '#92400E';
+    const capySnout = superSaiyanActive ? '#FEF08A' : '#B45309';
+    ctx.fillStyle = capyBody;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -3079,8 +3228,8 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.stroke();
 
-    // Flowing red Salta poncho with black gaucho stripe wrapped across off-hand (gaucho fencing shield)
-    ctx.fillStyle = '#B91C1C';
+    // Flowing red/gilded Salta poncho wrapped across off-hand
+    ctx.fillStyle = superSaiyanActive ? '#DC2626' : '#B91C1C';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.9;
     ctx.beginPath();
@@ -3091,7 +3240,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = '#111827';
+    ctx.strokeStyle = superSaiyanActive ? '#FEF08A' : '#111827';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(-13, 8);
@@ -3099,7 +3248,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.stroke();
 
     // Iconic square-snout Capybara head
-    ctx.fillStyle = '#92400E';
+    ctx.fillStyle = capyBody;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
@@ -3107,24 +3256,35 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.stroke();
     // Lighter muzzle
-    ctx.fillStyle = '#B45309';
+    ctx.fillStyle = capySnout;
     ctx.beginPath();
     ctx.roundRect(7, -7, 8, 8, 2.5);
     ctx.fill();
-    // Chill half-lidded capybara eye & nostril
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.9;
-    ctx.beginPath();
-    ctx.moveTo(4, -7.2);
-    ctx.lineTo(8.5, -7.2);
-    ctx.stroke();
+    if (superSaiyanActive) {
+      // Glowing emerald-teal SSJ gaucho eye!
+      ctx.fillStyle = '#10B981';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(6.5, -7.2, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Chill half-lidded capybara eye
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(4, -7.2);
+      ctx.lineTo(8.5, -7.2);
+      ctx.stroke();
+    }
     ctx.fillStyle = INK;
     ctx.beginPath();
     ctx.arc(12.2, -4.2, 1.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // Sombrero de Gaucho (wide brim + Argentine ribbon)
-    ctx.fillStyle = '#451A03';
+    // Sombrero de Gaucho (gilded + exploding golden SSJ spikes above brim when transformed!)
+    ctx.fillStyle = superSaiyanActive ? '#B45309' : '#451A03';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.9;
     ctx.beginPath();
@@ -3135,11 +3295,14 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.roundRect(-1.5, -18.8, 12, 7.6, 2.4);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#38BDF8';
+    ctx.fillStyle = superSaiyanActive ? '#FEF08A' : '#38BDF8';
     ctx.fillRect(-1.2, -13.6, 11.4, 2);
+    if (superSaiyanActive) {
+      drawSuperSaiyanHairCrest(ctx, 4.5, -18.5, 0.85, time, 0.04);
+    }
 
-    // Steaming Mate Gourd + Silver Bombilla in front
-    ctx.fillStyle = '#15803D';
+    // Steaming Mate Gourd + Silver Bombilla in front (glows golden in SSJ!)
+    ctx.fillStyle = superSaiyanActive ? '#FACC15' : '#15803D';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -3160,12 +3323,12 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.quadraticCurveTo(8 + Math.sin(time * 9) * 2, -2, 11, -5);
     ctx.stroke();
 
-    // Gleaming Silver Facón Dagger held ready!
+    // Gleaming Silver (or SSJ Golden Energy) Facón Dagger held ready!
     ctx.save();
     ctx.translate(13, 1.5);
     ctx.rotate(faconSlash > 0 ? -0.9 + (1 - faconSlash / 0.3) * 1.9 : -0.25);
-    ctx.fillStyle = '#E2E8F0';
-    ctx.strokeStyle = INK;
+    ctx.fillStyle = superSaiyanActive ? '#FEF08A' : '#E2E8F0';
+    ctx.strokeStyle = superSaiyanActive ? '#F59E0B' : INK;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, -1.5);
@@ -3252,15 +3415,15 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
 
     ctx.save();
     ctx.translate(-5 + balloonSway, -28);
-    ctx.fillStyle = '#E11D48';
+    ctx.fillStyle = superSaiyanActive ? '#FACC15' : '#E11D48';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.9;
     ctx.beginPath();
     ctx.ellipse(0, 0, 9.5, 11.5, -0.08, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Golden balloon stripe + specular highlight
-    ctx.fillStyle = '#FACC15';
+    // Golden / Radiant energy balloon stripe + specular highlight
+    ctx.fillStyle = superSaiyanActive ? '#FEF9C3' : '#FACC15';
     ctx.beginPath();
     ctx.ellipse(0, 0, 4.2, 11, -0.08, 0, Math.PI * 2);
     ctx.fill();
@@ -3270,16 +3433,16 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.restore();
 
-    // ARTIFICIAL FLIGHT RIG #2 FOR ROY: Brass Mini Aviator Jetpack with Twin Flames!
-    const jetF = 9 + Math.sin(time * 42) * 3.5;
-    ctx.fillStyle = '#FDE047';
+    // ARTIFICIAL FLIGHT RIG #2 FOR ROY: Brass (or SSJ Gold) Mini Aviator Jetpack with Twin Flames!
+    const jetF = (superSaiyanActive ? 14 : 9) + Math.sin(time * 42) * 3.5;
+    ctx.fillStyle = superSaiyanActive ? '#67E8F9' : '#FDE047';
     ctx.beginPath();
     ctx.moveTo(-14, 1);
     ctx.lineTo(-14 - jetF, 3.5);
     ctx.lineTo(-14, 6);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#FB923C';
+    ctx.fillStyle = superSaiyanActive ? '#FACC15' : '#FB923C';
     ctx.beginPath();
     ctx.moveTo(-13, 6.5);
     ctx.lineTo(-13 - jetF * 0.85, 8.8);
@@ -3287,7 +3450,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#D97706';
+    ctx.fillStyle = superSaiyanActive ? '#FACC15' : '#D97706';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -3295,7 +3458,8 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.stroke();
 
-    // Fluffy animated white tail
+    // Fluffy animated white (or SSJ Golden!) tail & fur
+    const royFur = superSaiyanActive ? '#FEF08A' : '#FFFFFF';
     const tailWag = Math.sin(time * 10.5) * 5.2;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 6.4;
@@ -3304,7 +3468,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.moveTo(-8, 4);
     ctx.quadraticCurveTo(-18, -2 + tailWag * 0.4, -15, -10 + tailWag);
     ctx.stroke();
-    ctx.strokeStyle = '#FFFFFF';
+    ctx.strokeStyle = royFur;
     ctx.lineWidth = 3.8;
     ctx.beginPath();
     ctx.moveTo(-8, 4);
@@ -3313,7 +3477,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
 
     // Animated kicking cat paws dangling below harness
     const pawKick = Math.sin(time * 14) * 2.5;
-    ctx.fillStyle = '#F8FAFC';
+    ctx.fillStyle = royFur;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -3322,8 +3486,8 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.stroke();
 
-    // Fluffy white cat body + sky-blue aviator harness strap
-    ctx.fillStyle = '#FFFFFF';
+    // Fluffy cat body + aviator harness strap
+    ctx.fillStyle = royFur;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -3332,12 +3496,12 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.stroke();
 
     // Soft cel shadow along belly
-    ctx.fillStyle = '#E2E8F0';
+    ctx.fillStyle = superSaiyanActive ? '#FACC15' : '#E2E8F0';
     ctx.beginPath();
     ctx.ellipse(-1, 6.2, 8.2, 3.2, -0.06, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#38BDF8';
+    ctx.strokeStyle = superSaiyanActive ? '#F59E0B' : '#38BDF8';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(-6, -1);
@@ -3349,7 +3513,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
       [-6, -9.5, -1],
       [2, 5.5, 8.5],
     ]) {
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = royFur;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -3360,7 +3524,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#FDA4AF';
+      ctx.fillStyle = superSaiyanActive ? '#FACC15' : '#FDA4AF';
       ctx.beginPath();
       ctx.moveTo(ex1 + 1.5, -6.5);
       ctx.lineTo(ex2, -13.2);
@@ -3369,14 +3533,18 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
       ctx.fill();
     }
 
-    // Round fluffy white cat head
-    ctx.fillStyle = '#FFFFFF';
+    // Round fluffy cat head
+    ctx.fillStyle = royFur;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.ellipse(2.5, -4, 9.8, 8.4, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    if (superSaiyanActive) {
+      drawSuperSaiyanHairCrest(ctx, 2.5, -11.5, 0.92, time, 0.05);
+    }
 
     // Iconic Heterochromia Eyes (Left Sky-Blue #38BDF8, Right Emerald-Green #22C55E!)
     if (isBlinking) {
@@ -3475,9 +3643,11 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.rotate(tilt);
 
     const wingFlap = Math.sin(time * 22) * 0.42;
+    const tucanPlumage = superSaiyanActive ? '#D97706' : '#0F172A';
+    const tucanBib = superSaiyanActive ? '#FEF9C3' : '#FDE047';
 
-    // Crimson-tipped tail feathers
-    ctx.fillStyle = '#0F172A';
+    // Crimson/Golden-tipped tail feathers
+    ctx.fillStyle = tucanPlumage;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -3489,13 +3659,13 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#E11D48';
+    ctx.fillStyle = superSaiyanActive ? '#FEF08A' : '#E11D48';
     ctx.beginPath();
     ctx.ellipse(-18, 6, 3.2, 1.8, 0.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Glossy black body
-    ctx.fillStyle = '#0F172A';
+    // Glossy plumage body (Golden Storm SSJ when transformed!)
+    ctx.fillStyle = tucanPlumage;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
@@ -3504,7 +3674,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.stroke();
 
     // Sunny yellow Yungas throat bib
-    ctx.fillStyle = '#FDE047';
+    ctx.fillStyle = tucanBib;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -3513,13 +3683,17 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.stroke();
 
     // Toucan head
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = tucanPlumage;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.0;
     ctx.beginPath();
     ctx.ellipse(3.2, -5.5, 7.6, 6.4, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    if (superSaiyanActive) {
+      drawSuperSaiyanHairCrest(ctx, 2, -11.5, 0.88, time, -0.08);
+    }
 
     // Emerald eye ring & bright eye
     ctx.fillStyle = '#10B981';
@@ -3538,12 +3712,12 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.arc(5.2, -6.5, 0.65, 0, Math.PI * 2);
     ctx.fill();
 
-    // Iconic oversized vibrant orange-gold toucan beak (opens wider during beakSnap!)
+    // Iconic oversized vibrant orange-gold (or incandescent SSJ plasma gold!) toucan beak
     const jawOpen = beakSnap > 0 ? 0.24 : 0;
     ctx.save();
     ctx.translate(9, -6);
     ctx.rotate(-jawOpen);
-    ctx.fillStyle = '#F97316';
+    ctx.fillStyle = superSaiyanActive ? '#FEF08A' : '#F97316';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.9;
     ctx.beginPath();
@@ -3554,14 +3728,14 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.fill();
     ctx.stroke();
     // Golden ridge & crimson-black beak tip
-    ctx.fillStyle = '#FACC15';
+    ctx.fillStyle = superSaiyanActive ? '#FFFFFF' : '#FACC15';
     ctx.beginPath();
     ctx.moveTo(1, -2.6);
     ctx.quadraticCurveTo(11, -3.9, 15.5, -0.8);
     ctx.lineTo(1, -0.5);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#DC2626';
+    ctx.fillStyle = superSaiyanActive ? '#22D3EE' : '#DC2626';
     ctx.beginPath();
     ctx.arc(17.2, 0.2, 2.1, 0, Math.PI * 2);
     ctx.fill();
@@ -3570,7 +3744,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.save();
     ctx.translate(9, -4.4);
     ctx.rotate(jawOpen);
-    ctx.fillStyle = '#EA580C';
+    ctx.fillStyle = superSaiyanActive ? '#FACC15' : '#EA580C';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -3586,7 +3760,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.save();
     ctx.translate(-3, 0);
     ctx.rotate(-0.2 + wingFlap);
-    ctx.fillStyle = '#1E293B';
+    ctx.fillStyle = superSaiyanActive ? '#FACC15' : '#1E293B';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -3596,7 +3770,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = '#34D399';
+    ctx.strokeStyle = superSaiyanActive ? '#FEF9C3' : '#34D399';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(-4, -3);
@@ -3670,11 +3844,16 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.arc(-24.5, 9, 2.4, 0, Math.PI * 2);
   ctx.fill();
 
-  // Far botanical glider leaf-wing
+  // Far botanical glider leaf-wing (gilded SSJ wing in Super Saiyan Sage Mode!)
+  const toadSkin = superSaiyanActive ? '#FACC15' : '#4D7C0F';
+  const toadHi = superSaiyanActive ? '#FEF9C3' : '#84CC16';
+  const toadSpot = superSaiyanActive ? '#D97706' : '#365314';
+  const padColor = superSaiyanActive ? '#EAB308' : '#15803D';
+
   ctx.save();
   ctx.translate(-3, 7);
   ctx.rotate(-0.42 + wingFlap);
-  ctx.fillStyle = '#22C55E';
+  ctx.fillStyle = superSaiyanActive ? '#FEF08A' : '#22C55E';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.9;
   ctx.beginPath();
@@ -3684,14 +3863,14 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.restore();
 
   // Sturdy veined Lily-Pad Glider Deck
-  ctx.fillStyle = '#15803D';
+  ctx.fillStyle = padColor;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.3;
   ctx.beginPath();
   ctx.ellipse(0, 10, 21, 6.8, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = '#4ADE80';
+  ctx.strokeStyle = superSaiyanActive ? '#FEF9C3' : '#4ADE80';
   ctx.lineWidth = 1.3;
   ctx.beginPath();
   ctx.moveTo(-14, 10);
@@ -3700,7 +3879,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
 
   // Kicking webbed toad hind leg & foot
   const kick = Math.sin(time * 10) * 2.2;
-  ctx.fillStyle = '#365314';
+  ctx.fillStyle = toadSpot;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -3708,8 +3887,8 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.fill();
   ctx.stroke();
 
-  // Stout cel-shaded olive-emerald toad torso
-  ctx.fillStyle = '#4D7C0F';
+  // Stout cel-shaded olive-emerald (or SSJ Sage Gold!) toad torso
+  ctx.fillStyle = toadSkin;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.3;
   ctx.beginPath();
@@ -3718,11 +3897,11 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.stroke();
 
   // Upper cel highlight + characteristic dappled warty toad spots
-  ctx.fillStyle = '#84CC16';
+  ctx.fillStyle = toadHi;
   ctx.beginPath();
   ctx.ellipse(-1, -4.5, 8.5, 3.2, -0.1, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#365314';
+  ctx.fillStyle = toadSpot;
   ctx.beginPath();
   ctx.arc(-6.5, -3.5, 2.5, 0, Math.PI * 2);
   ctx.arc(-1.2, -5.4, 2.1, 0, Math.PI * 2);
@@ -3731,7 +3910,7 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
 
   // Breathing & puffing golden-cream toad vocal throat sac!
   const sacR = 5.4 + breathe * 0.75 + frog.throatPuff * 5.6;
-  ctx.fillStyle = frog.throatPuff > 0 ? '#FDE047' : '#FEF3C7';
+  ctx.fillStyle = frog.throatPuff > 0 || superSaiyanActive ? '#FEF08A' : '#FEF3C7';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.7;
   ctx.beginPath();
@@ -3740,21 +3919,25 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.stroke();
 
   // Tiny Argentine celeste aviator scarf around Batricio's neck!
-  ctx.strokeStyle = '#74ACDF';
+  ctx.strokeStyle = superSaiyanActive ? '#FDE047' : '#74ACDF';
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.moveTo(2, 4);
   ctx.quadraticCurveTo(-8, 6, -15, 2 + Math.sin(time * 20) * 2.5);
   ctx.stroke();
 
-  // Prominent Toad Brow Ridge + Golden-Amber Eye with Horizontal Pupil & Natural Blink!
-  ctx.fillStyle = '#4D7C0F';
+  // Prominent Toad Brow Ridge + Golden-Amber (or SSJ Emerald!) Eye
+  ctx.fillStyle = toadSkin;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.1;
   ctx.beginPath();
   ctx.arc(5.2, -7.5, 5.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+
+  if (superSaiyanActive) {
+    drawSuperSaiyanHairCrest(ctx, 2, -13.5, 0.88, time, -0.1);
+  }
 
   if (isBlinking) {
     ctx.strokeStyle = INK;
@@ -5618,6 +5801,17 @@ function drawBoss(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.stroke();
   }
 
+  // Boss heavy-attack telegraphed charge aura
+  if ((boss.heavyWindupTimer ?? 0) > 0 && !isFlash) {
+    ctx.save();
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(12, boss.radius / visualScale + 22 + Math.sin(time * 32) * 7), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Horizontal Beam Telegraph sweeping Left (-X)
   if (boss.windupTimer > 0 && boss.windupKind === 'beam') {
     ctx.fillStyle = 'rgba(244, 63, 94, 0.24)';
@@ -6164,6 +6358,128 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
     ctx.fillStyle = isSecretUnlockNext ? '#FDE047' : sp.accentColor;
     ctx.fillText(label, 0, 36);
     ctx.restore();
+  }
+
+  // Scarce Catchable Supply Pickups (Vida Extra, Escudo Aegis, Overdrive Booster)
+  if (state.supplyPickups && state.supplyPickups.length > 0) {
+    for (const sp of state.supplyPickups) {
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+      const bob = 1 + Math.sin(state.time * 7 + sp.age * 4) * 0.08;
+      ctx.scale(bob, bob);
+
+      const auraCol =
+        sp.kind === 'heart'
+          ? 'rgba(244, 63, 94, 0.34)'
+          : sp.kind === 'shield'
+          ? 'rgba(34, 211, 238, 0.34)'
+          : 'rgba(250, 204, 21, 0.36)';
+      const rimCol = sp.kind === 'heart' ? '#FB7185' : sp.kind === 'shield' ? '#22D3EE' : '#FACC15';
+      const label = sp.kind === 'heart' ? '+1 VIDA' : sp.kind === 'shield' ? 'ESCUDO' : 'OVERDRIVE';
+
+      ctx.fillStyle = auraCol;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(8, sp.radius + 7), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rimCol;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(6, sp.radius + 2), 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (sp.kind === 'heart') {
+        ctx.fillStyle = '#E11D48';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 10);
+        ctx.bezierCurveTo(-13, 1, -12, -11, 0, -4);
+        ctx.bezierCurveTo(12, -11, 13, 1, 0, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FECDD3';
+        ctx.beginPath();
+        ctx.arc(-3.5, -3.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (sp.kind === 'shield') {
+        ctx.fillStyle = '#0891B2';
+        ctx.strokeStyle = '#CFFAFE';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -11);
+        ctx.lineTo(10, -5);
+        ctx.lineTo(8, 6);
+        ctx.lineTo(0, 12);
+        ctx.lineTo(-8, 6);
+        ctx.lineTo(-10, -5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.rotate(state.time * 2.5);
+        ctx.fillStyle = '#FACC15';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let s = 0; s < 10; s++) {
+          const a = (s / 10) * Math.PI * 2;
+          const rad = s % 2 === 0 ? 12 : 5.5;
+          if (s === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.rotate(-state.time * 2.5);
+      }
+
+      ctx.font = '800 10px Outfit, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3;
+      ctx.strokeText(label, 0, 26);
+      ctx.fillStyle = rimCol;
+      ctx.fillText(label, 0, 26);
+      ctx.restore();
+    }
+  }
+
+  // Telegraphed Sweeping / Diagonal Boss Beams
+  if (state.bossBeams && state.bossBeams.length > 0) {
+    for (const beam of state.bossBeams) {
+      ctx.save();
+      if (beam.telegraphTimer > 0) {
+        ctx.strokeStyle = beam.color;
+        ctx.globalAlpha = 0.45 + Math.abs(Math.sin(state.time * 22)) * 0.4;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath();
+        ctx.moveTo(beam.x1, beam.y1);
+        ctx.lineTo(beam.x2, beam.y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (beam.activeTimer > 0) {
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = beam.color;
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = Math.max(8, beam.width);
+        ctx.beginPath();
+        ctx.moveTo(beam.x1, beam.y1);
+        ctx.lineTo(beam.x2, beam.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.globalAlpha = 0.95;
+        ctx.lineWidth = Math.max(3, beam.width * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(beam.x1, beam.y1);
+        ctx.lineTo(beam.x2, beam.y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   // Player & Frog Ballistic Projectiles (rotated cleanly along their velocity vector!)

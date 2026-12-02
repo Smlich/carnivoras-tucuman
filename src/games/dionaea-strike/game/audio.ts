@@ -37,11 +37,11 @@ export interface LevelRhythmProfile {
  * para sincronizar oleadas enemigas y pulso visual con la música de cada nivel.
  */
 export const LEVEL_RHYTHM_PROFILES: Record<LevelNumber, LevelRhythmProfile> = {
-  1: { bpm: 140, firstDropSec: 0.12, startOffsetSec: 0, beatsPerSpawn: 2.0, trackDurationSec: 164.0 },
-  2: { bpm: 96, firstDropSec: 2.0, startOffsetSec: 1.5, beatsPerSpawn: 1.5, trackDurationSec: 65.0 },
-  3: { bpm: 118, firstDropSec: 1.82, startOffsetSec: 1.35, beatsPerSpawn: 1.5, trackDurationSec: 180.2 },
-  4: { bpm: 146, firstDropSec: 0.35, startOffsetSec: 0, beatsPerSpawn: 1.5, trackDurationSec: 60.0 },
-  5: { bpm: 118, firstDropSec: 2.02, startOffsetSec: 1.5, beatsPerSpawn: 1.0, trackDurationSec: 151.1 },
+  1: { bpm: 140, firstDropSec: 0.12, startOffsetSec: 0, beatsPerSpawn: 2.0, trackDurationSec: 163.97 },
+  2: { bpm: 96, firstDropSec: 1.5, startOffsetSec: 0, beatsPerSpawn: 1.5, trackDurationSec: 66.92 },
+  3: { bpm: 118, firstDropSec: 1.82, startOffsetSec: 0, beatsPerSpawn: 1.5, trackDurationSec: 180.18 },
+  4: { bpm: 146, firstDropSec: 0.35, startOffsetSec: 0, beatsPerSpawn: 1.5, trackDurationSec: 61.59 },
+  5: { bpm: 118, firstDropSec: 1.5, startOffsetSec: 0, beatsPerSpawn: 1.0, trackDurationSec: 151.15 },
 };
 
 export function getLevelRhythmProfile(levelIndex: LevelNumber): LevelRhythmProfile {

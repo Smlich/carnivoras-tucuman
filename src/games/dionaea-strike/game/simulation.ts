@@ -69,6 +69,7 @@ import {
 import {
   renderGameFrame,
   type AcidPool,
+  type BossBeamHazard,
   type BossState,
   type EnemyBullet,
   type FloatingCallout,
@@ -107,6 +108,8 @@ import type {
   ProjectileDescriptor,
   SpeciesId,
   SpeciesLevels,
+  SupplyPickup,
+  SupplyPickupKind,
 } from './types';
 
 const LEVEL_LANDSCAPES: Record<LevelNumber, LandscapeId> = {
@@ -164,6 +167,10 @@ export class GameSimulation {
   private playerVy = 0;
   private hp = 5;
   private maxHp = 5;
+  private shieldCharges = 0;
+  private readonly maxShieldCharges = 2;
+  private powerBoostTimer = 0;
+  private readonly powerBoostDuration = 9.0;
   private playerInvulnTimer = 0;
   private playerHitFlash = 0;
   private playerScaleX = 1;
@@ -297,6 +304,12 @@ export class GameSimulation {
   private acidPools: AcidPool[] = [];
   private vortexes: VacuumVortex[] = [];
   private pickups: MutagenPod[] = [];
+  private supplyPickups: SupplyPickup[] = [];
+  private nextSupplyId = 1;
+  private supplyDropsThisLevel = 0;
+  private readonly maxSupplyDropsPerLevel = 2;
+  private supplyDropCooldown = 18;
+  private bossBeams: BossBeamHazard[] = [];
   private callouts: FloatingCallout[] = [];
   private boss: BossState;
 
@@ -412,6 +425,9 @@ export class GameSimulation {
       fireTimer: 1.25,
       windupTimer: 0,
       windupKind: 'fan',
+      heavyAttackTimer: isMiniBoss ? 99 : isQueenBoss ? 5.2 : 5.6 - level * 0.35,
+      heavyWindupTimer: 0,
+      heavyRamSpeedX: 0,
       hitFlashTimer: 0,
       dyingTimer: 0,
       shieldActive: false,
@@ -626,6 +642,10 @@ export class GameSimulation {
     this.acidPools = [];
     this.vortexes = [];
     this.pickups = [];
+    this.supplyPickups = [];
+    this.bossBeams = [];
+    this.supplyDropsThisLevel = 0;
+    this.supplyDropCooldown = 16;
     this.callouts = [];
     for (const b of this.playerBullets) b.active = false;
     for (const eb of this.enemyBullets) eb.active = false;
@@ -704,6 +724,110 @@ export class GameSimulation {
     return true;
   }
 
+  /**
+   * Admin-only instant level skip: advances cleanly to the next level (1->2->3->4->5->Queen->Victory)
+   * resetting transient combat entities and preserving player run stats.
+   */
+  public adminSkipLevel(): {
+    skipped: boolean;
+    levelIndex: LevelNumber;
+    status: GameStatus;
+    queenArenaActive: boolean;
+  } {
+    if (this.status !== 'playing' && this.status !== 'paused' && this.status !== 'level_clear') {
+      return {
+        skipped: false,
+        levelIndex: this.levelIndex,
+        status: this.status,
+        queenArenaActive: this.queenArenaActive,
+      };
+    }
+
+    this.boss = this.createEmptyBoss(this.levelIndex, false);
+    this.enemies = [];
+    this.acidPools = [];
+    this.vortexes = [];
+    this.pickups = [];
+    this.supplyPickups = [];
+    this.bossBeams = [];
+    this.supplyDropsThisLevel = 0;
+    this.supplyDropCooldown = 14;
+    this.callouts = [];
+    for (const b of this.playerBullets) b.active = false;
+    for (const eb of this.enemyBullets) eb.active = false;
+    clearParticlePool(this.particlePool);
+    resetScreenShakeState(this.shakeState);
+    this.hitstopTimer = 0;
+    this.defeatBeatTimer = 0;
+    this.portal = null;
+    this.playerInsidePortal = false;
+    this.pendingNextLevel = null;
+    this.pendingClearedSummary = null;
+    this.pendingBossClearResult = null;
+    this.clearedLevelSummary = null;
+    this.windForceX = 0;
+    this.hp = Math.max(1, this.hp);
+    this.playerScaleX = 1;
+    this.playerScaleY = 1;
+    this.playerInvulnTimer = Math.max(this.playerInvulnTimer, 1.5);
+
+    if (this.levelIndex < 5 && !this.queenArenaActive) {
+      const nextLevel = (this.levelIndex + 1) as LevelNumber;
+      this.levelIndex = nextLevel;
+      this.miniBossDefeatedForLevel = false;
+      const firstWaveIdx = this.config.waves.findIndex((w) => w.level === nextLevel);
+      this.waveIndex = firstWaveIdx >= 0 ? firstWaveIdx : 0;
+      this.waveTimer = 0;
+      this.waveSpawnedMutagen = false;
+      this.spawnTimer = 0.55;
+      this.levelBeatClockSec = 0;
+      this.prevBeatClockSec = 0;
+      this.lastBossBeatIndex = -1;
+      const destWave = this.config.waves[this.waveIndex];
+      const destLand = destWave?.landscape ?? LEVEL_LANDSCAPES[nextLevel];
+      this.prevLandscape = destLand;
+      this.currentLandscape = destLand;
+      this.landscapeBlend = 1;
+      this.banner = {
+        title: `ADMIN · NIVEL ${nextLevel}: ${destWave?.title ?? 'NUEVO SECTOR'}`,
+        detail: 'Salto instantáneo de nivel activado por Administrador',
+        accentColor: '#38BDF8',
+        ttl: 2.6,
+      };
+      this.setStatus('playing');
+    } else if (!this.queenArenaActive) {
+      this.levelIndex = 5;
+      this.enterQueenMothershipArena();
+      this.portal = null;
+      this.playerScaleX = 1;
+      this.playerScaleY = 1;
+      this.playerX = Math.min(195, this.width * 0.19);
+      this.playerY = this.height * 0.5;
+      this.banner = {
+        title: 'ADMIN · SALTO A LA REINA NODRIZA',
+        detail: 'Encuentro final iniciado por Administrador',
+        accentColor: '#F43F5E',
+        ttl: 2.8,
+      };
+      this.setStatus('playing');
+    } else {
+      this.queenDefeated = true;
+      this.boss.active = false;
+      this.checkLiveHighScoreProgress(true);
+      this.finalizeRunRecord(true);
+      soundEngine.stopMusic();
+      soundEngine.playVictory();
+      this.setStatus('victory');
+    }
+
+    return {
+      skipped: true,
+      levelIndex: this.levelIndex,
+      status: this.status,
+      queenArenaActive: this.queenArenaActive,
+    };
+  }
+
   public resetRunState() {
     this.hitstopTimer = 0;
     this.killHitstopCooldown = 0;
@@ -726,6 +850,8 @@ export class GameSimulation {
     this.playerVy = 0;
     this.maxHp = this.config.player.maxHp;
     this.hp = this.maxHp;
+    this.shieldCharges = 0;
+    this.powerBoostTimer = 0;
     this.playerInvulnTimer = 0.85;
     this.playerHitFlash = 0;
     this.playerScaleX = 1;
@@ -838,6 +964,10 @@ export class GameSimulation {
     this.acidPools = [];
     this.vortexes = [];
     this.pickups = [];
+    this.supplyPickups = [];
+    this.bossBeams = [];
+    this.supplyDropsThisLevel = 0;
+    this.supplyDropCooldown = 14;
     this.callouts = [];
     this.boss = this.createEmptyBoss(1, false);
 
@@ -1367,11 +1497,14 @@ export class GameSimulation {
 
     if (this.killHitstopCooldown > 0) this.killHitstopCooldown = Math.max(0, this.killHitstopCooldown - dt);
     if (this.playerInvulnTimer > 0) this.playerInvulnTimer = Math.max(0, this.playerInvulnTimer - dt);
-    if (this.specialCooldown > 0) this.specialCooldown = Math.max(0, this.specialCooldown - dt);
-    if (this.secondaryCooldown > 0) this.secondaryCooldown = Math.max(0, this.secondaryCooldown - dt);
+    if (this.powerBoostTimer > 0) this.powerBoostTimer = Math.max(0, this.powerBoostTimer - dt);
+    const cdBoostMult = this.powerBoostTimer > 0 ? 1.3 : 1;
+    if (this.specialCooldown > 0) this.specialCooldown = Math.max(0, this.specialCooldown - dt * cdBoostMult);
+    if (this.secondaryCooldown > 0) this.secondaryCooldown = Math.max(0, this.secondaryCooldown - dt * cdBoostMult);
     if (this.heroJawChompTimer > 0) this.heroJawChompTimer = Math.max(0, this.heroJawChompTimer - dt);
     if (this.heroRecoil > 0) this.heroRecoil = Math.max(0, this.heroRecoil - dt * 5.2);
     if (this.mutagenDropCooldown > 0) this.mutagenDropCooldown = Math.max(0, this.mutagenDropCooldown - dt);
+    if (this.supplyDropCooldown > 0) this.supplyDropCooldown = Math.max(0, this.supplyDropCooldown - dt);
 
     // Update dynamic approaching-invasion intensity & alert signals
     const curWave = this.config.waves[this.waveIndex];
@@ -1467,11 +1600,13 @@ export class GameSimulation {
     this.updateTucanFlock(dt);
     this.updateWavesAndSpawns(dt);
     this.updatePickups(dt);
+    this.updateSupplyPickups(dt);
     this.updateAcidPools(dt);
     this.updateVortexes(dt);
     this.updatePlayerBullets(dt);
     this.updateEnemies(dt);
     this.updateBoss(dt);
+    this.updateBossBeams(dt);
     this.updateEnemyBullets(dt);
     this.updateParticles(dt);
     this.updateCallouts(dt);
@@ -1612,6 +1747,10 @@ export class GameSimulation {
     this.acidPools = [];
     this.vortexes = [];
     this.pickups = [];
+    this.supplyPickups = [];
+    this.bossBeams = [];
+    this.supplyDropsThisLevel = 0;
+    this.supplyDropCooldown = 14;
     this.callouts = [];
     for (const b of this.playerBullets) b.active = false;
     for (const eb of this.enemyBullets) eb.active = false;
@@ -1719,7 +1858,7 @@ export class GameSimulation {
       this.secondarySpecies = slots.secondary;
 
       const loadout = this.getLoadout();
-      this.fireCooldown = loadout.fireInterval;
+      this.fireCooldown = this.powerBoostTimer > 0 ? loadout.fireInterval * 0.74 : loadout.fireInterval;
       this.shotIndex++;
       const isApexFusion = loadout.isSuperSaiyanFusion && loadout.fusedPair !== null;
       const pattern = isApexFusion && loadout.fusedPair
@@ -2594,7 +2733,7 @@ export class GameSimulation {
         b.bounces = desc.bounces;
         b.bounceCeiling = Boolean(desc.bounceCeiling);
         b.splitsOnHit = desc.splitsOnHit ?? 0;
-        b.damage = desc.damage;
+        b.damage = this.powerBoostTimer > 0 ? Math.round(desc.damage * 1.28) : desc.damage;
         b.radius = desc.radius;
         b.color = desc.color;
         b.glowColor = desc.glowColor;
@@ -2665,6 +2804,173 @@ export class GameSimulation {
         eb.kind = kind;
         eb.age = 0;
         return;
+      }
+    }
+  }
+
+  public spawnSupplyPickup(x: number, y: number, kind: SupplyPickupKind) {
+    const clampedX = Math.max(64, Math.min(this.width - 54, x));
+    const clampedY = Math.max(76, Math.min(this.height - 64, y));
+    this.supplyPickups.push({
+      id: this.nextSupplyId++,
+      kind,
+      x: clampedX,
+      y: clampedY,
+      vx: -62,
+      vy: 0,
+      radius: 15,
+      age: 0,
+    });
+  }
+
+  private maybeSpawnSupplyPickup(x: number, y: number, isElite: boolean, isMiniBoss = false) {
+    if (this.supplyDropsThisLevel >= this.maxSupplyDropsPerLevel) return;
+    if (!isMiniBoss && this.supplyDropCooldown > 0) return;
+    if (this.supplyPickups.length > 0) return;
+
+    const dropChance = isMiniBoss ? 0.58 : isElite ? 0.042 : 0.012;
+    if (Math.random() >= dropChance) return;
+
+    const roll = Math.random();
+    let kind: SupplyPickupKind;
+    if (this.hp < this.maxHp && roll < 0.44) {
+      kind = 'heart';
+    } else if (this.shieldCharges < this.maxShieldCharges && roll < 0.78) {
+      kind = 'shield';
+    } else {
+      kind = 'boost';
+    }
+
+    this.supplyDropsThisLevel++;
+    this.supplyDropCooldown = 26;
+    this.spawnSupplyPickup(x, y, kind);
+  }
+
+  private updateSupplyPickups(dt: number) {
+    for (let i = this.supplyPickups.length - 1; i >= 0; i--) {
+      const sp = this.supplyPickups[i];
+      sp.age += dt;
+      sp.x += sp.vx * dt;
+      sp.y += Math.sin(sp.age * 3.8) * 26 * dt;
+      sp.y = Math.max(64, Math.min(this.height - 54, sp.y));
+
+      const dist = Math.hypot(this.playerX - sp.x, this.playerY - sp.y);
+      if (dist < 130) {
+        sp.x += ((this.playerX - sp.x) / Math.max(1, dist)) * 210 * dt;
+        sp.y += ((this.playerY - sp.y) / Math.max(1, dist)) * 210 * dt;
+      }
+
+      if (checkCircleCollision(this.playerX, this.playerY, 32, sp.x, sp.y, sp.radius + 8)) {
+        if (sp.kind === 'heart') {
+          if (this.hp < this.maxHp) {
+            this.hp = Math.min(this.maxHp, this.hp + 1);
+            this.callouts.push({
+              x: sp.x,
+              y: sp.y - 18,
+              vy: -36,
+              text: '+1 VIDA',
+              color: '#FB7185',
+              life: 1.25,
+              maxLife: 1.25,
+            });
+          } else {
+            this.score += 500;
+            this.callouts.push({
+              x: sp.x,
+              y: sp.y - 18,
+              vy: -36,
+              text: '+500 VIDA FULL',
+              color: '#FB7185',
+              life: 1.25,
+              maxLife: 1.25,
+            });
+          }
+          soundEngine.playFusionFanfare();
+        } else if (sp.kind === 'shield') {
+          this.shieldCharges = Math.min(this.maxShieldCharges, this.shieldCharges + 1);
+          soundEngine.playShieldClang();
+          this.callouts.push({
+            x: sp.x,
+            y: sp.y - 18,
+            vy: -36,
+            text: `¡ESCUDO (${this.shieldCharges}/${this.maxShieldCharges})!`,
+            color: '#22D3EE',
+            life: 1.3,
+            maxLife: 1.3,
+          });
+        } else {
+          this.powerBoostTimer = this.powerBoostDuration;
+          soundEngine.playAbilitySwap();
+          this.callouts.push({
+            x: sp.x,
+            y: sp.y - 18,
+            vy: -38,
+            text: '¡BONIFICADOR OVERDRIVE!',
+            color: '#FACC15',
+            life: 1.35,
+            maxLife: 1.35,
+          });
+        }
+        this.spawnBurst(
+          sp.x,
+          sp.y,
+          sp.kind === 'heart' ? '#FB7185' : sp.kind === 'shield' ? '#22D3EE' : '#FACC15',
+          16,
+          190,
+          true
+        );
+        this.supplyPickups.splice(i, 1);
+        this.emitHud();
+        continue;
+      }
+
+      if (sp.x < -45 || sp.age > 16) {
+        this.supplyPickups.splice(i, 1);
+      }
+    }
+  }
+
+  private spawnBossBeam(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    width: number,
+    telegraphTimer: number,
+    activeTimer: number,
+    color: string
+  ) {
+    this.bossBeams.push({ x1, y1, x2, y2, width, telegraphTimer, activeTimer, color });
+  }
+
+  private updateBossBeams(dt: number) {
+    for (let i = this.bossBeams.length - 1; i >= 0; i--) {
+      const beam = this.bossBeams[i];
+      if (beam.telegraphTimer > 0) {
+        beam.telegraphTimer = Math.max(0, beam.telegraphTimer - dt);
+        if (beam.telegraphTimer <= 0) {
+          soundEngine.playExplosion('heavy');
+        }
+        continue;
+      }
+      beam.activeTimer -= dt;
+      if (beam.activeTimer <= 0) {
+        this.bossBeams.splice(i, 1);
+        continue;
+      }
+
+      // Segment-to-circle hit detection against player biplane
+      const vx = beam.x2 - beam.x1;
+      const vy = beam.y2 - beam.y1;
+      const lenSq = vx * vx + vy * vy;
+      if (lenSq > 0.001) {
+        const t = Math.max(0, Math.min(1, ((this.playerX - beam.x1) * vx + (this.playerY - beam.y1) * vy) / lenSq));
+        const cx = beam.x1 + t * vx;
+        const cy = beam.y1 + t * vy;
+        const dist = Math.hypot(this.playerX - cx, this.playerY - cy);
+        if (dist <= beam.width * 0.42 + 9) {
+          this.damagePlayer(-1, this.playerY - cy);
+        }
       }
     }
   }
@@ -3554,6 +3860,9 @@ export class GameSimulation {
           this.spawnMutagenPod(e.x, e.y);
         }
 
+        const isElite = e.archetype === 'tank' || e.archetype === 'hornet' || e.archetype === 'bomber';
+        this.maybeSpawnSupplyPickup(e.x, e.y, isElite, false);
+
         this.callouts.push({
           x: e.x,
           y: e.y - 10,
@@ -3599,7 +3908,8 @@ export class GameSimulation {
             'sniper'
           );
         } else if (res.fireKind === 'spread') {
-          for (const angleOffset of [-0.34, 0, 0.34]) {
+          const spreadOffsets = this.levelIndex >= 5 ? [-0.4, -0.14, 0.14, 0.4] : [-0.34, 0, 0.34];
+          for (const angleOffset of spreadOffsets) {
             const baseAng = Math.atan2(dy, dx) + angleOffset;
             this.spawnEnemyBullet(
               e.x - 16,
@@ -3611,7 +3921,8 @@ export class GameSimulation {
             );
           }
         } else if (res.fireKind === 'stinger') {
-          for (const side of [-1, 1]) {
+          const stingerLanes = this.levelIndex >= 5 ? [-1, 0, 1] : [-1, 1];
+          for (const side of stingerLanes) {
             this.spawnEnemyBullet(
               e.x - 16,
               e.y + side * 12,
@@ -3624,7 +3935,7 @@ export class GameSimulation {
         } else if (res.fireKind === 'bomb') {
           this.spawnEnemyBullet(e.x - 12, e.y + 12, -165 * spdMult, -45, '#E879F9', 'bounce_orb', {
             gravity: 390,
-            bounces: 1,
+            bounces: this.levelIndex >= 4 ? 2 : 1,
             radius: 9,
           });
         } else if (res.fireKind === 'twin') {
@@ -3688,11 +3999,13 @@ export class GameSimulation {
       }
       if (b.dyingTimer <= 0) {
         b.active = false;
+        this.bossBeams = [];
         this.registerComboKill(b.x, b.y);
         this.score += calculateKillScore(bossCfg.scoreBonus, this.combo);
 
         if (b.isMiniBoss) {
           this.miniBossDefeatedForLevel = true;
+          this.maybeSpawnSupplyPickup(b.x, b.y, true, true);
           const nextWave = this.config.waves[this.waveIndex];
           this.banner = {
             title: `¡MINI-JEFE DERROTADO! · ${nextWave?.title ?? `NIVEL ${b.level}`}`,
@@ -3854,6 +4167,7 @@ export class GameSimulation {
       if (!b.isMiniBoss) {
         this.defeatBeatTimer = 0;
         this.hp = Math.max(1, this.hp);
+        this.bossBeams = [];
         for (const eb of this.enemyBullets) eb.active = false;
         this.playerInvulnTimer = Math.max(this.playerInvulnTimer, 2.5);
       }
@@ -3885,7 +4199,16 @@ export class GameSimulation {
       b.blinkGhostTimer = Math.max(0, b.blinkGhostTimer - dt);
     }
 
-    if (b.x > b.targetX) {
+    if ((b.heavyRamSpeedX ?? 0) !== 0) {
+      b.x += (b.heavyRamSpeedX ?? 0) * dt;
+      if (b.x < this.width * 0.28) {
+        b.x = this.width * 0.28;
+        b.heavyRamSpeedX = 280;
+      } else if ((b.heavyRamSpeedX ?? 0) > 0 && b.x >= b.targetX) {
+        b.x = b.targetX;
+        b.heavyRamSpeedX = 0;
+      }
+    } else if (b.x > b.targetX) {
       b.x -= 130 * dt;
     } else {
       const spd = bossCfg.speed * (b.phase === 2 ? 1.35 : 1);
@@ -3896,6 +4219,45 @@ export class GameSimulation {
       } else if (b.y > this.height - b.radius - 56) {
         b.y = this.height - b.radius - 56;
         b.vy = -Math.abs(b.vy);
+      }
+
+      // Unique Heavy Boss Signature Attack cycle per level & Queen Mothership
+      if (!b.isMiniBoss) {
+        if ((b.heavyWindupTimer ?? 0) > 0) {
+          b.heavyWindupTimer = Math.max(0, (b.heavyWindupTimer ?? 0) - dt);
+          if (b.heavyWindupTimer <= 0) {
+            this.executeBossHeavyAttack(b);
+            b.heavyAttackTimer = b.isQueenBoss
+              ? (b.phase === 2 ? 4.4 : 5.6)
+              : Math.max(3.8, (b.phase === 2 ? 4.8 : 6.2) - b.level * 0.25);
+          }
+        } else {
+          b.heavyAttackTimer = (b.heavyAttackTimer ?? 5.0) - dt;
+          if ((b.heavyAttackTimer ?? 0) <= 0 && b.windupTimer <= 0) {
+            b.heavyWindupTimer = 0.72;
+            const callLabel = b.isQueenBoss
+              ? '¡JUICIO DE LA COLMENA!'
+              : b.level === 1
+              ? '¡EMBATE SÍSMICO!'
+              : b.level === 2
+              ? '¡LLUVIA DE HUEVOS ÁCIDOS!'
+              : b.level === 3
+              ? '¡TORMENTA DE AGUIJONES!'
+              : b.level === 4
+              ? '¡CORTE ESPECTRAL DOBLE!'
+              : '¡CATACLISMO DEL TELSÓN!';
+            soundEngine.playBossWarning();
+            this.callouts.push({
+              x: b.x - 36,
+              y: b.y - 62,
+              vy: -20,
+              text: callLabel,
+              color: '#FACC15',
+              life: 1.1,
+              maxLife: 1.1,
+            });
+          }
+        }
       }
 
       // 1) Lv.1 Final Boss TRILOBITES (1 Mecánica): coraza fósil retráctil con escudo cíclico
@@ -4298,6 +4660,90 @@ export class GameSimulation {
     }
   }
 
+  private executeBossHeavyAttack(b: BossState) {
+    const mult = b.phase === 2 ? 1.16 : 1.0;
+    addScreenShakeTrauma(this.shakeState, 0.36);
+
+    if (b.isQueenBoss) {
+      this.spawnBossBeam(b.x - 42, b.y, 0, Math.max(40, this.playerY - 190), 22, 0.68, 0.42, '#F43F5E');
+      this.spawnBossBeam(b.x - 42, b.y, 0, Math.min(this.height - 40, this.playerY + 190), 22, 0.68, 0.42, '#FACC15');
+      for (let i = 0; i < 5; i++) {
+        this.spawnEnemyBullet(b.x - 34, b.y, (-260 - i * 32) * mult, -220 + i * 105, '#F43F5E', 'bounce_orb', {
+          gravity: 480,
+          bounces: 4,
+          radius: 10,
+        });
+      }
+      this.spawnEnemyBullet(b.x - 40, b.y, -155 * mult, 0, '#C084FC', 'gravity_orb', { radius: 15 });
+      return;
+    }
+
+    if (b.level === 1) {
+      b.heavyRamSpeedX = -460;
+      const ring = b.phase === 2 ? 10 : 8;
+      for (let i = 0; i < ring; i++) {
+        const ang = (i / ring) * Math.PI * 2;
+        this.spawnEnemyBullet(
+          b.x - 16,
+          b.y,
+          (Math.cos(ang) * 210 - 80) * mult,
+          Math.sin(ang) * 210 * mult,
+          '#FACC15',
+          'spore'
+        );
+      }
+      soundEngine.playShieldClang();
+    } else if (b.level === 2) {
+      for (let i = 0; i < 6; i++) {
+        this.spawnEnemyBullet(b.x - 32, b.y, (-210 - i * 38) * mult, -250 + i * 85, '#FB7185', 'bounce_orb', {
+          gravity: 510,
+          bounces: 4,
+          radius: 10,
+        });
+      }
+      for (const angOff of [-0.42, -0.14, 0.14, 0.42]) {
+        const baseAng = Math.PI + angOff;
+        this.spawnEnemyBullet(b.x - 30, b.y, Math.cos(baseAng) * 310 * mult, Math.sin(baseAng) * 310 * mult, '#4ADE80', 'stinger');
+      }
+    } else if (b.level === 3) {
+      const baseAng = Math.atan2(this.playerY - b.y, this.playerX - b.x);
+      for (let s = -2; s <= 2; s++) {
+        const ang = baseAng + s * 0.11;
+        this.spawnEnemyBullet(b.x - 44, b.y, Math.cos(ang) * 490 * mult, Math.sin(ang) * 490 * mult, '#F43F5E', 'sniper');
+      }
+      for (const side of [-1, 1]) {
+        this.spawnEnemyBullet(b.x - 34, b.y, -370 * mult, side * 145 * mult, '#FACC15', 'boomerang', {
+          accelX: 310 * mult,
+          radius: 9.5,
+        });
+      }
+    } else if (b.level === 4) {
+      this.spawnBossBeam(b.x - 38, b.y - 16, 0, Math.max(40, this.playerY - 155), 20, 0.68, 0.42, '#22D3EE');
+      this.spawnBossBeam(b.x - 38, b.y + 16, 0, Math.min(this.height - 40, this.playerY + 155), 20, 0.68, 0.42, '#E879F9');
+      for (const spread of [-130, 0, 130]) {
+        this.spawnEnemyBullet(b.x - 36, b.y, -405 * mult, spread * mult, '#22D3EE', 'boomerang', {
+          accelX: 325 * mult,
+          radius: 9.5,
+        });
+      }
+    } else {
+      this.spawnBossBeam(b.x - 46, b.y, 0, b.y, 26, 0.68, 0.45, '#FACC15');
+      this.spawnEnemyBullet(b.x - 42, b.y, -155 * mult, (this.playerY - b.y) * 0.18, '#C084FC', 'gravity_orb', { radius: 15 });
+      const nova = b.phase === 2 ? 12 : 10;
+      for (let i = 0; i < nova; i++) {
+        const ang = (i / nova) * Math.PI * 2;
+        this.spawnEnemyBullet(
+          b.x - 24,
+          b.y,
+          (Math.cos(ang) * 245 - 65) * mult,
+          Math.sin(ang) * 245 * mult,
+          '#FDE047',
+          'stinger'
+        );
+      }
+    }
+  }
+
   private updateEnemyBullets(dt: number) {
     for (const eb of this.enemyBullets) {
       if (!eb.active) continue;
@@ -4384,6 +4830,26 @@ export class GameSimulation {
       this.portal !== null ||
       (this.boss.active && !this.boss.isMiniBoss && this.boss.dyingTimer > 0)
     ) {
+      return;
+    }
+    if (this.shieldCharges > 0) {
+      this.shieldCharges = Math.max(0, this.shieldCharges - 1);
+      this.playerInvulnTimer = 0.95;
+      this.playerHitFlash = 0.06;
+      this.hitstopTimer = 0.04;
+      addScreenShakeTrauma(this.shakeState, 0.22);
+      this.spawnBurst(this.playerX, this.playerY, '#22D3EE', 18, 230, true);
+      soundEngine.playShieldClang();
+      this.callouts.push({
+        x: this.playerX + 10,
+        y: Math.max(48, this.playerY - 34),
+        vy: -36,
+        text: '¡ESCUDO!',
+        color: '#22D3EE',
+        life: 0.95,
+        maxLife: 0.95,
+      });
+      this.emitHud();
       return;
     }
     this.hp = Math.max(0, this.hp - 1);
@@ -4484,6 +4950,10 @@ export class GameSimulation {
     this.onHudUpdate({
       hp: this.hp,
       maxHp: this.maxHp,
+      shieldCharges: this.shieldCharges,
+      maxShieldCharges: this.maxShieldCharges,
+      powerBoostTimer: Number(this.powerBoostTimer.toFixed(1)),
+      powerBoostDuration: this.powerBoostDuration,
       score: Math.round(this.score),
       highScore: Math.max(this.highScore, Math.round(this.score)),
       previousHighScore: this.sessionStartBestScore,
@@ -4604,6 +5074,10 @@ export class GameSimulation {
       invasionIntensity: this.invasionIntensity,
       invasionAlertLabel: this.invasionAlertLabel,
       superSaiyanActive: loadout.isSuperSaiyanFusion,
+      playerShieldCharges: this.shieldCharges,
+      powerBoostTimer: this.powerBoostTimer,
+      supplyPickups: this.supplyPickups,
+      bossBeams: this.bossBeams,
       portal: this.portal,
       hidePlayerForPortal: this.playerInsidePortal,
       shakeX: shake.offsetX,

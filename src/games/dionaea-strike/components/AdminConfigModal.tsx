@@ -641,7 +641,7 @@ export function AdminConfigModal({ config, onSave, onUnlocksChanged, onClose }: 
                         <input
                           type="number"
                           min={180}
-                          max={8000}
+                          max={15000}
                           value={mb.maxHp}
                           onChange={(e) => {
                             const nextMbs = [...draft.miniBosses] as [BossConfig, BossConfig, BossConfig, BossConfig, BossConfig];
@@ -700,7 +700,7 @@ export function AdminConfigModal({ config, onSave, onUnlocksChanged, onClose }: 
                         <input
                           type="number"
                           min={250}
-                          max={14000}
+                          max={40000}
                           value={boss.maxHp}
                           onChange={(e) => {
                             const nextBosses = [...draft.bosses] as [BossConfig, BossConfig, BossConfig, BossConfig, BossConfig];
