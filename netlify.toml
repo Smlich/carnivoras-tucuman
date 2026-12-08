@@ -93,10 +93,10 @@
   status = 301
   force = true
 
-# Al conectar un dominio propio en Netlify, definí la variable de entorno
-# SITE_URL=https://tudominio.com.ar y opcionalmente descomenta este 301:
+# Una vez que NIC.ar delegue DNS y el certificado HTTPS esté activo en Netlify para
+# carnivorastucuman.com.ar, descomentá este 301 para redirigir el subdominio de Netlify:
 # [[redirects]]
 #   from = "https://carnivorastucuman.netlify.app/*"
-#   to = "https://tudominio.com.ar/:splat"
+#   to = "https://carnivorastucuman.com.ar/:splat"
 #   status = 301
 #   force = true

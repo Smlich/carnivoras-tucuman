@@ -5,4 +5,4 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /jugar-dionaea
 Disallow: /jugar-dionaea.html
-Sitemap: https://carnivorastucuman.netlify.app/sitemap.xml
+Sitemap: https://carnivorastucuman.com.ar/sitemap.xml

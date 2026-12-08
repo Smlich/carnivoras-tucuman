@@ -80,7 +80,7 @@ Usa [el caso de estudio](docs/PORTFOLIO_CASE_STUDY.md) para presentar la arquite
 
 ## Publicación por etapas
 
-El sitio se publica desde `main` mediante la integración de GitHub con [Netlify](https://carnivorastucuman.netlify.app/), incluyendo las páginas públicas, `/admin.html`, Google OAuth y la función `netlify/functions/api.mjs` sobre Netlify Blobs. Hostinger queda aplazado hasta contar con presupuesto si en el futuro se migra el servidor Express + MongoDB Atlas. La guía [Netlify de prueba y Hostinger final](docs/LESSON_09_DEPLOYMENT_PATHS.md) explica el despliegue de cada etapa.
+El sitio se publica en [https://carnivorastucuman.com.ar](https://carnivorastucuman.com.ar/) desde `main` mediante la integración de GitHub con Netlify, incluyendo las páginas públicas, `/admin.html`, Google OAuth y la función `netlify/functions/api.mjs` sobre Netlify Blobs. Hostinger queda aplazado hasta contar con presupuesto si en el futuro se migra el servidor Express + MongoDB Atlas. La guía [Netlify de prueba y Hostinger final](docs/LESSON_09_DEPLOYMENT_PATHS.md) explica el despliegue de cada etapa.
 
 ### Presupuesto de esta etapa
 
@@ -100,7 +100,7 @@ Lee `docs/ROADMAP.md`, `docs/API.md`, [la guía de autenticación](docs/AUTHENTI
 ### SEO y cambio a dominio propio
 
 - `npm run build` ejecuta Vite y luego [el prerenderizado SEO](scripts/prerender-seo.mjs), que inyecta el HTML inicial de `index.html`, `catalogo.html`, `vivero.html`, `contacto.html` y `juegos.html`, valida los bloques JSON-LD y genera `dist/sitemap.xml` y `dist/robots.txt`.
-- El día que conectes un dominio propio en Netlify, alcanza con configurar `SITE_URL=https://tudominio.com.ar` en las variables de entorno del build (opcionalmente activando la redirección 301 en `netlify.toml`) y reconstruir para actualizar automáticamente `canonical`, Open Graph, JSON-LD, `sitemap.xml` y `robots.txt`.
+- Con el dominio propio conectado en Netlify (`SITE_URL=https://carnivorastucuman.com.ar` en las variables de entorno del build y la redirección 301 opcional en `netlify.toml`), cada compilación actualiza automáticamente `canonical`, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt` y `llms.txt`.
 
 ## Fuentes técnicas
 

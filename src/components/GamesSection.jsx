@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { fetchUnlockedGames } from '../services/games-api';
 
-const SSR_ORIGIN_FALLBACK = 'https://carnivorastucuman.netlify.app';
+const SSR_ORIGIN_FALLBACK = 'https://carnivorastucuman.com.ar';
 
 function getCurrentOrigin() {
   return typeof window !== 'undefined' ? window.location.origin : SSR_ORIGIN_FALLBACK;

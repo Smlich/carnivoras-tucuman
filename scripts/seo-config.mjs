@@ -1,4 +1,4 @@
-export const DEFAULT_SITE_URL = 'https://carnivorastucuman.netlify.app';
+export const DEFAULT_SITE_URL = 'https://carnivorastucuman.com.ar';
 
 export const SPECIES_SITEMAP_ROUTES = [
   '/venus-atrapamoscas.html',
@@ -20,7 +20,7 @@ export const PUBLIC_SITEMAP_ROUTES = [
   '/terminos.html',
 ];
 
-/** Normaliza el origen canónico público desde variables de entorno, usando el dominio Netlify por defecto. */
+/** Normaliza el origen canónico público desde variables de entorno, usando carnivorastucuman.com.ar por defecto. */
 export function resolveSiteUrl(env = process.env) {
   const candidate = String(env?.SITE_URL || env?.VITE_SITE_URL || '').trim();
   if (!candidate) return DEFAULT_SITE_URL;
