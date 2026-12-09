@@ -1,4 +1,6 @@
+import { useSiteContent } from '../context/SiteContentContext';
 import { formatPrice } from '../utils/format-price';
+import { createContactUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
 
 function getStockPill(stockStatus) {
@@ -8,9 +10,13 @@ function getStockPill(stockStatus) {
 }
 
 export default function ProductCard({ product, index = 0, quantityInCart = 0, onAdd, onInspect }) {
+  const { settings } = useSiteContent();
   const isOutOfStock = product.stockStatus === 'unavailable';
   const specimenCode = `ESP. ${String((Number.isFinite(index) ? index : 0) + 1).padStart(2, '0')}`;
   const stockPill = getStockPill(product.stockStatus);
+  const restockUrl = isOutOfStock
+    ? createContactUrl(`Hola, quería consultar cuándo vuelve a estar disponible ${product.name} en Tucumán.`, settings)
+    : '';
 
   return (
     <article className={'product-card' + (isOutOfStock ? ' is-unavailable' : '')} data-category={product.category}>
@@ -48,29 +54,45 @@ export default function ProductCard({ product, index = 0, quantityInCart = 0, on
         <p className="product-card__note">
           {isOutOfStock ? 'Sin stock momentáneo · Consultá próxima fecha' : product.note}
         </p>
+        <button
+          className="product-card__detail-link"
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={'Ver ficha de ' + product.name}
+          onClick={() => onInspect(product)}
+        >
+          Ver ficha <span aria-hidden="true">↗</span>
+        </button>
         <div className="product-card__footer">
           <strong className="product-card__price">{formatPrice(product.price)}</strong>
-          <button
-            className={'add-button' + (!isOutOfStock && quantityInCart > 0 ? ' is-in-cart' : '')}
-            type="button"
-            disabled={isOutOfStock}
-            onClick={() => onAdd(product)}
-            aria-label={
-              isOutOfStock
-                ? product.name + ' sin stock por ahora'
-                : quantityInCart > 0
+          {isOutOfStock ? (
+            <a
+              className="product-card__restock-link"
+              href={restockUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={'Consultar próxima tanda de ' + product.name + ' por WhatsApp'}
+            >
+              Consultar próxima tanda <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <button
+              className={'add-button' + (quantityInCart > 0 ? ' is-in-cart' : '')}
+              type="button"
+              onClick={() => onAdd(product)}
+              aria-label={
+                quantityInCart > 0
                   ? `${product.name}, ${quantityInCart} en tu pedido. Agregar otra unidad`
                   : 'Agregar ' + product.name + ' al pedido'
-            }
-          >
-            {isOutOfStock ? (
-              'Sin stock'
-            ) : quantityInCart > 0 ? (
-              <>✓ En pedido ({quantityInCart}) · +1</>
-            ) : (
-              <><span aria-hidden="true">+</span> Agregar</>
-            )}
-          </button>
+              }
+            >
+              {quantityInCart > 0 ? (
+                <>✓ En pedido ({quantityInCart}) · +1</>
+              ) : (
+                <><span aria-hidden="true">+</span> Agregar</>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </article>

@@ -22,7 +22,8 @@
     "images:optimize:gallery": "node scripts/optimize-gallery-images.mjs",
     "build": "vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "verify:e2e": "node scripts/verify-dionaea-e2e.mjs"
+    "verify:e2e": "node scripts/verify-dionaea-e2e.mjs",
+    "verify:responsive": "node scripts/verify-responsive-qa.mjs"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.28",

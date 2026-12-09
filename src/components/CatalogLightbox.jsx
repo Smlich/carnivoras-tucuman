@@ -1,14 +1,26 @@
 import { useEffect, useRef } from 'react';
+import { useSiteContent } from '../context/SiteContentContext';
 import { formatPrice } from '../utils/format-price';
+import { createContactUrl } from '../utils/whatsapp';
+
+function getStockPill(stockStatus) {
+  if (stockStatus === 'unavailable') return { label: 'Sin stock', modifier: 'is-unavailable' };
+  if (stockStatus === 'available') return { label: 'Disponible', modifier: 'is-available' };
+  return { label: 'Consultar stock', modifier: 'is-ask' };
+}
 
 export default function CatalogLightbox({
   products,
   activeProduct,
   addedProductId,
+  cartQuantity = 0,
   onClose,
   onSelectProduct,
   onAdd,
+  onQuantityChange,
+  onOpenCart,
 }) {
+  const { settings } = useSiteContent();
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
 
@@ -17,6 +29,12 @@ export default function CatalogLightbox({
     : -1;
   const canNavigate = products.length > 1 && activeIndex !== -1;
   const isOutOfStock = activeProduct?.stockStatus === 'unavailable';
+  const stockPill = getStockPill(activeProduct?.stockStatus);
+  const hasCartUnits = cartQuantity > 0;
+  const showGoToCart = Boolean(onOpenCart) && (hasCartUnits || addedProductId === activeProduct?.id);
+  const restockUrl = activeProduct && isOutOfStock
+    ? createContactUrl(`Hola, quería consultar cuándo vuelve a estar disponible ${activeProduct.name} en Tucumán.`, settings)
+    : '';
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -49,6 +67,14 @@ export default function CatalogLightbox({
       event.preventDefault();
       showProduct(-1);
     }
+  }
+
+  function handleGoToCart() {
+    if (dialogRef.current?.open) {
+      dialogRef.current.close();
+    }
+    onClose?.();
+    onOpenCart?.();
   }
 
   return (
@@ -88,25 +114,70 @@ export default function CatalogLightbox({
             ) : <span aria-hidden="true" />}
           </div>
           <div className="gallery-viewer__caption">
-            <span>{activeProduct.categoryLabel} · {Math.max(activeIndex, 0) + 1} de {Math.max(products.length, 1)}</span>
+            <div className="catalog-viewer__meta">
+              <span>{activeProduct.categoryLabel} · {Math.max(activeIndex, 0) + 1} de {Math.max(products.length, 1)}</span>
+              <span className={`product-card__stock-pill ${stockPill.modifier}`}>{stockPill.label}</span>
+            </div>
             <h2 id="catalog-viewer-title">{activeProduct.name}</h2>
             <p className="catalog-viewer__species">{activeProduct.species}</p>
             <p>{activeProduct.description}</p>
             <p>{isOutOfStock ? 'Sin stock momentáneo · Consultá próxima fecha' : activeProduct.note}</p>
+            <p className="catalog-viewer__care-pill">
+              Aclimatada en Tucumán · Agua de lluvia o destilada · Asesoramiento por WhatsApp
+            </p>
             <p className="catalog-viewer__quality">Foto original en máxima calidad</p>
             <div className="catalog-viewer__actions">
               <strong className="catalog-viewer__price">{formatPrice(activeProduct.price)}</strong>
-              <button
-                className="button button--dark"
-                type="button"
-                disabled={isOutOfStock}
-                onClick={() => { if (!isOutOfStock) onAdd(activeProduct); }}
-              >
-                {isOutOfStock ? 'Sin stock' : (<><span aria-hidden="true">+</span> Agregar al pedido</>)}
-              </button>
+              {isOutOfStock ? (
+                <a
+                  className="button button--outline-light product-card__restock-link"
+                  href={restockUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Consultar próxima tanda <span aria-hidden="true">↗</span>
+                </a>
+              ) : hasCartUnits && typeof onQuantityChange === 'function' ? (
+                <div className="catalog-viewer__stepper" role="group" aria-label={'Cantidad de ' + activeProduct.name}>
+                  <button
+                    type="button"
+                    onClick={() => onQuantityChange(activeProduct.id, cartQuantity - 1)}
+                    aria-label={'Quitar una unidad de ' + activeProduct.name}
+                  >
+                    −
+                  </button>
+                  <span aria-live="polite">{cartQuantity} en pedido</span>
+                  <button
+                    type="button"
+                    onClick={() => onQuantityChange(activeProduct.id, cartQuantity + 1)}
+                    aria-label={'Agregar una unidad de ' + activeProduct.name}
+                  >
+                    +
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className="button button--dark"
+                  type="button"
+                  onClick={() => onAdd(activeProduct)}
+                >
+                  <span aria-hidden="true">+</span> Agregar al pedido
+                </button>
+              )}
+              {showGoToCart && (
+                <button
+                  type="button"
+                  className="button button--outline-light catalog-viewer__go-cart"
+                  onClick={handleGoToCart}
+                >
+                  Ver mi pedido / Enviar por WhatsApp <span aria-hidden="true">→</span>
+                </button>
+              )}
             </div>
             <p className="catalog-viewer__added" role="status" aria-live="polite">
-              {addedProductId === activeProduct.id ? 'Agregado a tu pedido.' : ''}
+              {addedProductId === activeProduct.id || hasCartUnits
+                ? `${hasCartUnits ? `${cartQuantity} ${cartQuantity === 1 ? 'unidad' : 'unidades'} en tu pedido.` : 'Agregado a tu pedido.'}`
+                : ''}
             </p>
           </div>
         </div>

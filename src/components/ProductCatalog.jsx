@@ -12,23 +12,62 @@ const filters = [
   { id: 'especiales', label: 'Cultivares' },
 ];
 
-export default function ProductCatalog({ products: catalogProducts, cartQuantities = {}, onAdd, showHeading = true }) {
+const STOCK_PRIORITY = {
+  available: 0,
+  ask: 1,
+  unavailable: 2,
+};
+
+export default function ProductCatalog({
+  products: catalogProducts,
+  cartQuantities = {},
+  onAdd,
+  onQuantityChange,
+  onOpenCart,
+  showHeading = true,
+}) {
   const { settings } = useSiteContent();
   const [activeFilter, setActiveFilter] = useState('todos');
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState('featured');
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [activeProductId, setActiveProductId] = useState(null);
   const [addedProductId, setAddedProductId] = useState(null);
 
+  const categoryCounts = useMemo(() => {
+    const counts = { todos: catalogProducts.length };
+    for (const product of catalogProducts) {
+      counts[product.category] = (counts[product.category] || 0) + 1;
+    }
+    return counts;
+  }, [catalogProducts]);
+
   const visibleProducts = useMemo(() => {
     const normalizedSearch = normalizeSearchText(searchTerm);
-    return catalogProducts.filter((product) => {
+    const filtered = catalogProducts.filter((product) => {
       const matchesCategory = activeFilter === 'todos' || product.category === activeFilter;
+      const matchesAvailability = !onlyAvailable || product.stockStatus !== 'unavailable';
       const searchable = normalizeSearchText(
         [product.name, product.species, product.description, product.categoryLabel, product.note].join(' '),
       );
-      return matchesCategory && searchable.includes(normalizedSearch);
+      return matchesCategory && matchesAvailability && searchable.includes(normalizedSearch);
     });
-  }, [activeFilter, catalogProducts, searchTerm]);
+
+    if (sortBy === 'price-asc') {
+      return [...filtered].sort((a, b) => a.price - b.price);
+    }
+    if (sortBy === 'price-desc') {
+      return [...filtered].sort((a, b) => b.price - a.price);
+    }
+    if (sortBy === 'available-first') {
+      return [...filtered].sort((a, b) => {
+        const rankA = STOCK_PRIORITY[a.stockStatus] ?? STOCK_PRIORITY.ask;
+        const rankB = STOCK_PRIORITY[b.stockStatus] ?? STOCK_PRIORITY.ask;
+        return rankA - rankB;
+      });
+    }
+    return filtered;
+  }, [activeFilter, catalogProducts, onlyAvailable, searchTerm, sortBy]);
 
   const activeProduct = activeProductId === null
     ? null
@@ -36,6 +75,18 @@ export default function ProductCatalog({ products: catalogProducts, cartQuantiti
   const viewerProducts = activeProduct && !visibleProducts.some((product) => product.id === activeProduct.id)
     ? [activeProduct]
     : visibleProducts;
+
+  const hasActiveFilters = activeFilter !== 'todos'
+    || searchTerm.trim() !== ''
+    || onlyAvailable
+    || sortBy !== 'featured';
+
+  function resetFilters() {
+    setSearchTerm('');
+    setActiveFilter('todos');
+    setOnlyAvailable(false);
+    setSortBy('featured');
+  }
 
   function openProduct(product) {
     setAddedProductId(null);
@@ -85,25 +136,68 @@ export default function ProductCatalog({ products: catalogProducts, cartQuantiti
                 aria-pressed={activeFilter === filter.id}
                 onClick={() => setActiveFilter(filter.id)}
               >
-                {filter.label}
+                {filter.label} ({categoryCounts[filter.id] || 0})
               </button>
             ))}
           </div>
-          <label className="search-field">
-            <span className="search-field__icon" aria-hidden="true">⌕</span>
-            <span className="visually-hidden">Buscar en el catálogo</span>
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Buscar una planta"
-            />
-          </label>
+          <div className="catalog-toolbar__controls">
+            <button
+              type="button"
+              className={'catalog-availability-toggle' + (onlyAvailable ? ' is-active' : '')}
+              aria-pressed={onlyAvailable}
+              onClick={() => setOnlyAvailable((current) => !current)}
+            >
+              Solo disponibles
+            </button>
+            <select
+              className="catalog-sort-select"
+              aria-label="Ordenar catálogo"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+            >
+              <option value="featured">Destacadas</option>
+              <option value="price-asc">Menor precio</option>
+              <option value="price-desc">Mayor precio</option>
+              <option value="available-first">Disponibles primero</option>
+            </select>
+            <label className="search-field">
+              <span className="search-field__icon" aria-hidden="true">⌕</span>
+              <span className="visually-hidden">Buscar en el catálogo</span>
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Buscar una planta"
+              />
+              {searchTerm.length > 0 && (
+                <button
+                  type="button"
+                  className="search-field__clear"
+                  aria-label="Limpiar búsqueda"
+                  onClick={() => setSearchTerm('')}
+                >
+                  ×
+                </button>
+              )}
+            </label>
+          </div>
         </div>
 
         <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
           {resultAnnouncement}
         </p>
+
+        <div className="catalog-results-bar">
+          <span>
+            Mostrando {visibleProducts.length} de {catalogProducts.length}{' '}
+            {catalogProducts.length === 1 ? 'ejemplar' : 'ejemplares'}
+          </span>
+          {hasActiveFilters && (
+            <button type="button" className="text-link" onClick={resetFilters}>
+              Limpiar filtros
+            </button>
+          )}
+        </div>
 
         <p className="catalog-note">
           {settings.priceFreezeEnabled && settings.priceFreezeLabel
@@ -129,7 +223,7 @@ export default function ProductCatalog({ products: catalogProducts, cartQuantiti
             <span aria-hidden="true">✳</span>
             <h3>No encontramos esa planta</h3>
             <p>Probá con otra búsqueda o volvé a ver todo el catálogo.</p>
-            <button className="text-link" type="button" onClick={() => { setSearchTerm(''); setActiveFilter('todos'); }}>Mostrar todo el catálogo</button>
+            <button className="text-link" type="button" onClick={resetFilters}>Mostrar todo el catálogo</button>
           </div>
         )}
       </div>
@@ -138,9 +232,12 @@ export default function ProductCatalog({ products: catalogProducts, cartQuantiti
         products={viewerProducts}
         activeProduct={activeProduct}
         addedProductId={addedProductId}
+        cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
         onClose={() => setActiveProductId(null)}
         onSelectProduct={handleSelectProduct}
         onAdd={handleViewerAdd}
+        onQuantityChange={onQuantityChange}
+        onOpenCart={onOpenCart}
       />
     </section>
   );

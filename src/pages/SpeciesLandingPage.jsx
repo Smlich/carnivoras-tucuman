@@ -8,7 +8,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 import { getSpeciesBySlug, matchProductsForSpecies, SPECIES_SEO_PAGES } from '../data/species-seo';
 import { createContactUrl } from '../utils/whatsapp';
 
-function SpeciesContent({ slug, products, cartQuantities = {}, onAdd }) {
+function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantityChange, onOpenCart }) {
   const { settings } = useSiteContent();
   const species = getSpeciesBySlug(slug);
   const matchingProducts = matchProductsForSpecies(products, species);
@@ -75,6 +75,7 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd }) {
                 products={matchingProducts}
                 activeProduct={activeProduct}
                 addedProductId={addedProductId}
+                cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
                 onClose={() => setActiveProductId(null)}
                 onSelectProduct={(id) => {
                   setAddedProductId(null);
@@ -84,6 +85,8 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd }) {
                   onAdd(product);
                   setAddedProductId(product.id);
                 }}
+                onQuantityChange={onQuantityChange}
+                onOpenCart={onOpenCart}
               />
             </>
           ) : (
@@ -180,11 +183,12 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd }) {
           </div>
 
           <div className="home-directory__grid">
-            {otherSpecies.map((entry) => (
+            {otherSpecies.map((entry, idx) => (
               <a className="directory-card" key={entry.slug} href={`/${entry.slug}.html`}>
+                <span className="directory-card__index" aria-hidden="true">{String(idx + 1).padStart(2, '0')} · ESPECIE</span>
                 <h3>{entry.shortName}</h3>
                 <p>{entry.lead}</p>
-                <span>Ver ficha en Tucumán →</span>
+                <span className="directory-card__cta">Ver ficha en Tucumán <span aria-hidden="true">→</span></span>
               </a>
             ))}
           </div>
@@ -197,8 +201,15 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd }) {
 export default function SpeciesLandingPage({ slug }) {
   return (
     <StoreLayout currentPage="catalogo">
-      {({ products, cartQuantities, onAdd }) => (
-        <SpeciesContent slug={slug} products={products} cartQuantities={cartQuantities} onAdd={onAdd} />
+      {({ products, cartQuantities, onAdd, onQuantityChange, onOpenCart }) => (
+        <SpeciesContent
+          slug={slug}
+          products={products}
+          cartQuantities={cartQuantities}
+          onAdd={onAdd}
+          onQuantityChange={onQuantityChange}
+          onOpenCart={onOpenCart}
+        />
       )}
     </StoreLayout>
   );

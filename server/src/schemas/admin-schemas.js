@@ -89,12 +89,25 @@ const navLabelsSchema = z.object({
 const sectionsVisibilitySchema = z.object({
   showAnnouncementBar: z.boolean().default(true),
   showHeroProof: z.boolean().default(true),
+  showTrustStrip: z.boolean().default(true),
   showHowToBuy: z.boolean().default(true),
   showSpeciesStrip: z.boolean().default(true),
   showDirectory: z.boolean().default(true),
+  showHomeFaq: z.boolean().default(true),
   showCatalogRecommender: z.boolean().default(true),
   showVisitCounter: z.boolean().default(true),
   floatingWhatsAppEnabled: z.boolean().default(true),
+});
+
+const trustBarItemSchema = z.object({
+  badge: z.string().trim().min(1).max(24),
+  title: z.string().trim().min(2).max(60),
+  detail: z.string().trim().min(2).max(160),
+});
+
+const faqItemSchema = z.object({
+  question: z.string().trim().min(4).max(160),
+  answer: z.string().trim().min(6).max(400),
 });
 
 const howToBuyStepSchema = z.object({
@@ -116,6 +129,49 @@ const homeSettingsSchema = z.object({
   featuredAside: z.string().trim().min(4).max(280).default('Elegí entre combos iniciales, clásicos fáciles de cuidar y cultivares de colección. Todas con fotos reales.'),
   featuredCtaLabel: z.string().trim().min(2).max(60).default('Ver el catálogo completo'),
   featuredSecondaryLabel: z.string().trim().min(2).max(80).default('Leer guía de cuidados antes de elegir'),
+  trustBarItems: z.array(trustBarItemSchema).min(1).max(6).default([
+    {
+      badge: 'FOTOS REALES',
+      title: 'Cultivo propio en Tucumán',
+      detail: 'Ejemplares aclimatados a nuestra radiación y humedad, fotografiados sin filtros.',
+    },
+    {
+      badge: 'STOCK VIVO',
+      title: 'Confirmación antes de pagar',
+      detail: 'Validamos disponibilidad real por WhatsApp antes de coordinar entrega.',
+    },
+    {
+      badge: 'GUÍA INCLUIDA',
+      title: 'Acompañamiento post-compra',
+      detail: 'Te indicamos riego por bandeja, luz solar y agua segura para los primeros días.',
+    },
+    {
+      badge: 'SIN COBRO WEB',
+      title: 'Coordinás retiro o envío',
+      detail: 'Pagás recién al acordar entrega en San Miguel de Tucumán o consultar envío.',
+    },
+  ]),
+  faqEyebrow: z.string().trim().min(2).max(60).default('Dudas frecuentes'),
+  faqTitlePrefix: z.string().trim().min(2).max(80).default('Antes de elegir tu'),
+  faqTitleEmphasis: z.string().trim().min(1).max(50).default('primera carnívora.'),
+  faqItems: z.array(faqItemSchema).min(1).max(8).default([
+    {
+      question: '¿Cómo se paga y cuándo confirmo el pedido?',
+      answer: 'No cobramos en la web. Enviás tu selección por WhatsApp, te confirmamos stock real con fotos si querés y recién ahí coordinamos efectivo o transferencia.',
+    },
+    {
+      question: '¿Entregan en San Miguel de Tucumán o hacen envíos?',
+      answer: 'Podés retirar en San Miguel de Tucumán, coordinar envío a domicilio en el Gran Tucumán o consultarnos por envíos a otras localidades según época.',
+    },
+    {
+      question: '¿Son difíciles de cuidar si es mi primera planta?',
+      answer: 'Para empezar recomendamos Venus atrapamoscas o Drosera capensis. Solo necesitan luz brillante o sol directo suave, agua de lluvia o destilada y riego por bandeja.',
+    },
+    {
+      question: '¿Qué agua y sustrato necesitan?',
+      answer: 'Siempre agua de lluvia, destilada o de osmosis (nunca agua de la canilla con minerales) y sustrato inerte sin fertilizantes ni tierra negra común.',
+    },
+  ]),
   howToBuyEyebrow: z.string().trim().min(2).max(60).default('Compra simple y directa'),
   howToBuyTitlePrefix: z.string().trim().min(2).max(80).default('Cómo llevarte tu carnívora en'),
   howToBuyTitleEmphasis: z.string().trim().min(1).max(40).default('3 pasos.'),
@@ -188,20 +244,20 @@ const pagesSettingsSchema = z.object({
     recommenderEyebrow: z.string().trim().min(2).max(60).default('Asesor inteligente del vivero'),
     recommenderTitle: z.string().trim().min(4).max(120).default('¿No sabés cuál elegir? Te recomendamos según tu espacio.'),
     recommenderLead: z.string().trim().min(4).max(280).default('Contanos cuánta luz tenés en tu patio, balcón o ventana y qué buscás. Comparamos solo ejemplares disponibles de hoy.'),
-  }).default({}),
+  }).prefault({}),
   vivero: z.object({
     eyebrow: z.string().trim().min(2).max(60).default('Álbum del vivero'),
     titlePrefix: z.string().trim().min(2).max(80).default('De nuestro vivero,'),
     titleEmphasis: z.string().trim().min(1).max(50).default('sin filtros.'),
     lead: z.string().trim().min(4).max(280).default('Fotografías originales tomadas mientras cultivamos y observamos cada ejemplar en Tucumán. Tocá cualquier foto para ampliarla.'),
     galleryNote: z.string().trim().min(4).max(240).default('Las fotos muestran ejemplares reales de nuestro vivero; la disponibilidad cambia por temporada. Consultá el catálogo vigente antes de armar tu pedido.'),
-  }).default({}),
+  }).prefault({}),
   juegos: z.object({
     eyebrow: z.string().trim().min(2).max(60).default('Beneficio para clientes'),
     titlePrefix: z.string().trim().min(2).max(80).default('Juegos gratis del'),
     titleEmphasis: z.string().trim().min(1).max(50).default('vivero.'),
     lead: z.string().trim().min(4).max(280).default('Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y competir en el ranking.'),
-  }).default({}),
+  }).prefault({}),
   contacto: z.object({
     eyebrow: z.string().trim().min(2).max(60).default('Atención personalizada'),
     titlePrefix: z.string().trim().min(2).max(80).default('Hablemos directo sobre'),
@@ -235,7 +291,7 @@ const pagesSettingsSchema = z.object({
         message: 'Hola, quiero asesoramiento para elegir un combo inicial de plantas carnívoras.',
       },
     ]),
-  }).default({}),
+  }).prefault({}),
 });
 
 const cartSettingsSchema = z.object({
@@ -244,6 +300,7 @@ const cartSettingsSchema = z.object({
   emptyTitle: z.string().trim().min(2).max(80).default('Tu pedido está vacío'),
   emptyBody: z.string().trim().min(4).max(200).default('Explorá el catálogo y sumá las plantas que te interesen para consultar por WhatsApp.'),
   noOnlineChargeBadge: z.string().trim().min(4).max(120).default('Sin cobro en la web · Pagás al coordinar entrega'),
+  paymentReassurance: z.string().trim().min(4).max(140).default('Efectivo o transferencia al coordinar · Retiro o envío en Tucumán'),
   checkoutNote: z.string().trim().min(4).max(240).default('Al enviar se abre WhatsApp con el detalle de tus plantas y tu nombre para confirmar stock y entrega.'),
   checkoutCtaLabel: z.string().trim().min(2).max(60).default('Enviar consulta por WhatsApp'),
 });
@@ -297,13 +354,13 @@ export const siteSettingsSchema = z.object({
   heroProofTitle: z.string().trim().min(3).max(90).default('Atención directa desde Tucumán, Argentina'),
   heroProofSubtitle: z.string().trim().min(3).max(160).default('Consultá stock vigente, envíos y cuidados personalizados por WhatsApp.'),
   featuredProductIds: z.array(z.string().trim().regex(/^[a-z0-9-]+$/)).min(1).max(8),
-  theme: themeSettingsSchema.default({}),
-  navLabels: navLabelsSchema.default({}),
-  sections: sectionsVisibilitySchema.default({}),
-  home: homeSettingsSchema.default({}),
-  pages: pagesSettingsSchema.default({}),
-  cart: cartSettingsSchema.default({}),
-  footer: footerSettingsSchema.default({}),
+  theme: themeSettingsSchema.prefault({}),
+  navLabels: navLabelsSchema.prefault({}),
+  sections: sectionsVisibilitySchema.prefault({}),
+  home: homeSettingsSchema.prefault({}),
+  pages: pagesSettingsSchema.prefault({}),
+  cart: cartSettingsSchema.prefault({}),
+  footer: footerSettingsSchema.prefault({}),
 });
 
 export const productPayloadSchema = z.object({
@@ -362,6 +419,7 @@ export const orderCreateSchema = z.object({
   customerEmail: z.string().trim().max(160).optional().default(''),
   googleRegistered: z.boolean().optional().default(false),
   authProvider: z.enum(['', 'google', 'facebook', 'email']).optional().default(''),
+  deliveryMethod: z.string().trim().max(80).optional().default(''),
   notes: z.string().trim().max(300).optional().default(''),
   items: z.array(orderItemSchema).min(1).max(40),
   source: z.string().trim().max(40).optional().default('whatsapp-cart'),

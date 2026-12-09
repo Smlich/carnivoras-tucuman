@@ -11,6 +11,7 @@ import {
   fetchAdminUsers,
   logoutAdmin,
 } from '../../services/admin-api';
+import { formatPrice } from '../../utils/format-price';
 import CatalogImage from '../CatalogImage';
 import AdminGalleryTab from './AdminGalleryTab';
 import AdminGamesTab from './AdminGamesTab';
@@ -96,6 +97,36 @@ export default function AdminDashboard() {
 
   const googleActive = Boolean(data.overview?.googleOAuthConfigured || (enabled && providers.includes('google')));
 
+  const productList = Array.isArray(data.products) ? data.products : [];
+  const stockBreakdown = productList.reduce(
+    (acc, item) => {
+      if (item.isActive === false) acc.hidden += 1;
+      const statusKey = item.stockStatus || 'ask';
+      if (statusKey === 'available') acc.available += 1;
+      else if (statusKey === 'unavailable') acc.unavailable += 1;
+      else acc.ask += 1;
+      return acc;
+    },
+    { available: 0, ask: 0, unavailable: 0, hidden: 0 },
+  );
+
+  const orderList = Array.isArray(data.orders) ? data.orders : [];
+  const orderPipeline = orderList.reduce(
+    (acc, order) => {
+      const amount = Number(order.totalARS) || 0;
+      const st = order.status || 'nuevo';
+      if (st === 'nuevo' || st === 'en-proceso') {
+        acc.pendingCount += 1;
+        acc.pendingARS += amount;
+      } else if (st === 'confirmado' || st === 'entregado') {
+        acc.confirmedCount += 1;
+        acc.confirmedARS += amount;
+      }
+      return acc;
+    },
+    { pendingCount: 0, pendingARS: 0, confirmedCount: 0, confirmedARS: 0 },
+  );
+
   return (
     <div className="admin-shell">
       <header className="admin-topbar">
@@ -173,12 +204,16 @@ export default function AdminDashboard() {
                   <article className="admin-kpi">
                     <span>Productos en catálogo</span>
                     <strong>{data.overview?.activeProducts ?? 0} / {data.overview?.productsTotal ?? 0}</strong>
-                    <small>Activos vs total</small>
+                    <small>
+                      {stockBreakdown.available} disp. · {stockBreakdown.ask} cons. · {stockBreakdown.unavailable} s/stock
+                    </small>
                   </article>
                   <article className="admin-kpi">
                     <span>Consultas de pedidos</span>
-                    <strong>{data.overview?.pendingOrders ?? 0} pendientes</strong>
-                    <small>{data.overview?.ordersTotal ?? 0} registradas</small>
+                    <strong>{orderPipeline.pendingCount} pendientes</strong>
+                    <small>
+                      {formatPrice(orderPipeline.pendingARS)} pend. · {formatPrice(orderPipeline.confirmedARS)} conf.
+                    </small>
                   </article>
                   <article className="admin-kpi">
                     <span>Álbum y Juegos</span>
@@ -254,14 +289,16 @@ export default function AdminDashboard() {
                     <button type="button" className="button button--dark" onClick={() => setActiveTab('products')}>
                       Administrar catálogo
                     </button>
+                    <button type="button" className="admin-btn-secondary" onClick={() => setActiveTab('account')}>
+                      {orderPipeline.pendingCount > 0
+                        ? `Atender ${orderPipeline.pendingCount} ${orderPipeline.pendingCount === 1 ? 'pedido pendiente' : 'pedidos pendientes'}`
+                        : 'Ver pedidos y cuenta'}
+                    </button>
                     <button type="button" className="admin-btn-secondary" onClick={() => setActiveTab('games')}>
                       Configurar juego / Modo Admin
                     </button>
                     <button type="button" className="admin-btn-secondary" onClick={() => setActiveTab('settings')}>
                       Editar textos y contador
-                    </button>
-                    <button type="button" className="admin-btn-secondary" onClick={() => setActiveTab('account')}>
-                      Ver pedidos y cuenta
                     </button>
                   </div>
                 </div>
@@ -269,7 +306,12 @@ export default function AdminDashboard() {
             )}
 
             {activeTab === 'products' && (
-              <AdminProductsTab products={data.products} onChanged={handleRefreshAfterChange} onStatus={setStatus} />
+              <AdminProductsTab
+                products={data.products}
+                featuredIds={data.settings?.featuredProductIds || []}
+                onChanged={handleRefreshAfterChange}
+                onStatus={setStatus}
+              />
             )}
 
             {activeTab === 'settings' && data.settings && (

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
+import { defaultSiteSettings } from '../data/site-defaults';
 import { formatFreezeUnit, getPriceFreezeDuration } from '../utils/price-freeze-duration';
 
 const DEFAULT_HERO_IMAGE = '/images/gallery/jarro-con-gotas.jpeg';
@@ -58,6 +59,20 @@ export default function HeroSection() {
     ? '/images/gallery/optimized/jarro-con-gotas-480w.jpg'
     : heroImage;
 
+  const heroEyebrow = settings.heroEyebrow || defaultSiteSettings.heroEyebrow;
+  const heroLatInfoTitle = settings.heroLatInfoTitle || defaultSiteSettings.heroLatInfoTitle;
+  const heroLatInfoText = settings.heroLatInfoText || defaultSiteSettings.heroLatInfoText;
+  const heroTitlePrefix = settings.heroTitlePrefix ?? defaultSiteSettings.heroTitlePrefix;
+  const heroTitleEmphasis = settings.heroTitleEmphasis ?? defaultSiteSettings.heroTitleEmphasis;
+  const heroTitleSuffix = settings.heroTitleSuffix ?? defaultSiteSettings.heroTitleSuffix;
+  const heroLead = settings.heroLead || defaultSiteSettings.heroLead;
+  const priceFreezeTag = settings.priceFreezeTag || defaultSiteSettings.priceFreezeTag;
+  const priceFreezeLabel = settings.priceFreezeLabel || defaultSiteSettings.priceFreezeLabel;
+  const heroPrimaryCtaLabel = settings.heroPrimaryCtaLabel || defaultSiteSettings.heroPrimaryCtaLabel;
+  const heroSecondaryCtaLabel = settings.heroSecondaryCtaLabel || defaultSiteSettings.heroSecondaryCtaLabel;
+  const heroProofTitle = settings.heroProofTitle || defaultSiteSettings.heroProofTitle;
+  const heroProofSubtitle = settings.heroProofSubtitle || defaultSiteSettings.heroProofSubtitle;
+
   return (
     <section className="hero-stage" id="inicio" aria-labelledby="hero-title">
       <div className="hero-stage__grid" aria-hidden="true" />
@@ -65,13 +80,13 @@ export default function HeroSection() {
         <div className="hero__copy">
           <div className="hero__eyebrow-wrap" ref={latWrapRef}>
             <p className="eyebrow eyebrow--light">
-              <span className="eyebrow__line" /> {settings.heroEyebrow}
+              <span className="eyebrow__line" /> {heroEyebrow}
             </p>
             <button
               ref={helpButtonRef}
               type="button"
               className="eyebrow__help"
-              aria-label={settings.heroLatInfoTitle}
+              aria-label={heroLatInfoTitle}
               aria-expanded={isLatInfoOpen}
               aria-controls="lat-info-popover"
               onClick={() => setIsLatInfoOpen((open) => !open)}
@@ -80,22 +95,22 @@ export default function HeroSection() {
             </button>
             {isLatInfoOpen && (
               <div className="eyebrow-popover" id="lat-info-popover" role="region" aria-label="Información sobre latitud">
-                <strong>{settings.heroLatInfoTitle}</strong>
-                <p>{settings.heroLatInfoText}</p>
+                <strong>{heroLatInfoTitle}</strong>
+                <p>{heroLatInfoText}</p>
               </div>
             )}
           </div>
 
           <h1 id="hero-title">
-            {String(settings.heroTitlePrefix || '').trimEnd()} <em>{String(settings.heroTitleEmphasis || '').trim()}</em> {String(settings.heroTitleSuffix || '').trimStart()}
+            {String(heroTitlePrefix || '').trimEnd()} <em>{String(heroTitleEmphasis || '').trim()}</em> {String(heroTitleSuffix || '').trimStart()}
           </h1>
-          <p className="hero__lead">{settings.heroLead}</p>
+          <p className="hero__lead">{heroLead}</p>
 
           {settings.priceFreezeEnabled && (
             <div className="price-freeze" aria-live="polite">
               <div className="price-freeze__header">
-                <span className="price-freeze__tag">{settings.priceFreezeTag}</span>
-                <span className="price-freeze__since">{settings.priceFreezeLabel}</span>
+                <span className="price-freeze__tag">{priceFreezeTag}</span>
+                <span className="price-freeze__since">{priceFreezeLabel}</span>
               </div>
               <div className="price-freeze__counters" role="group" aria-label={freezeSummary}>
                 <div className="price-freeze__unit">
@@ -116,10 +131,10 @@ export default function HeroSection() {
 
           <div className="hero__actions">
             <a className="button button--dark" href="/catalogo.html">
-              {settings.heroPrimaryCtaLabel} <span aria-hidden="true">↗</span>
+              {heroPrimaryCtaLabel} <span aria-hidden="true">↗</span>
             </a>
             <a className="button button--outline-light" href="/cuidados.html">
-              {settings.heroSecondaryCtaLabel} <span aria-hidden="true">→</span>
+              {heroSecondaryCtaLabel} <span aria-hidden="true">→</span>
             </a>
           </div>
 
@@ -127,8 +142,8 @@ export default function HeroSection() {
             <div className="hero__proof">
               <span className="hero__proof-tag">{settings.heroProofTag || 'TUC'}</span>
               <div>
-                <strong>{settings.heroProofTitle}</strong>
-                <span>{settings.heroProofSubtitle}</span>
+                <strong>{heroProofTitle}</strong>
+                <span>{heroProofSubtitle}</span>
               </div>
             </div>
           )}

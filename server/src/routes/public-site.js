@@ -7,6 +7,7 @@ import {
   defaultAdminProducts,
   defaultGalleryItems,
   defaultSiteSettings,
+  mergeSiteSettings,
 } from '../../../src/data/site-defaults.js';
 import { isDatabaseConnected } from '../config/database.js';
 import { env } from '../config/env.js';
@@ -129,9 +130,7 @@ export function createPublicSiteRouter({
       SiteMetric.exists({ key: 'seeded:gallery' }),
     ]);
 
-    const settings = settingsDoc?.settings
-      ? { ...defaultSiteSettings, ...settingsDoc.settings }
-      : defaultSiteSettings;
+    const settings = mergeSiteSettings(settingsDoc?.settings);
 
     const products = productDocs.length > 0
       ? productDocs.map(mapDbProductToClient)
@@ -227,7 +226,9 @@ export function createPublicSiteRouter({
       }
     }
 
-    const googleRegistered = Boolean(sessionUser);
+    const authProvider = sessionUser ? (sessionUser.provider || 'google') : (input.authProvider || '');
+    const googleRegistered = Boolean(sessionUser && authProvider === 'google');
+    const accountRegistered = Boolean(sessionUser);
     const customerEmail = sessionUser?.email ? String(sessionUser.email).trim().toLowerCase() : '';
 
     const orderPayload = {
@@ -235,6 +236,9 @@ export function createPublicSiteRouter({
       customerName: input.customerName || String(sessionUser?.name || '').trim(),
       customerEmail,
       googleRegistered,
+      accountRegistered,
+      authProvider,
+      deliveryMethod: input.deliveryMethod || '',
       notes: input.notes,
       items: priced.items,
       totalARS: priced.totalARS,
@@ -252,6 +256,9 @@ export function createPublicSiteRouter({
           customerName: saved.customerName,
           customerEmail: saved.customerEmail || '',
           googleRegistered: Boolean(saved.googleRegistered),
+          accountRegistered: Boolean(saved.accountRegistered || saved.googleRegistered),
+          authProvider: saved.authProvider || (saved.googleRegistered ? 'google' : ''),
+          deliveryMethod: saved.deliveryMethod || '',
           notes: saved.notes,
           items: saved.items,
           totalARS: saved.totalARS,

@@ -84,3 +84,30 @@ test('formatGoogleStatusLabel y createOrderMessage soportan cuentas con Facebook
   });
   assert.match(facebookMessage, /• Cuenta: Registrado con Facebook \(sol@fb\.test\)/);
 });
+
+test('createOrderMessage incluye entrega solo cuando deliveryMethod no está vacío', () => {
+  const withoutDelivery = createOrderMessage(sampleItems, sampleSettings, {
+    name: 'Ana Gómez',
+    googleRegistered: true,
+    email: 'ana@gmail.com',
+    deliveryMethod: '   ',
+  });
+  assert.doesNotMatch(withoutDelivery, /• Entrega:/);
+
+  const withDelivery = createOrderMessage(sampleItems, sampleSettings, {
+    name: 'Ana Gómez',
+    googleRegistered: true,
+    email: 'ana@gmail.com',
+    deliveryMethod: 'Retiro en San Miguel de Tucumán',
+    notes: 'Paso después de las 18 h',
+  });
+  assert.match(withDelivery, /• Entrega: Retiro en San Miguel de Tucumán/);
+  assert.match(withDelivery, /• Nota: Paso después de las 18 h/);
+
+  const whatsappUrl = createWhatsAppUrl(sampleItems, sampleSettings, {
+    name: 'Ana Gómez',
+    deliveryMethod: 'Envío en Tucumán (a coordinar)',
+  });
+  const decoded = decodeURIComponent(whatsappUrl.split('?text=')[1]);
+  assert.match(decoded, /• Entrega: Envío en Tucumán \(a coordinar\)/);
+});

@@ -118,9 +118,11 @@ export const defaultSiteSettings = {
   sections: {
     showAnnouncementBar: true,
     showHeroProof: true,
+    showTrustStrip: true,
     showHowToBuy: true,
     showSpeciesStrip: true,
     showDirectory: true,
+    showHomeFaq: true,
     showCatalogRecommender: true,
     showVisitCounter: true,
     floatingWhatsAppEnabled: true,
@@ -132,6 +134,49 @@ export const defaultSiteSettings = {
     featuredAside: 'Elegí entre combos iniciales, clásicos fáciles de cuidar y cultivares de colección. Todas con fotos reales.',
     featuredCtaLabel: 'Ver el catálogo completo',
     featuredSecondaryLabel: 'Leer guía de cuidados antes de elegir',
+    trustBarItems: [
+      {
+        badge: 'FOTOS REALES',
+        title: 'Cultivo propio en Tucumán',
+        detail: 'Ejemplares aclimatados a nuestra radiación y humedad, fotografiados sin filtros.',
+      },
+      {
+        badge: 'STOCK VIVO',
+        title: 'Confirmación antes de pagar',
+        detail: 'Validamos disponibilidad real por WhatsApp antes de coordinar entrega.',
+      },
+      {
+        badge: 'GUÍA INCLUIDA',
+        title: 'Acompañamiento post-compra',
+        detail: 'Te indicamos riego por bandeja, luz solar y agua segura para los primeros días.',
+      },
+      {
+        badge: 'SIN COBRO WEB',
+        title: 'Coordinás retiro o envío',
+        detail: 'Pagás recién al acordar entrega en San Miguel de Tucumán o consultar envío.',
+      },
+    ],
+    faqEyebrow: 'Dudas frecuentes',
+    faqTitlePrefix: 'Antes de elegir tu',
+    faqTitleEmphasis: 'primera carnívora.',
+    faqItems: [
+      {
+        question: '¿Cómo se paga y cuándo confirmo el pedido?',
+        answer: 'No cobramos en la web. Enviás tu selección por WhatsApp, te confirmamos stock real con fotos si querés y recién ahí coordinamos efectivo o transferencia.',
+      },
+      {
+        question: '¿Entregan en San Miguel de Tucumán o hacen envíos?',
+        answer: 'Podés retirar en San Miguel de Tucumán, coordinar envío a domicilio en el Gran Tucumán o consultarnos por envíos a otras localidades según época.',
+      },
+      {
+        question: '¿Son difíciles de cuidar si es mi primera planta?',
+        answer: 'Para empezar recomendamos Venus atrapamoscas o Drosera capensis. Solo necesitan luz brillante o sol directo suave, agua de lluvia o destilada y riego por bandeja.',
+      },
+      {
+        question: '¿Qué agua y sustrato necesitan?',
+        answer: 'Siempre agua de lluvia, destilada o de osmosis (nunca agua de la canilla con minerales) y sustrato inerte sin fertilizantes ni tierra negra común.',
+      },
+    ],
     howToBuyEyebrow: 'Compra simple y directa',
     howToBuyTitlePrefix: 'Cómo llevarte tu carnívora en',
     howToBuyTitleEmphasis: '3 pasos.',
@@ -250,6 +295,7 @@ export const defaultSiteSettings = {
     emptyTitle: 'Tu pedido está vacío',
     emptyBody: 'Explorá el catálogo y sumá las plantas que te interesen para consultar por WhatsApp.',
     noOnlineChargeBadge: 'Sin cobro en la web · Pagás al coordinar entrega',
+    paymentReassurance: 'Efectivo o transferencia al coordinar · Retiro o envío en Tucumán',
     checkoutNote: 'Al enviar se abre WhatsApp con el detalle de tus plantas y tu nombre para confirmar stock y entrega.',
     checkoutCtaLabel: 'Enviar consulta por WhatsApp',
   },
@@ -291,12 +337,18 @@ export function mergeSiteSettings(stored) {
     home: {
       ...defaultSiteSettings.home,
       ...storedHome,
+      trustBarItems: Array.isArray(storedHome.trustBarItems) && storedHome.trustBarItems.length > 0
+        ? storedHome.trustBarItems
+        : defaultSiteSettings.home.trustBarItems,
       howToBuySteps: Array.isArray(storedHome.howToBuySteps) && storedHome.howToBuySteps.length > 0
         ? storedHome.howToBuySteps
         : defaultSiteSettings.home.howToBuySteps,
       directoryCards: Array.isArray(storedHome.directoryCards) && storedHome.directoryCards.length > 0
         ? storedHome.directoryCards
         : defaultSiteSettings.home.directoryCards,
+      faqItems: Array.isArray(storedHome.faqItems) && storedHome.faqItems.length > 0
+        ? storedHome.faqItems
+        : defaultSiteSettings.home.faqItems,
     },
     pages: {
       catalogo: mergePlainObject(defaultSiteSettings.pages.catalogo, storedPages.catalogo),

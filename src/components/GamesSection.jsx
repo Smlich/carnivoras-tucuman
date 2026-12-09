@@ -318,7 +318,7 @@ export default function GamesSection({ showHeading = true }) {
                   </button>
                 )}
                 {facebookAvailable && (
-                  <button className="button button--ghost" type="button" onClick={() => handleProviderSignIn('facebook')} disabled={isSigningIn}>
+                  <button className="button button--outline-light" type="button" onClick={() => handleProviderSignIn('facebook')} disabled={isSigningIn}>
                     Continuar con Facebook
                   </button>
                 )}
@@ -395,7 +395,7 @@ export default function GamesSection({ showHeading = true }) {
                     required
                     disabled={isSigningIn}
                   />
-                  <button className="button button--primary" type="submit" disabled={isSigningIn}>
+                  <button className="button button--dark" type="submit" disabled={isSigningIn}>
                     {emailMode === 'register' ? 'Crear cuenta y entrar' : 'Entrar a jugar'}
                   </button>
                 </form>

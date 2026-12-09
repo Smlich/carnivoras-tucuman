@@ -5,7 +5,7 @@ import StoreLayout from '../components/StoreLayout';
 import { useSiteContent } from '../context/SiteContentContext';
 import { SPECIES_SEO_PAGES } from '../data/species-seo';
 
-function CatalogoPageContent({ products, cartQuantities, onAdd }) {
+function CatalogoPageContent({ products, cartQuantities, onAdd, onQuantityChange, onOpenCart }) {
   const { settings } = useSiteContent();
   const pageCopy = settings.pages?.catalogo || {};
   const lead = settings.priceFreezeEnabled
@@ -37,7 +37,14 @@ function CatalogoPageContent({ products, cartQuantities, onAdd }) {
           )}
         </div>
       </div>
-      <ProductCatalog products={products} cartQuantities={cartQuantities} onAdd={onAdd} showHeading={false} />
+      <ProductCatalog
+        products={products}
+        cartQuantities={cartQuantities}
+        onAdd={onAdd}
+        onQuantityChange={onQuantityChange}
+        onOpenCart={onOpenCart}
+        showHeading={false}
+      />
       {settings.sections?.showCatalogRecommender !== false && (
         <CatalogRecommender products={products} onAdd={onAdd} />
       )}
@@ -48,8 +55,14 @@ function CatalogoPageContent({ products, cartQuantities, onAdd }) {
 export default function CatalogoPage() {
   return (
     <StoreLayout currentPage="catalogo">
-      {({ products, cartQuantities, onAdd }) => (
-        <CatalogoPageContent products={products} cartQuantities={cartQuantities} onAdd={onAdd} />
+      {({ products, cartQuantities, onAdd, onQuantityChange, onOpenCart }) => (
+        <CatalogoPageContent
+          products={products}
+          cartQuantities={cartQuantities}
+          onAdd={onAdd}
+          onQuantityChange={onQuantityChange}
+          onOpenCart={onOpenCart}
+        />
       )}
     </StoreLayout>
   );

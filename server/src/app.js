@@ -114,11 +114,12 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
     }));
   }
 
-  // Subida multimedia e imágenes del asistente admiten hasta 3 MB JSON; config de juego hasta 128 KB; resto 16 KB.
+  // Subida multimedia e imágenes del asistente admiten hasta 3 MB JSON; config de juego y settings hasta 128 KB; resto 16 KB.
   app.use('/api/admin/media', express.json({ limit: '3mb' }));
   app.use('/api/admin/assistant/copy', express.json({ limit: '3mb' }));
   app.use('/api/assistant/care', express.json({ limit: '3mb' }));
   app.use('/api/admin/games', express.json({ limit: '128kb' }));
+  app.use('/api/admin/settings', express.json({ limit: '128kb' }));
   app.use(express.json({ limit: '16kb' }));
 
   app.use('/api/health', createHealthRouter({

@@ -1200,6 +1200,7 @@ export function createApiHandler({
           googleRegistered,
           accountRegistered,
           authProvider,
+          deliveryMethod: input.deliveryMethod || '',
           notes: input.notes,
           items: priced.items,
           totalARS: priced.totalARS,

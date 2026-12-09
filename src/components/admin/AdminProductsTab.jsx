@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   createAdminProduct,
   deleteAdminProduct,
@@ -6,6 +6,7 @@ import {
   uploadAdminMediaFile,
 } from '../../services/admin-api';
 import { formatPrice } from '../../utils/format-price';
+import { normalizeSearchText } from '../../utils/normalize-text';
 import AdminAiCopilot from './AdminAiCopilot';
 
 const EMPTY_FORM = {
@@ -40,13 +41,49 @@ const STOCK_LABELS = {
   unavailable: 'Sin stock',
 };
 
-export default function AdminProductsTab({ products, onChanged, onStatus }) {
+const PRODUCT_FILTERS = [
+  { id: 'todos', label: 'Todos' },
+  { id: 'available', label: 'Disponible' },
+  { id: 'ask', label: 'Consultar' },
+  { id: 'unavailable', label: 'Sin stock' },
+  { id: 'hidden', label: 'Ocultos' },
+];
+
+export default function AdminProductsTab({ products, featuredIds = [], onChanged, onStatus }) {
   const [editingId, setEditingId] = useState(null);
   const [slugTouched, setSlugTouched] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [lastUploadedFile, setLastUploadedFile] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [busyRowId, setBusyRowId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [stockFilter, setStockFilter] = useState('todos');
+
+  const featuredSet = useMemo(() => new Set(Array.isArray(featuredIds) ? featuredIds : []), [featuredIds]);
+
+  const filterCounts = useMemo(() => ({
+    todos: products.length,
+    available: products.filter((p) => (p.stockStatus || 'ask') === 'available').length,
+    ask: products.filter((p) => (p.stockStatus || 'ask') === 'ask').length,
+    unavailable: products.filter((p) => (p.stockStatus || 'ask') === 'unavailable').length,
+    hidden: products.filter((p) => p.isActive === false).length,
+  }), [products]);
+
+  const filteredProducts = useMemo(() => {
+    const query = normalizeSearchText(searchTerm);
+    return products.filter((product) => {
+      if (stockFilter === 'hidden' && product.isActive !== false) return false;
+      if (stockFilter !== 'todos' && stockFilter !== 'hidden' && (product.stockStatus || 'ask') !== stockFilter) {
+        return false;
+      }
+      if (!query) return true;
+      const haystack = normalizeSearchText(
+        [product.name, product.id, product.species, product.categoryLabel, product.note].join(' '),
+      );
+      return haystack.includes(query);
+    });
+  }, [products, searchTerm, stockFilter]);
 
   function startNew() {
     setEditingId(null);
@@ -135,6 +172,38 @@ export default function AdminProductsTab({ products, onChanged, onStatus }) {
     }
   }
 
+  async function handleQuickUpdate(product, patch, successText) {
+    setBusyRowId(product.id);
+    try {
+      const payload = {
+        id: product.id,
+        name: product.name,
+        species: product.species,
+        description: product.description,
+        price: Number(product.price) || 0,
+        category: product.category,
+        categoryLabel: product.categoryLabel,
+        image: product.image,
+        imageAlt: product.imageAlt,
+        note: product.note,
+        stockStatus: product.stockStatus || 'ask',
+        isActive: product.isActive !== false,
+        sortOrder: Number(product.sortOrder) || 0,
+        ...patch,
+      };
+      await updateAdminProduct(product.id, payload);
+      if (editingId === product.id) {
+        setForm((current) => ({ ...current, ...patch }));
+      }
+      onStatus({ type: 'success', text: successText });
+      await onChanged();
+    } catch (error) {
+      onStatus({ type: 'error', text: error.message });
+    } finally {
+      setBusyRowId(null);
+    }
+  }
+
   return (
     <div className="admin-split">
       <section className="admin-panel" aria-labelledby="products-list-title">
@@ -148,27 +217,106 @@ export default function AdminProductsTab({ products, onChanged, onStatus }) {
           </button>
         </div>
 
+        <div className="admin-toolbar">
+          <div className="admin-search-box">
+            <label className="visually-hidden" htmlFor="admin-products-search">Buscar productos en catálogo</label>
+            <input
+              id="admin-products-search"
+              type="search"
+              className="admin-search-input"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Buscar por nombre, especie, slug o nota…"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                className="admin-search-clear"
+                onClick={() => setSearchTerm('')}
+                aria-label="Limpiar búsqueda de productos"
+              >
+                ×
+              </button>
+            )}
+          </div>
+          <div className="admin-order-filters" role="group" aria-label="Filtrar productos por stock o visibilidad">
+            {PRODUCT_FILTERS.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                className={'admin-filter-chip' + (stockFilter === filter.id ? ' is-active' : '')}
+                aria-pressed={stockFilter === filter.id}
+                onClick={() => setStockFilter(filter.id)}
+              >
+                {filter.label} ({filterCounts[filter.id]})
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="admin-list">
-          {products.map((product) => (
-            <article className={'admin-item-row' + (editingId === product.id ? ' is-selected' : '')} key={product.id}>
-              <img className="admin-item-row__thumb" src={product.image} alt="" width="64" height="64" />
-              <div className="admin-item-row__info">
-                <div className="admin-item-row__title">
-                  <strong>{product.name}</strong>
-                  <span className="admin-tag">{formatPrice(product.price)}</span>
-                  <span className={'admin-tag admin-tag--stock-' + (product.stockStatus || 'ask')}>
-                    {STOCK_LABELS[product.stockStatus] || 'Consultar'}
-                  </span>
-                  {product.isActive === false && <span className="admin-tag admin-tag--muted">Oculto</span>}
-                </div>
-                <small>{product.id} · {product.categoryLabel} · Orden {product.sortOrder ?? 0}</small>
-              </div>
-              <div className="admin-item-row__actions">
-                <button type="button" className="admin-btn-secondary" onClick={() => startEdit(product)}>Editar</button>
-                <button type="button" className="admin-btn-danger" onClick={() => handleDelete(product)} disabled={isSaving}>Borrar</button>
-              </div>
-            </article>
-          ))}
+          {filteredProducts.length === 0 ? (
+            <p className="admin-empty">No hay productos que coincidan con el filtro aplicado.</p>
+          ) : (
+            filteredProducts.map((product) => {
+              const rowBusy = isSaving || busyRowId === product.id;
+              const isVisible = product.isActive !== false;
+              const isFeatured = featuredSet.has(product.id);
+              const currentStock = product.stockStatus || 'ask';
+              return (
+                <article className={'admin-item-row' + (editingId === product.id ? ' is-selected' : '')} key={product.id}>
+                  <img className="admin-item-row__thumb" src={product.image} alt="" width="64" height="64" />
+                  <div className="admin-item-row__info">
+                    <div className="admin-item-row__title">
+                      <strong>{product.name}</strong>
+                      <span className="admin-tag">{formatPrice(product.price)}</span>
+                      <span className={'admin-tag admin-tag--stock-' + currentStock}>
+                        {STOCK_LABELS[currentStock] || 'Consultar'}
+                      </span>
+                      {isFeatured && <span className="admin-tag admin-tag--featured">★ Destacada</span>}
+                      {!isVisible && <span className="admin-tag admin-tag--muted">Oculto</span>}
+                    </div>
+                    <small>{product.id} · {product.categoryLabel} · Orden {product.sortOrder ?? 0}</small>
+                  </div>
+                  <div className="admin-item-row__actions">
+                    <select
+                      className="admin-inline-stock"
+                      aria-label={`Stock de ${product.name}`}
+                      value={currentStock}
+                      disabled={rowBusy}
+                      onChange={(e) => {
+                        const nextStock = e.target.value;
+                        handleQuickUpdate(
+                          product,
+                          { stockStatus: nextStock },
+                          `Stock de "${product.name}" actualizado a ${STOCK_LABELS[nextStock] || nextStock}.`,
+                        );
+                      }}
+                    >
+                      <option value="available">Disponible</option>
+                      <option value="ask">Consultar</option>
+                      <option value="unavailable">Sin stock</option>
+                    </select>
+                    <button
+                      type="button"
+                      className="admin-btn-secondary"
+                      aria-pressed={isVisible}
+                      disabled={rowBusy}
+                      onClick={() => handleQuickUpdate(
+                        product,
+                        { isActive: !isVisible },
+                        isVisible ? `"${product.name}" ocultado del catálogo.` : `"${product.name}" visible en el catálogo.`,
+                      )}
+                    >
+                      {isVisible ? 'Ocultar' : 'Mostrar'}
+                    </button>
+                    <button type="button" className="admin-btn-secondary" onClick={() => startEdit(product)}>Editar</button>
+                    <button type="button" className="admin-btn-danger" onClick={() => handleDelete(product)} disabled={rowBusy}>Borrar</button>
+                  </div>
+                </article>
+              );
+            })
+          )}
         </div>
       </section>
 

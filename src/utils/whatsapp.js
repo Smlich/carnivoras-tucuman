@@ -8,6 +8,7 @@ function normalizeCustomerInfo(customer) {
       googleRegistered: false,
       provider: '',
       email: '',
+      deliveryMethod: '',
       notes: '',
     };
   }
@@ -19,6 +20,7 @@ function normalizeCustomerInfo(customer) {
     googleRegistered,
     provider,
     email: String(customer?.email || '').trim(),
+    deliveryMethod: String(customer?.deliveryMethod || '').trim(),
     notes: String(customer?.notes || '').trim(),
   };
 }
@@ -57,6 +59,7 @@ export function createOrderMessage(items, storeSettings = store, customer = {}) 
     'Datos del cliente:',
     '• Nombre: ' + (info.name || 'No indicado'),
     accountPrefix + formatGoogleStatusLabel(info),
+    ...(info.deliveryMethod ? ['• Entrega: ' + info.deliveryMethod] : []),
     ...(info.notes ? ['• Nota: ' + info.notes] : []),
   ];
 

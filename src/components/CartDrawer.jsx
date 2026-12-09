@@ -1,21 +1,50 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { formatPrice } from '../utils/format-price';
-import { createWhatsAppUrl } from '../utils/whatsapp';
+import { createOrderMessage, createWhatsAppUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
 
-export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, onClear }) {
+function legacyCopyText(text) {
+  if (typeof document === 'undefined') return false;
+  const previousFocus = document.activeElement;
+  const field = Object.assign(document.createElement('textarea'), { value: text });
+  field.setAttribute('readonly', '');
+  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand('copy');
+  } finally {
+    field.remove();
+    if (previousFocus instanceof HTMLElement) {
+      previousFocus.focus({ preventScroll: true });
+    }
+  }
+}
+
+export default function CartDrawer({
+  isOpen,
+  items,
+  products = [],
+  onClose,
+  onQuantityChange,
+  onAdd,
+  onClear,
+}) {
   const { settings } = useSiteContent();
   const { user, enabled, providers, signInWithProvider } = useAuth();
   const [customerName, setCustomerName] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
+  const [deliveryMethod, setDeliveryMethod] = useState('');
   const [nameError, setNameError] = useState('');
   const [orderNotice, setOrderNotice] = useState('');
+  const [copyStatus, setCopyStatus] = useState('idle');
   const drawerRef = useRef(null);
   const nameInputRef = useRef(null);
   const hasEditedNameRef = useRef(false);
   const lastSubmissionRef = useRef({ signature: '', at: 0 });
+  const copyTimerRef = useRef(null);
   const emptyStateActionRef = useRef(null);
   const previousItemCount = useRef(items.length);
 
@@ -27,6 +56,18 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
   const facebookAvailable = enabled && providers.includes('facebook');
   const hasUnavailableItems = items.some((item) => item.stockStatus === 'unavailable');
   const cartCopy = settings.cart || {};
+
+  const crossSellProduct = useMemo(() => {
+    if (!Array.isArray(products) || items.length === 0 || typeof onAdd !== 'function') return null;
+    const inCartIds = new Set(items.map((item) => item.id));
+    const candidates = products.filter(
+      (product) => product && product.isActive !== false && product.stockStatus !== 'unavailable' && !inCartIds.has(product.id),
+    );
+    if (candidates.length === 0) return null;
+    return candidates.find((product) => product.stockStatus === 'available') || candidates[0];
+  }, [items, onAdd, products]);
+
+  useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
 
   useEffect(() => {
     setOrderNotice('');
@@ -100,7 +141,7 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  function logOrderInquiry(trimmedName, trimmedNotes) {
+  function logOrderInquiry(trimmedName, trimmedNotes, selectedDelivery) {
     if (import.meta.env.VITE_STATIC_PREVIEW === 'true' || items.length === 0) return;
 
     fetch('/api/orders', {
@@ -113,6 +154,7 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
         customerEmail: userEmail,
         googleRegistered: isGoogleRegistered,
         authProvider,
+        deliveryMethod: selectedDelivery,
         notes: trimmedNotes,
         items: items.map((item) => ({
           id: item.id,
@@ -127,13 +169,15 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
 
   const trimmedName = customerName.trim();
   const trimmedNotes = customerNotes.trim();
-  const whatsappUrl = createWhatsAppUrl(items, settings, {
+  const customerPayload = {
     name: trimmedName,
     googleRegistered: isGoogleRegistered,
     provider: authProvider,
     email: userEmail,
+    deliveryMethod,
     notes: trimmedNotes,
-  });
+  };
+  const whatsappUrl = createWhatsAppUrl(items, settings, customerPayload);
 
   function handleWhatsAppCheckout(event) {
     if (hasUnavailableItems) {
@@ -149,13 +193,33 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
     }
     setNameError('');
 
-    const signature = `${trimmedName}|${trimmedNotes}|${items.map((item) => `${item.id}:${item.quantity}`).join(',')}`;
+    const signature = `${trimmedName}|${deliveryMethod}|${trimmedNotes}|${items.map((item) => `${item.id}:${item.quantity}`).join(',')}`;
     const now = Date.now();
     if (lastSubmissionRef.current.signature !== signature || now - lastSubmissionRef.current.at > 15_000) {
       lastSubmissionRef.current = { signature, at: now };
-      logOrderInquiry(trimmedName, trimmedNotes);
+      logOrderInquiry(trimmedName, trimmedNotes, deliveryMethod);
     }
     setOrderNotice('Consulta registrada. Podés vaciar el pedido cuando termines en WhatsApp.');
+  }
+
+  async function handleCopySummary() {
+    const summaryText = createOrderMessage(items, settings, customerPayload);
+    window.clearTimeout(copyTimerRef.current);
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summaryText);
+        ok = true;
+      } else {
+        ok = legacyCopyText(summaryText);
+      }
+    } catch {
+      ok = legacyCopyText(summaryText);
+    }
+    setCopyStatus(ok ? 'copied' : 'error');
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyStatus('idle');
+    }, 2200);
   }
 
   return (
@@ -197,16 +261,55 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
                     {item.stockStatus === 'unavailable' && (
                       <small className="cart-item__unavailable">Sin stock momentáneo · quitalo para continuar</small>
                     )}
-                    <div className="quantity-control" role="group" aria-label={'Cantidad de ' + item.name}>
-                      <button type="button" onClick={() => onQuantityChange(item.id, item.quantity - 1)} aria-label={'Quitar una unidad de ' + item.name}>−</button>
-                      <span aria-live="polite">{item.quantity}</span>
-                      <button type="button" onClick={() => onQuantityChange(item.id, item.quantity + 1)} aria-label={'Agregar una unidad de ' + item.name}>+</button>
+                    <div className="cart-item__controls">
+                      <div className="quantity-control" role="group" aria-label={'Cantidad de ' + item.name}>
+                        <button type="button" onClick={() => onQuantityChange(item.id, item.quantity - 1)} aria-label={'Quitar una unidad de ' + item.name}>−</button>
+                        <span aria-live="polite">{item.quantity}</span>
+                        <button type="button" onClick={() => onQuantityChange(item.id, item.quantity + 1)} aria-label={'Agregar una unidad de ' + item.name}>+</button>
+                      </div>
+                      <button
+                        type="button"
+                        className="cart-item__remove"
+                        onClick={() => onQuantityChange(item.id, 0)}
+                        aria-label={'Quitar ' + item.name + ' del pedido'}
+                      >
+                        Quitar
+                      </button>
                     </div>
                   </div>
                   <strong className="cart-item__subtotal">{formatPrice(item.price * item.quantity)}</strong>
                 </li>
               ))}
             </ul>
+
+            {crossSellProduct && (
+              <div className="cart-cross-sell" aria-label="Sugerencia para completar tu pedido">
+                <span className="cart-cross-sell__label">Completá tu pedido</span>
+                <div className="cart-cross-sell__card">
+                  <CatalogImage
+                    src={crossSellProduct.image}
+                    alt=""
+                    className="cart-cross-sell__img"
+                    sizes="52px"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="cart-cross-sell__info">
+                    <strong>{crossSellProduct.name}</strong>
+                    <span>{formatPrice(crossSellProduct.price)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="cart-cross-sell__btn"
+                    onClick={() => onAdd(crossSellProduct)}
+                    aria-label={'Sumar ' + crossSellProduct.name + ' al pedido'}
+                  >
+                    + Sumar
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="cart-summary">
               <div className={'cart-google-status' + (isSignedIn ? ' is-registered' : '')}>
                 <div>
@@ -254,6 +357,15 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
                 />
                 {nameError && <small className="cart-field-error" role="alert">{nameError}</small>}
               </label>
+              <label className="cart-customer-field cart-delivery-field">
+                <span>Preferencia de entrega</span>
+                <select value={deliveryMethod} onChange={(event) => setDeliveryMethod(event.target.value)}>
+                  <option value="">A coordinar por WhatsApp</option>
+                  <option value="Retiro en San Miguel de Tucumán">Retiro en San Miguel de Tucumán</option>
+                  <option value="Envío en Tucumán (a coordinar)">Envío en Tucumán (a coordinar)</option>
+                  <option value="Consultar envío a otra localidad">Consultar envío a otra localidad</option>
+                </select>
+              </label>
               <label className="cart-customer-field">
                 <span>Nota o zona de entrega (opcional)</span>
                 <input
@@ -268,6 +380,9 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
               <div className="cart-trust-badge">
                 {cartCopy.noOnlineChargeBadge || 'Sin cobro en la web · Pagás al coordinar entrega'}
               </div>
+              <p className="cart-payment-note">
+                {cartCopy.paymentReassurance || 'Efectivo o transferencia al coordinar · Retiro o envío en Tucumán'}
+              </p>
               <p>{cartCopy.checkoutNote || 'Al enviar se abre WhatsApp con el detalle de tus plantas y tu nombre para confirmar stock y entrega.'}</p>
               <a
                 className="button button--dark button--full"
@@ -278,12 +393,28 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
               >
                 {cartCopy.checkoutCtaLabel || 'Enviar consulta por WhatsApp'} <span aria-hidden="true">↗</span>
               </a>
+              <button
+                type="button"
+                className="cart-copy-btn"
+                data-copied={copyStatus === 'copied' ? '' : undefined}
+                onClick={handleCopySummary}
+              >
+                {copyStatus === 'copied'
+                  ? '✓ Copiado'
+                  : copyStatus === 'error'
+                    ? 'No se pudo copiar'
+                    : 'Copiar resumen del pedido'}
+              </button>
+              <span className="visually-hidden" role="status" aria-live="polite">
+                {copyStatus === 'copied' ? 'Resumen del pedido copiado al portapapeles.' : ''}
+              </span>
               {orderNotice && <p className="cart-order-notice" role="status">{orderNotice}</p>}
               <button
                 className="clear-cart"
                 type="button"
                 onClick={() => {
                   setCustomerNotes('');
+                  setDeliveryMethod('');
                   onClear();
                 }}
               >

@@ -48,20 +48,28 @@ function StorefrontShell({ currentPage, children }) {
 
   const showFloatingCart = cart.count > 0 && !isCartOpen;
   const showFloatingWhatsApp = Boolean(settings.sections?.floatingWhatsAppEnabled) && cart.count === 0 && !isCartOpen;
+  const hasFloatingBar = showFloatingCart || showFloatingWhatsApp;
+  const openCart = () => setIsCartOpen(true);
 
   return (
     <>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
       <AnnouncementBar />
       <PreviewBanner />
-      <SiteHeader currentPage={currentPage} itemCount={cart.count} onOpenCart={() => setIsCartOpen(true)} />
+      <SiteHeader currentPage={currentPage} itemCount={cart.count} onOpenCart={openCart} />
       <main id="contenido" tabIndex={-1}>
         {typeof children === 'function'
-          ? children({ products, cartQuantities, onAdd: handleAdd })
+          ? children({
+            products,
+            cartQuantities,
+            onAdd: handleAdd,
+            onQuantityChange: cart.setItemQuantity,
+            onOpenCart: openCart,
+          })
           : children}
       </main>
       <SiteFooter />
-      <div className="live-announcement" role="status" aria-live="polite" aria-atomic="true">
+      <div className={'live-announcement' + (hasFloatingBar ? ' has-floating-bar' : '')} role="status" aria-live="polite" aria-atomic="true">
         {announcement && <p>{announcement}</p>}
       </div>
 
@@ -102,8 +110,10 @@ function StorefrontShell({ currentPage, children }) {
       <CartDrawer
         isOpen={isCartOpen}
         items={cart.items}
+        products={products}
         onClose={() => setIsCartOpen(false)}
         onQuantityChange={cart.setItemQuantity}
+        onAdd={handleAdd}
         onClear={cart.clearCart}
       />
     </>

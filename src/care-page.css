@@ -7,7 +7,8 @@
 .care-breadcrumb {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   padding-top: 22px;
   color: var(--ink-muted);
   font-family: var(--font-mono);
@@ -39,7 +40,14 @@
   box-shadow: 0 28px 65px rgba(5, 22, 16, .2);
 }
 
-.care-guide__hero-copy { position: relative; z-index: 2; }
+.care-guide__hero-copy { position: relative; z-index: 2; min-width: 0; }
+
+.care-guide__hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
 
 .care-guide__hero h1 {
   max-width: 680px;
@@ -47,6 +55,7 @@
   color: #fafdf4;
   font-size: clamp(34px, 4.8vw, 58px);
   line-height: 1.05;
+  overflow-wrap: break-word;
 }
 
 .care-guide__hero h1 em { color: var(--lime); }
@@ -75,9 +84,10 @@
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: start;
+  min-width: 0;
 }
 
 .care-hero-card {
@@ -112,6 +122,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  min-width: 0;
   margin-top: 28px;
   padding: 14px 16px;
   border: 1px solid var(--line);
@@ -179,11 +190,13 @@
 .care-principle {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding: 22px 20px;
   border: 1.5px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
   box-shadow: 0 10px 26px rgba(5, 22, 16, .05);
+  overflow-wrap: break-word;
 }
 
 .care-principle__top {
@@ -253,6 +266,12 @@
   border-radius: 22px;
   background: var(--surface);
   box-shadow: 0 12px 30px rgba(5, 22, 16, .06);
+  min-width: 0;
+}
+
+.guide-callout__body {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .guide-callout img,
@@ -303,12 +322,14 @@
 }
 
 .guide-plate {
+  min-width: 0;
   margin: 0 0 24px;
   padding: clamp(16px, 2.5vw, 24px);
   border: 1.5px solid var(--line);
   border-radius: 22px;
   background: var(--surface);
   box-shadow: 0 12px 30px rgba(5, 22, 16, .05);
+  overflow-wrap: break-word;
 }
 
 .guide-plate__legend {
@@ -409,15 +430,18 @@
   color: #f4f7ec;
   background: linear-gradient(155deg, var(--bog-canopy), var(--bog-abyss));
   box-shadow: 0 22px 52px rgba(5, 22, 16, .16);
+  min-width: 0;
 }
 
 .tray-guide__visuals {
   display: grid;
   gap: 16px;
+  min-width: 0;
 }
 
 .tray-guide__diagram {
   margin: 0;
+  min-width: 0;
 }
 
 .tray-guide__diagram img {
@@ -440,16 +464,23 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  min-width: 0;
 }
 
 .tray-step {
   display: grid;
-  grid-template-columns: 36px 1fr;
+  grid-template-columns: 36px minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
   padding: 14px 16px;
   border: 1px solid rgba(183, 244, 62, .2);
   border-radius: 14px;
   background: rgba(255, 255, 255, .05);
+}
+
+.tray-step > div {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .tray-step__num {
@@ -478,6 +509,7 @@
 .care-species-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   border: 1.5px solid var(--line);
   border-radius: 20px;
@@ -497,7 +529,9 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   padding: 20px 22px 22px;
+  overflow-wrap: break-word;
 }
 
 .care-species-card__latin {
@@ -520,14 +554,17 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  min-width: 0;
   margin-bottom: 14px;
 }
 
 .species-stat {
+  min-width: 0;
   padding: 8px 9px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--paper);
+  overflow-wrap: break-word;
 }
 
 .species-stat span {
@@ -585,10 +622,12 @@
 }
 
 .do-dont-card {
+  min-width: 0;
   padding: 24px;
   border-radius: 20px;
   border: 1.5px solid var(--line);
   background: var(--surface);
+  overflow-wrap: break-word;
 }
 
 .do-dont-card--yes {
@@ -635,10 +674,12 @@
 }
 
 .diagnostic-card {
+  min-width: 0;
   padding: 22px;
   border: 1.5px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
+  overflow-wrap: break-word;
 }
 
 .diagnostic-card__symptom {
@@ -716,10 +757,17 @@
     var(--bog-abyss);
 }
 
-.care-guide__contact > div { max-width: 660px; }
+.care-guide__contact > div:first-child { max-width: 660px; min-width: 0; }
 .care-guide__contact h2 { margin-bottom: 12px; color: #fff; }
 .care-guide__contact h2 em { color: var(--orchid); }
 .care-guide__contact p:not(.eyebrow) { max-width: 580px; margin: 0; color: #cfe0d2; font-size: 15px; line-height: 1.65; }
+.care-guide__contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
 .care-guide__contact .button { flex: 0 0 auto; }
 
 .care-guide__hero--single {
@@ -757,17 +805,52 @@
   .do-dont-grid { grid-template-columns: 1fr; }
   .diagnostic-grid { grid-template-columns: 1fr; }
   .species-stats { grid-template-columns: 1fr; }
-  .care-guide__contact .button { width: 100%; }
+  .care-guide__contact-actions { width: 100%; }
+  .care-guide__contact .button,
+  .care-guide__hero-actions .button { width: 100%; }
+}
+
+@media (max-width: 420px) {
+  .care-guide__hero {
+    padding: 22px 16px;
+    border-radius: 18px;
+  }
+
+  .care-guide__hero h1 {
+    font-size: clamp(28px, 8.2vw, 38px);
+  }
+
+  .care-guide__hero-photos {
+    grid-template-columns: 1fr;
+  }
+
+  .care-hero-card--offset {
+    margin-top: 0;
+  }
+
+  .tray-guide,
+  .care-guide__contact,
+  .do-dont-card,
+  .diagnostic-card,
+  .care-principle,
+  .care-species-card__body {
+    padding: 18px 16px;
+  }
+
+  .tray-step {
+    padding: 12px;
+  }
 }
 
 /* DOCTOR DE CARNÍVORAS (GEMINI) */
 .care-doctor {
   display: grid;
   gap: 18px;
+  min-width: 0;
   padding: clamp(20px, 3.2vw, 30px);
   border: 1.5px solid var(--line);
   border-radius: 22px;
-  background: var(--paper-bright);
+  background: var(--surface, #fbfbf3);
   box-shadow: 0 18px 40px -28px rgba(5, 22, 16, .28);
 }
 
@@ -1009,13 +1092,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
   color: var(--bog-abyss);
   text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+.care-doctor__product-card > div {
+  min-width: 0;
+  flex: 1 1 160px;
 }
 
 .care-doctor__product-card span { display: block; font-size: 12.5px; color: var(--ink-muted); }
@@ -1041,5 +1132,16 @@
   .care-doctor__actions .button,
   .care-doctor__result-foot .button {
     width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .care-toc a,
+  .care-doctor__chip,
+  .care-doctor__upload-btn,
+  .care-doctor__remove-photo {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 }

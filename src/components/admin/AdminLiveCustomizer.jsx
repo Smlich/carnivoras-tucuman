@@ -305,6 +305,102 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                         </div>
                       ))}
                     </div>
+
+                    <div className="live-customizer-group">
+                      <h3>Franja de confianza</h3>
+                      <label className="live-customizer-check">
+                        <input type="checkbox" checked={Boolean(draft.sections.showTrustStrip)} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showTrustStrip: e.target.checked } }))} />
+                        <span>Mostrar franja de confianza</span>
+                      </label>
+                      {draft.home.trustBarItems.map((item, idx) => (
+                        <div className="live-customizer-subcard" key={idx}>
+                          <label className="live-customizer-field">
+                            <span>Insignia {idx + 1}</span>
+                            <input
+                              type="text"
+                              value={item.badge}
+                              onChange={(e) => updateDraft((p) => {
+                                const items = [...p.home.trustBarItems];
+                                items[idx] = { ...items[idx], badge: e.target.value };
+                                return { ...p, home: { ...p.home, trustBarItems: items } };
+                              })}
+                            />
+                          </label>
+                          <label className="live-customizer-field">
+                            <span>Título {idx + 1}</span>
+                            <input
+                              type="text"
+                              value={item.title}
+                              onChange={(e) => updateDraft((p) => {
+                                const items = [...p.home.trustBarItems];
+                                items[idx] = { ...items[idx], title: e.target.value };
+                                return { ...p, home: { ...p.home, trustBarItems: items } };
+                              })}
+                            />
+                          </label>
+                          <label className="live-customizer-field">
+                            <span>Detalle {idx + 1}</span>
+                            <textarea
+                              rows="2"
+                              value={item.detail}
+                              onChange={(e) => updateDraft((p) => {
+                                const items = [...p.home.trustBarItems];
+                                items[idx] = { ...items[idx], detail: e.target.value };
+                                return { ...p, home: { ...p.home, trustBarItems: items } };
+                              })}
+                            />
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="live-customizer-group">
+                      <h3>Dudas frecuentes (FAQ)</h3>
+                      <label className="live-customizer-check">
+                        <input type="checkbox" checked={Boolean(draft.sections.showHomeFaq)} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showHomeFaq: e.target.checked } }))} />
+                        <span>Mostrar preguntas frecuentes</span>
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Eyebrow FAQ</span>
+                        <input type="text" value={draft.home.faqEyebrow || ''} onChange={(e) => updateDraft((p) => ({ ...p, home: { ...p.home, faqEyebrow: e.target.value } }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Título FAQ · inicio</span>
+                        <input type="text" value={draft.home.faqTitlePrefix || ''} onChange={(e) => updateDraft((p) => ({ ...p, home: { ...p.home, faqTitlePrefix: e.target.value } }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Título FAQ · énfasis</span>
+                        <input type="text" value={draft.home.faqTitleEmphasis || ''} onChange={(e) => updateDraft((p) => ({ ...p, home: { ...p.home, faqTitleEmphasis: e.target.value } }))} />
+                      </label>
+                      {draft.home.faqItems.map((faq, idx) => (
+                        <div className="live-customizer-subcard" key={idx}>
+                          <label className="live-customizer-field">
+                            <span>Pregunta {idx + 1}</span>
+                            <input
+                              type="text"
+                              value={faq.question}
+                              onChange={(e) => updateDraft((p) => {
+                                const items = [...p.home.faqItems];
+                                items[idx] = { ...items[idx], question: e.target.value };
+                                return { ...p, home: { ...p.home, faqItems: items } };
+                              })}
+                            />
+                          </label>
+                          <label className="live-customizer-field">
+                            <span>Respuesta {idx + 1}</span>
+                            <textarea
+                              rows="2"
+                              value={faq.answer}
+                              onChange={(e) => updateDraft((p) => {
+                                const items = [...p.home.faqItems];
+                                items[idx] = { ...items[idx], answer: e.target.value };
+                                return { ...p, home: { ...p.home, faqItems: items } };
+                              })}
+                            />
+                          </label>
+                        </div>
+                      ))}
+                    </div>
                   </>
                 )}
 
@@ -540,12 +636,20 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                     <span>Mostrar sello de confianza en portada</span>
                   </label>
                   <label className="live-customizer-check">
+                    <input type="checkbox" checked={Boolean(draft.sections.showTrustStrip)} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showTrustStrip: e.target.checked } }))} />
+                    <span>Mostrar franja de confianza</span>
+                  </label>
+                  <label className="live-customizer-check">
                     <input type="checkbox" checked={draft.sections.showSpeciesStrip} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showSpeciesStrip: e.target.checked } }))} />
                     <span>Mostrar franja «Buscá por especie»</span>
                   </label>
                   <label className="live-customizer-check">
                     <input type="checkbox" checked={draft.sections.showDirectory} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showDirectory: e.target.checked } }))} />
                     <span>Mostrar tarjetas de recorrido del vivero</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input type="checkbox" checked={Boolean(draft.sections.showHomeFaq)} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showHomeFaq: e.target.checked } }))} />
+                    <span>Mostrar dudas frecuentes (FAQ)</span>
                   </label>
                   <label className="live-customizer-check">
                     <input type="checkbox" checked={draft.sections.showVisitCounter} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showVisitCounter: e.target.checked } }))} />
@@ -558,6 +662,10 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                   <label className="live-customizer-field">
                     <span>Texto «Sin cobro en la web» del carrito</span>
                     <input type="text" value={draft.cart.noOnlineChargeBadge} onChange={(e) => updateDraft((p) => ({ ...p, cart: { ...p.cart, noOnlineChargeBadge: e.target.value } }))} />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Reaseguro de pago y entrega</span>
+                    <input type="text" value={draft.cart.paymentReassurance || ''} onChange={(e) => updateDraft((p) => ({ ...p, cart: { ...p.cart, paymentReassurance: e.target.value } }))} />
                   </label>
                   <label className="live-customizer-field">
                     <span>Frase del pie de página</span>

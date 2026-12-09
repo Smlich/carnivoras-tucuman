@@ -154,6 +154,9 @@ function mapDbOrder(doc) {
     customerName: doc.customerName || '',
     customerEmail: doc.customerEmail || '',
     googleRegistered: Boolean(doc.googleRegistered),
+    accountRegistered: Boolean(doc.accountRegistered || doc.googleRegistered),
+    authProvider: doc.authProvider || (doc.googleRegistered ? 'google' : ''),
+    deliveryMethod: doc.deliveryMethod || '',
     notes: doc.notes || '',
     items: doc.items || [],
     totalARS: doc.totalARS,
@@ -438,7 +441,7 @@ export function createAdminRouter({ auth = null, appEnv = env, fetchImpl = globa
     const effActiveProducts = productCount > 0 ? activeProductCount : defaultAdminProducts.length;
     const effGalleryTotal = (await GalleryItem.countDocuments()) > 0 ? galleryCount : defaultGalleryItems.length;
     const effGamesTotal = gameCount > 0 ? gameCount : defaultAdminGames.length;
-    const mergedSettings = settingsDoc?.settings ? { ...defaultSiteSettings, ...settingsDoc.settings } : defaultSiteSettings;
+    const mergedSettings = mergeSiteSettings(settingsDoc?.settings);
     const visitStats = buildAdminVisitStats(metricDoc);
 
     return response.status(200).json({

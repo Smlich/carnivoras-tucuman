@@ -4,6 +4,48 @@ import { SPECIES_SEO_PAGES } from '../data/species-seo';
 import CatalogLightbox from './CatalogLightbox';
 import ProductCard from './ProductCard';
 
+const DEFAULT_TRUST_BAR_ITEMS = [
+  {
+    badge: 'STOCK REAL',
+    title: 'Fotos sin filtros',
+    detail: 'Cada planta publicada está aclimatada en nuestro vivero de Tucumán.',
+  },
+  {
+    badge: 'WHATSAPP',
+    title: 'Asesoramiento directo',
+    detail: 'Te ayudamos a elegir según el sol de tu balcón, patio o ventana.',
+  },
+  {
+    badge: 'SIN CARGO WEB',
+    title: 'Pagás al coordinar',
+    detail: 'Efectivo o transferencia cuando confirmamos disponibilidad real.',
+  },
+  {
+    badge: 'GUÍA LOCAL',
+    title: 'Cuidados paso a paso',
+    detail: 'Te llevás las indicaciones exactas de agua, luz y sustrato.',
+  },
+];
+
+const DEFAULT_FAQ_ITEMS = [
+  {
+    question: '¿Cómo se paga y se coordina la entrega?',
+    answer: 'No cobramos en la web. Enviás tu selección por WhatsApp, confirmamos stock real y coordinamos retiro en San Miguel de Tucumán o envío por efectivo o transferencia.',
+  },
+  {
+    question: '¿Qué agua necesitan las plantas carnívoras?',
+    answer: 'Siempre agua destilada, desmineralizada, de lluvia o de aire acondicionado. El agua de la canilla contiene sales que dañan sus raíces.',
+  },
+  {
+    question: '¿Cuál conviene si es mi primera carnívora?',
+    answer: 'Drosera capensis o el Combo inicial de 3 especies son las opciones más nobles para empezar en el clima tucumano.',
+  },
+  {
+    question: '¿Hacen envíos dentro de Tucumán y a otras localidades?',
+    answer: 'Sí, coordinamos retiro en San Miguel de Tucumán, envíos en zonas cercanas y consultas a otras localidades según especie y temporada.',
+  },
+];
+
 function selectFeaturedProducts(products, featuredIds) {
   const byId = new Map(products.map((product) => [product.id, product]));
   const picked = (featuredIds || []).map((id) => byId.get(id)).filter(Boolean);
@@ -11,7 +53,13 @@ function selectFeaturedProducts(products, featuredIds) {
   return products.slice(0, 4);
 }
 
-export default function HomeHighlights({ products, cartQuantities = {}, onAdd }) {
+export default function HomeHighlights({
+  products,
+  cartQuantities = {},
+  onAdd,
+  onQuantityChange,
+  onOpenCart,
+}) {
   const { settings } = useSiteContent();
   const [activeProductId, setActiveProductId] = useState(null);
   const [addedProductId, setAddedProductId] = useState(null);
@@ -25,6 +73,12 @@ export default function HomeHighlights({ products, cartQuantities = {}, onAdd })
   const sections = settings.sections || {};
   const howToBuySteps = Array.isArray(home.howToBuySteps) ? home.howToBuySteps : [];
   const directoryCards = Array.isArray(home.directoryCards) ? home.directoryCards : [];
+  const trustBarItems = Array.isArray(home.trustBarItems) && home.trustBarItems.length > 0
+    ? home.trustBarItems
+    : DEFAULT_TRUST_BAR_ITEMS;
+  const faqItems = Array.isArray(home.faqItems) && home.faqItems.length > 0
+    ? home.faqItems
+    : DEFAULT_FAQ_ITEMS;
 
   function openProduct(product) {
     setAddedProductId(null);
@@ -43,6 +97,22 @@ export default function HomeHighlights({ products, cartQuantities = {}, onAdd })
 
   return (
     <>
+      {sections.showTrustStrip !== false && trustBarItems.length > 0 && (
+        <section className="trust-strip" aria-label="Garantías y respaldo del vivero">
+          <div className="page-shell">
+            <ul className="trust-strip__grid">
+              {trustBarItems.map((item, idx) => (
+                <li className="trust-strip__item" key={`${idx}-${item.title}`}>
+                  <span className="trust-strip__badge">{item.badge}</span>
+                  <strong>{item.title}</strong>
+                  <p>{item.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       <section className="catalog-section home-highlights section-pad" aria-labelledby="featured-title">
         <div className="page-shell">
           <div className="section-heading section-heading--catalog">
@@ -84,9 +154,12 @@ export default function HomeHighlights({ products, cartQuantities = {}, onAdd })
           products={featuredProducts}
           activeProduct={activeProduct}
           addedProductId={addedProductId}
+          cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
           onClose={() => setActiveProductId(null)}
           onSelectProduct={handleSelectProduct}
           onAdd={handleLightboxAdd}
+          onQuantityChange={onQuantityChange}
+          onOpenCart={onOpenCart}
         />
       </section>
 
@@ -162,6 +235,30 @@ export default function HomeHighlights({ products, cartQuantities = {}, onAdd })
                   <p>{item.description}</p>
                   <span className="directory-card__cta">{item.cta} <span aria-hidden="true">→</span></span>
                 </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {sections.showHomeFaq !== false && faqItems.length > 0 && (
+        <section className="home-faq section-pad" aria-labelledby="home-faq-title">
+          <div className="page-shell">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow"><span className="eyebrow__line" /> {home.faqEyebrow || 'Dudas frecuentes'}</p>
+                <h2 id="home-faq-title">
+                  {home.faqTitlePrefix || 'Antes de elegir tu'} <em>{home.faqTitleEmphasis || 'primera carnívora.'}</em>
+                </h2>
+              </div>
+            </div>
+
+            <div className="home-faq__list">
+              {faqItems.map((item, idx) => (
+                <details className="home-faq__item" key={`${idx}-${item.question}`}>
+                  <summary>{item.question}</summary>
+                  <p>{item.answer}</p>
+                </details>
               ))}
             </div>
           </div>

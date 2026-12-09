@@ -411,7 +411,7 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
           </section>
 
           <section className="admin-panel">
-            <h2>Sección «Cómo comprar en 3 pasos» y Directorio del Inicio</h2>
+            <h2>Sección «Cómo comprar en 3 pasos», Franja de confianza y Preguntas frecuentes</h2>
             <div className="admin-grid-3">
               <label className="admin-field">
                 <span>Eyebrow destacadas</span>
@@ -459,6 +459,184 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                       })}
                     />
                   </label>
+                </div>
+              ))}
+            </div>
+
+            <div className="admin-panel__head" style={{ marginTop: '14px', marginBottom: 0 }}>
+              <div>
+                <h3>Franja de confianza (Trust Strip)</h3>
+                <p>Hasta 6 puntos cortos de garantía y respaldo en la portada.</p>
+              </div>
+              {form.home.trustBarItems.length < 6 && (
+                <button
+                  type="button"
+                  className="admin-btn-secondary"
+                  onClick={() => setForm((c) => ({
+                    ...c,
+                    home: {
+                      ...c.home,
+                      trustBarItems: [
+                        ...c.home.trustBarItems,
+                        { badge: 'VIVERO', title: 'Nuevo beneficio', detail: 'Explicación breve del respaldo para tu compra.' },
+                      ],
+                    },
+                  }))}
+                >
+                  + Agregar tarjeta
+                </button>
+              )}
+            </div>
+            <div className="admin-grid-2">
+              {form.home.trustBarItems.map((item, idx) => (
+                <div className="admin-subcard" key={idx}>
+                  <div className="admin-grid-2">
+                    <label className="admin-field">
+                      <span>Insignia {idx + 1}</span>
+                      <input
+                        type="text"
+                        required
+                        maxLength={24}
+                        value={item.badge}
+                        onChange={(e) => setForm((c) => {
+                          const items = [...c.home.trustBarItems];
+                          items[idx] = { ...items[idx], badge: e.target.value };
+                          return { ...c, home: { ...c.home, trustBarItems: items } };
+                        })}
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Título {idx + 1}</span>
+                      <input
+                        type="text"
+                        required
+                        maxLength={60}
+                        value={item.title}
+                        onChange={(e) => setForm((c) => {
+                          const items = [...c.home.trustBarItems];
+                          items[idx] = { ...items[idx], title: e.target.value };
+                          return { ...c, home: { ...c.home, trustBarItems: items } };
+                        })}
+                      />
+                    </label>
+                  </div>
+                  <label className="admin-field">
+                    <span>Detalle {idx + 1}</span>
+                    <textarea
+                      rows="2"
+                      required
+                      maxLength={160}
+                      value={item.detail}
+                      onChange={(e) => setForm((c) => {
+                        const items = [...c.home.trustBarItems];
+                        items[idx] = { ...items[idx], detail: e.target.value };
+                        return { ...c, home: { ...c.home, trustBarItems: items } };
+                      })}
+                    />
+                  </label>
+                  {form.home.trustBarItems.length > 1 && (
+                    <button
+                      type="button"
+                      className="admin-btn-danger"
+                      onClick={() => setForm((c) => ({
+                        ...c,
+                        home: {
+                          ...c.home,
+                          trustBarItems: c.home.trustBarItems.filter((_, i) => i !== idx),
+                        },
+                      }))}
+                    >
+                      Quitar tarjeta
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="admin-panel__head" style={{ marginTop: '14px', marginBottom: 0 }}>
+              <div>
+                <h3>Preguntas frecuentes (FAQ) en portada</h3>
+                <p>Resuelve objeciones de pago, envío y cuidados antes de ir al carrito.</p>
+              </div>
+              {form.home.faqItems.length < 8 && (
+                <button
+                  type="button"
+                  className="admin-btn-secondary"
+                  onClick={() => setForm((c) => ({
+                    ...c,
+                    home: {
+                      ...c.home,
+                      faqItems: [
+                        ...c.home.faqItems,
+                        { question: '¿Nueva pregunta frecuente?', answer: 'Respuesta clara y breve para ayudar al comprador.' },
+                      ],
+                    },
+                  }))}
+                >
+                  + Agregar pregunta
+                </button>
+              )}
+            </div>
+            <div className="admin-grid-3">
+              <label className="admin-field">
+                <span>Eyebrow FAQ</span>
+                <input type="text" required value={form.home.faqEyebrow || ''} onChange={(e) => setForm((c) => ({ ...c, home: { ...c.home, faqEyebrow: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Título FAQ · inicio</span>
+                <input type="text" required value={form.home.faqTitlePrefix || ''} onChange={(e) => setForm((c) => ({ ...c, home: { ...c.home, faqTitlePrefix: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Título FAQ · énfasis</span>
+                <input type="text" required value={form.home.faqTitleEmphasis || ''} onChange={(e) => setForm((c) => ({ ...c, home: { ...c.home, faqTitleEmphasis: e.target.value } }))} />
+              </label>
+            </div>
+            <div className="admin-grid-2">
+              {form.home.faqItems.map((faq, idx) => (
+                <div className="admin-subcard" key={idx}>
+                  <label className="admin-field">
+                    <span>Pregunta {idx + 1}</span>
+                    <input
+                      type="text"
+                      required
+                      maxLength={160}
+                      value={faq.question}
+                      onChange={(e) => setForm((c) => {
+                        const items = [...c.home.faqItems];
+                        items[idx] = { ...items[idx], question: e.target.value };
+                        return { ...c, home: { ...c.home, faqItems: items } };
+                      })}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Respuesta {idx + 1}</span>
+                    <textarea
+                      rows="3"
+                      required
+                      maxLength={400}
+                      value={faq.answer}
+                      onChange={(e) => setForm((c) => {
+                        const items = [...c.home.faqItems];
+                        items[idx] = { ...items[idx], answer: e.target.value };
+                        return { ...c, home: { ...c.home, faqItems: items } };
+                      })}
+                    />
+                  </label>
+                  {form.home.faqItems.length > 1 && (
+                    <button
+                      type="button"
+                      className="admin-btn-danger"
+                      onClick={() => setForm((c) => ({
+                        ...c,
+                        home: {
+                          ...c.home,
+                          faqItems: c.home.faqItems.filter((_, i) => i !== idx),
+                        },
+                      }))}
+                    >
+                      Quitar pregunta
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -567,6 +745,10 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
               </label>
             </div>
             <label className="admin-field">
+              <span>Reaseguro de pago y entrega</span>
+              <input type="text" required maxLength={140} value={form.cart.paymentReassurance || ''} onChange={(e) => setForm((c) => ({ ...c, cart: { ...c.cart, paymentReassurance: e.target.value } }))} />
+            </label>
+            <label className="admin-field">
               <span>Nota antes de enviar por WhatsApp</span>
               <textarea rows="2" required value={form.cart.checkoutNote} onChange={(e) => setForm((c) => ({ ...c, cart: { ...c.cart, checkoutNote: e.target.value } }))} />
             </label>
@@ -623,20 +805,28 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                 <span>Barra superior de confianza</span>
               </label>
               <label className="admin-checkbox">
-                <input type="checkbox" checked={form.sections.showHeroProof} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showHeroProof: e.target.checked } }))} />
+                <input type="checkbox" checked={Boolean(form.sections.showHeroProof)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showHeroProof: e.target.checked } }))} />
                 <span>Sello de atención en portada</span>
               </label>
               <label className="admin-checkbox">
-                <input type="checkbox" checked={form.sections.showHowToBuy} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showHowToBuy: e.target.checked } }))} />
+                <input type="checkbox" checked={Boolean(form.sections.showTrustStrip)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showTrustStrip: e.target.checked } }))} />
+                <span>Franja de confianza (garantías)</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={Boolean(form.sections.showHowToBuy)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showHowToBuy: e.target.checked } }))} />
                 <span>Cómo comprar en 3 pasos</span>
               </label>
               <label className="admin-checkbox">
-                <input type="checkbox" checked={form.sections.showSpeciesStrip} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showSpeciesStrip: e.target.checked } }))} />
+                <input type="checkbox" checked={Boolean(form.sections.showSpeciesStrip)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showSpeciesStrip: e.target.checked } }))} />
                 <span>Franja «Buscá por especie»</span>
               </label>
               <label className="admin-checkbox">
-                <input type="checkbox" checked={form.sections.showDirectory} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showDirectory: e.target.checked } }))} />
+                <input type="checkbox" checked={Boolean(form.sections.showDirectory)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showDirectory: e.target.checked } }))} />
                 <span>Tarjetas «Recorré el vivero»</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={Boolean(form.sections.showHomeFaq)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showHomeFaq: e.target.checked } }))} />
+                <span>Preguntas frecuentes (FAQ) en portada</span>
               </label>
               <label className="admin-checkbox">
                 <input type="checkbox" checked={form.sections.showCatalogRecommender} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showCatalogRecommender: e.target.checked } }))} />
