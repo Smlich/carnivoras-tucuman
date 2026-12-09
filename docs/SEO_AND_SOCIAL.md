@@ -4,11 +4,12 @@ La meta es que las personas encuentren el vivero cuando buscan plantas carnívor
 
 ## Base ya incluida
 
-- Título y descripción en español para cada una de las páginas públicas (`index.html`, `catalogo.html`, `vivero.html`, `cuidados.html`, `juegos.html`, `contacto.html`, `privacidad.html`, `terminos.html`) y `noindex, nofollow` en `admin.html` y `404.html`.
+- Título y descripción en español para cada una de las páginas públicas (`index.html`, `catalogo.html`, `vivero.html`, `cuidados.html`, `juegos.html`, `contacto.html`, `privacidad.html`, `terminos.html` y las 5 fichas por especie: `venus-atrapamoscas.html`, `drosera.html`, `sarracenia.html`, `nepenthes.html`, `pinguicula.html`) y `noindex, nofollow` en `admin.html`, `jugar-dionaea.html` y `404.html`.
+- Dominio propio activo en `https://carnivorastucuman.com.ar` con HTTPS, HSTS (`Strict-Transport-Security`) y redirecciones `301` desde `www.carnivorastucuman.com.ar` y `carnivorastucuman.netlify.app`.
 - URL canónica de cada página, metadatos Open Graph y tarjetas de X (`twitter:*`) con `og:image:alt` y `twitter:image:alt` para las fotografías reales.
-- `robots.txt` permite el rastreo público, bloquea `/admin`, `/admin.html` y `/api/`, y apunta al `sitemap.xml` con las páginas públicas.
-- Datos estructurados JSON-LD: `GardenStore` en portada, `ContactPage` en contacto, `BreadcrumbList` en todas las páginas públicas y `FAQPage` en `/cuidados.html`.
-- Páginas legales iniciales en `/privacidad.html` y `/terminos.html` (con marcas `[Pendiente de completar]` para los datos comerciales que faltan).
+- `robots.txt` permite el rastreo público, bloquea `/admin`, `/admin.html`, `/jugar-dionaea`, `/jugar-dionaea.html` y `/api/`, y apunta al `sitemap.xml` en `https://carnivorastucuman.com.ar/sitemap.xml` junto con `/llms.txt`.
+- Datos estructurados JSON-LD validados en build: `GardenStore` en portada, `CollectionPage`/`ItemList` en catálogo, `ContactPage` en contacto, `BreadcrumbList`, `CollectionPage`/`WebPage` y `FAQPage` en fichas de especies y `/cuidados.html`.
+- Páginas legales completas en `/privacidad.html` y `/terminos.html` con datos de contacto vigentes.
 - Secciones enlazables para catálogo y contacto, más la página propia `/cuidados.html`.
 - La guía de cuidados tiene HTML semántico, título y descripción propios y metadatos Open Graph para compartir.
 - Texto real del negocio y de sus especies, evitando contenido genérico.
@@ -17,14 +18,11 @@ La meta es que las personas encuentren el vivero cuando buscan plantas carnívor
 - Enlaces a la cuenta oficial de Instagram (`@carnivoras_tucuman`) desde el contacto y el pie de página, más referencia `sameAs` en los datos estructurados de la tienda.
 - Consejos iniciales de agua, luz, sustrato y reposo con enlaces a guías de la International Carnivorous Plant Society y del U.S. Botanic Garden. La guía advierte cuándo una recomendación solo aplica a una especie determinada.
 
-## Antes de publicar
+## Seguimiento post-lanzamiento
 
-- Al elegir el dominio final, reemplazar la URL de Netlify en canonical, Open Graph, Twitter, JSON-LD, `robots.txt` y `sitemap.xml`.
-- Crear páginas por especie o producto cuando los datos se confirmen.
-- Mantener precio, disponibilidad, tamaño, envío y promociones sincronizados con el catálogo real.
-- Completar los datos pendientes en `/privacidad.html` y `/terminos.html` (razón social/email y zonas/costos de entrega).
-- Enviar un sitemap a Search Console una vez publicado el dominio.
-- Confirmar que `@carnivoras_tucuman` siga siendo la cuenta oficial y vincular Facebook si el negocio abre o confirma esa cuenta.
+- Enviar `https://carnivorastucuman.com.ar/sitemap.xml` en Google Search Console para acelerar la indexación.
+- Mantener precio, disponibilidad, tamaño, envío y promociones sincronizados con el catálogo real desde `/admin.html`.
+- Confirmar que `@carnivoras_tucuman` siga siendo la cuenta oficial y vincular Facebook si el negocio decide habilitarlo en el futuro.
 
 ## Contenido para redes
 

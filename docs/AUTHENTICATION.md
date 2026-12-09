@@ -9,7 +9,7 @@ React solo muestra el botón «Ingresar» con Google cuando `/api/auth/status` c
 
 ## Activar Google Sign-In en Netlify (2 pasos)
 
-1. En **Google Cloud Console** → Credenciales OAuth → URIs de redireccionamiento autorizados: agregá `https://carnivorastucuman.netlify.app/api/auth/callback/google` (y origen JavaScript `https://carnivorastucuman.netlify.app`).
+1. En **Google Cloud Console** → Credenciales OAuth → URIs de redireccionamiento autorizados: agregá `https://carnivorastucuman.com.ar/api/auth/callback/google` (y origen JavaScript `https://carnivorastucuman.com.ar`).
 2. En **Netlify** → Environment variables: cargá `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y (opcional) `ADMIN_EMAILS` con tu Gmail para activar también el modo Admin al entrar con Google; luego ejecutá un redeploy.
 
 ## Flujo de una cuenta
@@ -40,7 +40,7 @@ La tienda conserva WhatsApp como canal de confirmación del pedido, adjuntando a
 
 ## Estado verificado
 
-El 25 de noviembre de 2026, `/api/auth/status` respondió `enabled: true` y `providers: ["google"]` en desarrollo con Better Auth, y el 26 de noviembre quedó integrado también el flujo OAuth 2.0 + PKCE con Google directamente en Netlify Functions (`netlify/functions/api.mjs`) y publicada la app de Google OAuth **En producción** en Google Cloud Console con `/privacidad.html` y `/terminos.html` activos en `https://carnivorastucuman.netlify.app`. Las credenciales permanecen en `.env` y en variables de entorno protegidas de Netlify, nunca en Git. Facebook aún no está configurado.
+El 25 de noviembre de 2026, `/api/auth/status` respondió `enabled: true` y `providers: ["google"]` en desarrollo con Better Auth, y el 26 de noviembre quedó integrado también el flujo OAuth 2.0 + PKCE con Google directamente en Netlify Functions (`netlify/functions/api.mjs`) y publicada la app de Google OAuth **En producción** en Google Cloud Console. Desde el 8 de diciembre de 2026, tanto el inicio de sesión con Google como la autenticación con correo electrónico y contraseña (`providers: ["google", "email"]`) están activos en producción sobre `https://carnivorastucuman.com.ar` con `/privacidad.html` y `/terminos.html`. Las credenciales permanecen en `.env` y en variables de entorno protegidas de Netlify, nunca en Git. Facebook aún no está configurado en producción.
 
 Usa siempre el mismo host en `BETTER_AUTH_URL`, el navegador y el URI de retorno. `localhost` y `127.0.0.1` son orígenes distintos: mezclarlos produjo `state_mismatch` en una prueba; usar `localhost` en los tres lugares lo corrigió.
 
