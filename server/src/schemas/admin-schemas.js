@@ -112,8 +112,8 @@ const directoryCardSchema = z.object({
 const homeSettingsSchema = z.object({
   featuredEyebrow: z.string().trim().min(2).max(60).default('Destacadas del vivero'),
   featuredTitlePrefix: z.string().trim().min(2).max(80).default('Ejemplares ideales para'),
-  featuredTitleEmphasis: z.string().trim().min(1).max(50).default('empezar hoy.'),
-  featuredAside: z.string().trim().min(4).max(280).default('Elegí entre combos iniciales, clásicos fáciles de cuidar y cultivares de colección. Todas con fotos reales del vivero.'),
+  featuredTitleEmphasis: z.string().trim().min(1).max(50).default('EMPEZAR.'),
+  featuredAside: z.string().trim().min(4).max(280).default('Elegí entre combos iniciales, clásicos fáciles de cuidar y cultivares de colección. Todas con fotos reales.'),
   featuredCtaLabel: z.string().trim().min(2).max(60).default('Ver el catálogo completo'),
   featuredSecondaryLabel: z.string().trim().min(2).max(80).default('Leer guía de cuidados antes de elegir'),
   howToBuyEyebrow: z.string().trim().min(2).max(60).default('Compra simple y directa'),
@@ -123,7 +123,7 @@ const homeSettingsSchema = z.object({
   howToBuySteps: z.array(howToBuyStepSchema).min(1).max(4).default([
     {
       title: 'Elegí tus plantas',
-      description: 'Explorá el catálogo con precios en pesos argentinos y sumá al pedido las que más te interesen.',
+      description: 'Explorá el catálogo y sumá al pedido lo que más te guste.',
     },
     {
       title: 'Enviá tu consulta por WhatsApp',
@@ -249,7 +249,7 @@ const cartSettingsSchema = z.object({
 });
 
 const footerSettingsSchema = z.object({
-  tagline: z.string().trim().min(4).max(160).default('Un rincón extraordinario de la naturaleza, cultivado en Tucumán con paciencia.'),
+  tagline: z.string().trim().min(4).max(160).default('Todo crece mejor con amor.'),
   speciesLabel: z.string().trim().min(2).max(50).default('Especies en Tucumán:'),
   bottomNote: z.string().trim().min(2).max(120).default('Fotografías originales de nuestro vivero.'),
 });
@@ -270,7 +270,7 @@ export const siteSettingsSchema = z.object({
     z.union([z.literal(''), safePathOrHttpsUrl]),
   ),
   announcementItems: z.array(z.string().trim().min(2).max(90)).min(1).max(6).default([
-    'Vivero botánico · Tucumán, Argentina',
+    'Desde Tucumán para toda Argentina',
     'Fotos reales de nuestras plantas',
     'Consultas directas por WhatsApp',
   ]),
@@ -285,7 +285,7 @@ export const siteSettingsSchema = z.object({
   heroLead: z.string().trim().min(10).max(360),
   heroImage: safePathOrHttpsUrl.default('/images/gallery/jarro-con-gotas.jpeg'),
   heroImageAlt: z.string().trim().min(4).max(220).default('Trampa verde lima de Nepenthes cubierta de gotas de agua en el vivero.'),
-  heroPlateCode: z.string().trim().min(2).max(60).default('LÁMINA 01 · YUNGAS 26°48′S'),
+  heroPlateCode: z.string().trim().min(2).max(60).default('YUNGAS 26°48′S'),
   heroPlateCaption: z.string().trim().min(2).max(80).default('Nepenthes · Vivero Tucumán'),
   priceFreezeEnabled: z.boolean(),
   priceFreezeTag: z.string().trim().min(2).max(50),
