@@ -93,10 +93,9 @@
   status = 301
   force = true
 
-# Una vez que NIC.ar delegue DNS y el certificado HTTPS esté activo en Netlify para
-# carnivorastucuman.com.ar, descomentá este 301 para redirigir el subdominio de Netlify:
-# [[redirects]]
-#   from = "https://carnivorastucuman.netlify.app/*"
-#   to = "https://carnivorastucuman.com.ar/:splat"
-#   status = 301
-#   force = true
+# Redirección permanente desde el subdominio de Netlify al dominio propio:
+[[redirects]]
+  from = "https://carnivorastucuman.netlify.app/*"
+  to = "https://carnivorastucuman.com.ar/:splat"
+  status = 301
+  force = true
