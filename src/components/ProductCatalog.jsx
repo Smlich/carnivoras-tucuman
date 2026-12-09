@@ -12,7 +12,7 @@ const filters = [
   { id: 'especiales', label: 'Cultivares' },
 ];
 
-export default function ProductCatalog({ products: catalogProducts, onAdd, showHeading = true }) {
+export default function ProductCatalog({ products: catalogProducts, cartQuantities = {}, onAdd, showHeading = true }) {
   const { settings } = useSiteContent();
   const [activeFilter, setActiveFilter] = useState('todos');
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,6 +57,8 @@ export default function ProductCatalog({ products: catalogProducts, onAdd, showH
     : visibleProducts.length === 1
       ? 'Se encontró 1 planta.'
       : `Se encontraron ${visibleProducts.length} plantas.`;
+
+  const catalogNotePrefix = settings.pages?.catalogo?.notePrefix || 'Precios de referencia en pesos argentinos. Tocá cualquier foto para ampliarla.';
 
   return (
     <section className="catalog-section section-pad" id="catalogo" aria-labelledby={showHeading ? 'catalog-title' : undefined} aria-label={showHeading ? undefined : 'Catálogo de plantas carnívoras'}>
@@ -105,14 +107,21 @@ export default function ProductCatalog({ products: catalogProducts, onAdd, showH
 
         <p className="catalog-note">
           {settings.priceFreezeEnabled && settings.priceFreezeLabel
-            ? `Precios de referencia en pesos argentinos (${settings.priceFreezeLabel.toLowerCase()}). Tocá cualquier foto para ampliarla.`
-            : 'Precios de referencia en pesos argentinos. Tocá cualquier foto para ampliarla.'}
+            ? `${catalogNotePrefix} (${settings.priceFreezeLabel.toLowerCase()}).`
+            : catalogNotePrefix}
         </p>
 
         {visibleProducts.length > 0 ? (
           <div className="product-grid">
             {visibleProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} onAdd={onAdd} onInspect={openProduct} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={index}
+                quantityInCart={cartQuantities[product.id] || 0}
+                onAdd={onAdd}
+                onInspect={openProduct}
+              />
             ))}
           </div>
         ) : (

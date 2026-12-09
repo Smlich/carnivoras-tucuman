@@ -1,19 +1,29 @@
 import ContactSection from '../components/ContactSection';
 import PageBanner from '../components/PageBanner';
 import StoreLayout from '../components/StoreLayout';
+import { useSiteContent } from '../context/SiteContentContext';
+
+function ContactoPageContent() {
+  const { settings } = useSiteContent();
+  const pageCopy = settings.pages?.contacto || {};
+
+  return (
+    <>
+      <PageBanner
+        currentLabel={settings.navLabels?.contacto || 'Contacto'}
+        eyebrow={pageCopy.eyebrow || 'Atención personalizada'}
+        title={<>{pageCopy.titlePrefix || 'Hablemos directo sobre'} <em>{pageCopy.titleEmphasis || 'tu planta.'}</em></>}
+        lead={pageCopy.lead || 'Coordinamos stock, entrega en Tucumán y asesoramiento post-compra para que tu carnívora crezca sana desde el primer día.'}
+      />
+      <ContactSection showHeading={false} showShortcuts />
+    </>
+  );
+}
 
 export default function ContactoPage() {
   return (
     <StoreLayout currentPage="contacto">
-      <>
-        <PageBanner
-          currentLabel="Contacto"
-          eyebrow="Atención personalizada"
-          title={<>Hablemos directo sobre <em>tu planta.</em></>}
-          lead="Coordinamos disponibilidad, entrega en Tucumán y asesoramiento post-compra para que tu carnívora crezca sana desde el primer día."
-        />
-        <ContactSection showHeading={false} showShortcuts />
-      </>
+      <ContactoPageContent />
     </StoreLayout>
   );
 }

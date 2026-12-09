@@ -3,23 +3,44 @@ import PageBanner from '../components/PageBanner';
 import ProductCatalog from '../components/ProductCatalog';
 import StoreLayout from '../components/StoreLayout';
 import { useSiteContent } from '../context/SiteContentContext';
+import { SPECIES_SEO_PAGES } from '../data/species-seo';
 
-function CatalogoPageContent({ products, onAdd }) {
+function CatalogoPageContent({ products, cartQuantities, onAdd }) {
   const { settings } = useSiteContent();
+  const pageCopy = settings.pages?.catalogo || {};
   const lead = settings.priceFreezeEnabled
-    ? 'Filtrá por especie o variedad, ampliá cada foto en máxima calidad y armá tu consulta con precios de referencia sin aumentos.'
-    : 'Filtrá por especie o variedad, ampliá cada foto en máxima calidad y armá tu consulta directa por WhatsApp.';
+    ? (pageCopy.leadFrozen || 'Filtrá por especie, ampliá cada foto en alta calidad y armá tu pedido por WhatsApp con precios congelados desde 2024.')
+    : (pageCopy.lead || 'Filtrá por especie, ampliá cada foto en alta calidad y armá tu pedido directo por WhatsApp.');
 
   return (
     <>
       <PageBanner
-        currentLabel="Catálogo"
-        eyebrow="Catálogo completo"
-        title={<>Pequeñas maravillas, <em>grandes personalidades.</em></>}
+        currentLabel={settings.navLabels?.catalogo || 'Catálogo'}
+        eyebrow={pageCopy.eyebrow || 'Catálogo completo'}
+        title={<>{pageCopy.titlePrefix || 'Plantas carnívoras en'} <em>{pageCopy.titleEmphasis || 'Tucumán.'}</em></>}
         lead={lead}
       />
-      <CatalogRecommender products={products} onAdd={onAdd} />
-      <ProductCatalog products={products} onAdd={onAdd} showHeading={false} />
+      <div className="catalog-species-strip">
+        <div className="page-shell catalog-species-strip__inner">
+          <span className="catalog-species-strip__label">Fichas por especie:</span>
+          <div className="catalog-species-strip__links">
+            {SPECIES_SEO_PAGES.map((species) => (
+              <a key={species.slug} className="catalog-species-pill" href={`/${species.slug}.html`}>
+                {species.shortName}
+              </a>
+            ))}
+          </div>
+          {settings.sections?.showCatalogRecommender !== false && (
+            <a className="catalog-species-strip__jump" href="#asesor-catalogo">
+              ¿No sabés cuál elegir? Ir al asesor ↓
+            </a>
+          )}
+        </div>
+      </div>
+      <ProductCatalog products={products} cartQuantities={cartQuantities} onAdd={onAdd} showHeading={false} />
+      {settings.sections?.showCatalogRecommender !== false && (
+        <CatalogRecommender products={products} onAdd={onAdd} />
+      )}
     </>
   );
 }
@@ -27,7 +48,9 @@ function CatalogoPageContent({ products, onAdd }) {
 export default function CatalogoPage() {
   return (
     <StoreLayout currentPage="catalogo">
-      {({ products, onAdd }) => <CatalogoPageContent products={products} onAdd={onAdd} />}
+      {({ products, cartQuantities, onAdd }) => (
+        <CatalogoPageContent products={products} cartQuantities={cartQuantities} onAdd={onAdd} />
+      )}
     </StoreLayout>
   );
 }

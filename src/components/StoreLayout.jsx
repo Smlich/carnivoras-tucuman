@@ -1,20 +1,39 @@
-import { useEffect, useRef, useState } from 'react';
-import { AuthProvider } from '../context/AuthContext';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { AuthProvider, useAuth } from '../context/AuthContext';
 import { SiteContentProvider, useSiteContent } from '../context/SiteContentContext';
 import { useCart } from '../hooks/use-cart';
+import { formatPrice } from '../utils/format-price';
+import { createContactUrl } from '../utils/whatsapp';
+import AnnouncementBar from './AnnouncementBar';
 import CartDrawer from './CartDrawer';
 import PreviewBanner from './PreviewBanner';
 import SiteFooter from './SiteFooter';
 import SiteHeader from './SiteHeader';
 
+const AdminLiveCustomizer = lazy(() => import('./admin/AdminLiveCustomizer'));
+
 function StorefrontShell({ currentPage, children }) {
-  const { products } = useSiteContent();
+  const { isAdmin, adminModeEnabled } = useAuth();
+  const { products, settings } = useSiteContent();
   const cart = useCart(products);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const announcementTimerRef = useRef(null);
 
   useEffect(() => () => window.clearTimeout(announcementTimerRef.current), []);
+
+  const cartQuantities = useMemo(() => {
+    const map = {};
+    for (const item of cart.items) {
+      map[item.id] = item.quantity;
+    }
+    return map;
+  }, [cart.items]);
+
+  const cartTotal = useMemo(
+    () => cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    [cart.items],
+  );
 
   function announceAddedProduct(product) {
     setAnnouncement(`${product.name} se agregó al pedido.`);
@@ -27,18 +46,59 @@ function StorefrontShell({ currentPage, children }) {
     announceAddedProduct(product);
   }
 
+  const showFloatingCart = cart.count > 0 && !isCartOpen;
+  const showFloatingWhatsApp = Boolean(settings.sections?.floatingWhatsAppEnabled) && cart.count === 0 && !isCartOpen;
+
   return (
     <>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
+      <AnnouncementBar />
       <PreviewBanner />
       <SiteHeader currentPage={currentPage} itemCount={cart.count} onOpenCart={() => setIsCartOpen(true)} />
       <main id="contenido" tabIndex={-1}>
-        {typeof children === 'function' ? children({ products, onAdd: handleAdd }) : children}
+        {typeof children === 'function'
+          ? children({ products, cartQuantities, onAdd: handleAdd })
+          : children}
       </main>
       <SiteFooter />
       <div className="live-announcement" role="status" aria-live="polite" aria-atomic="true">
         {announcement && <p>{announcement}</p>}
       </div>
+
+      {showFloatingCart && (
+        <div className="floating-cart-bar" role="region" aria-label="Resumen rápido de tu pedido">
+          <div className="floating-cart-bar__info">
+            <span className="floating-cart-bar__count">
+              {cart.count} {cart.count === 1 ? 'planta' : 'plantas'} en tu pedido
+            </span>
+            <strong className="floating-cart-bar__total">{formatPrice(cartTotal)}</strong>
+          </div>
+          <button type="button" className="button button--dark floating-cart-bar__cta" onClick={() => setIsCartOpen(true)}>
+            Ver mi pedido <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      )}
+
+      {showFloatingWhatsApp && (
+        <a
+          className="floating-whatsapp"
+          href={createContactUrl(settings.whatsappDefaultMessage, settings)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Consultar por WhatsApp al vivero"
+        >
+          <span className="floating-whatsapp__dot" aria-hidden="true" />
+          <span>{settings.floatingWhatsAppLabel || '¿Dudas? Escribinos'}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+
+      {isAdmin && adminModeEnabled && (
+        <Suspense fallback={null}>
+          <AdminLiveCustomizer currentPage={currentPage} />
+        </Suspense>
+      )}
+
       <CartDrawer
         isOpen={isCartOpen}
         items={cart.items}

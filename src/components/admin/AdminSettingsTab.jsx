@@ -1,12 +1,35 @@
 import { useEffect, useState } from 'react';
+import { THEME_PRESETS, defaultSiteSettings, mergeSiteSettings } from '../../data/site-defaults';
 import { saveAdminSettings } from '../../services/admin-api';
 
-export default function AdminSettingsTab({ settings, products, onChanged, onStatus }) {
-  const [form, setForm] = useState(settings);
+const SUB_TABS = [
+  { id: 'negocio', label: 'Negocio y Redes' },
+  { id: 'estetica', label: 'Estética y Colores' },
+  { id: 'barras', label: 'Barras y Menú' },
+  { id: 'portada', label: 'Portada y Pasos' },
+  { id: 'paginas', label: 'Páginas Internas' },
+  { id: 'carrito', label: 'Carrito y Pie' },
+  { id: 'secciones', label: 'Destacadas y Visibilidad' },
+];
+
+const COLOR_FIELDS = [
+  ['primaryDark', 'Fondo oscuro (Hero / Footer)'],
+  ['primaryCanopy', 'Canopy / Tarjeta oscura'],
+  ['accentLime', 'Acento lima / Botón primario'],
+  ['accentPrimary', 'Verde principal'],
+  ['accentCrimson', 'Acento carmesí / Detalles'],
+  ['paperBg', 'Papel de fondo claro'],
+  ['surfaceBg', 'Fondo de tarjetas'],
+  ['inkColor', 'Texto principal'],
+];
+
+export default function AdminSettingsTab({ settings, products, gallery = [], onChanged, onStatus }) {
+  const [form, setForm] = useState(() => mergeSiteSettings(settings));
+  const [subTab, setSubTab] = useState('negocio');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    setForm(settings);
+    setForm(mergeSiteSettings(settings));
   }, [settings]);
 
   function toggleFeatured(productId) {
@@ -20,17 +43,37 @@ export default function AdminSettingsTab({ settings, products, onChanged, onStat
     });
   }
 
+  function applyThemePreset(presetKey) {
+    const preset = THEME_PRESETS[presetKey];
+    if (!preset) return;
+    setForm((current) => ({
+      ...current,
+      theme: {
+        ...current.theme,
+        preset: presetKey,
+        primaryDark: preset.primaryDark,
+        primaryCanopy: preset.primaryCanopy,
+        accentLime: preset.accentLime,
+        accentPrimary: preset.accentPrimary,
+        accentCrimson: preset.accentCrimson,
+        paperBg: preset.paperBg,
+        surfaceBg: preset.surfaceBg,
+        inkColor: preset.inkColor,
+      },
+    }));
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setIsSaving(true);
     try {
-      const cleanAnnouncements = (form.announcementItems || []).map((item) => item.trim()).filter(Boolean);
+      const cleanAnnouncements = (form.announcementItems || []).map((item) => String(item).trim()).filter(Boolean);
       const saved = await saveAdminSettings({
         ...form,
         announcementItems: cleanAnnouncements.length > 0 ? cleanAnnouncements : ['Vivero botánico · ' + form.city],
       });
-      setForm(saved);
-      onStatus({ type: 'success', text: 'Ajustes globales y textos del sitio guardados.' });
+      setForm(mergeSiteSettings(saved));
+      onStatus({ type: 'success', text: 'Toda la configuración estética, textos y secciones fueron guardados.' });
       await onChanged();
     } catch (error) {
       onStatus({ type: 'error', text: error.message });
@@ -41,142 +84,587 @@ export default function AdminSettingsTab({ settings, products, onChanged, onStat
 
   return (
     <form className="admin-form admin-settings-stack" onSubmit={handleSubmit}>
-      <section className="admin-panel">
-        <h2>Negocio, WhatsApp y Redes</h2>
-        <div className="admin-grid-2">
-          <label className="admin-field">
-            <span>Nombre visible</span>
-            <input type="text" required value={form.storeName} onChange={(e) => setForm((c) => ({ ...c, storeName: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>Ciudad</span>
-            <input type="text" required value={form.city} onChange={(e) => setForm((c) => ({ ...c, city: e.target.value }))} />
-          </label>
-        </div>
-        <div className="admin-grid-2">
-          <label className="admin-field">
-            <span>Número WhatsApp (solo dígitos, ej. 5493816168898)</span>
-            <input type="text" required pattern="[0-9]{8,16}" value={form.whatsappNumber} onChange={(e) => setForm((c) => ({ ...c, whatsappNumber: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>Teléfono visible</span>
-            <input type="text" required value={form.whatsappDisplay} onChange={(e) => setForm((c) => ({ ...c, whatsappDisplay: e.target.value }))} />
-          </label>
-        </div>
-        <div className="admin-grid-3">
-          <label className="admin-field">
-            <span>Usuario Instagram</span>
-            <input type="text" required value={form.instagramHandle} onChange={(e) => setForm((c) => ({ ...c, instagramHandle: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>URL Instagram</span>
-            <input type="text" required value={form.instagramUrl} onChange={(e) => setForm((c) => ({ ...c, instagramUrl: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>URL Facebook (opcional)</span>
-            <input type="text" value={form.facebookUrl || ''} onChange={(e) => setForm((c) => ({ ...c, facebookUrl: e.target.value }))} />
-          </label>
-        </div>
-      </section>
+      <div className="admin-subtabs" role="tablist" aria-label="Categorías de personalización">
+        {SUB_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={subTab === tab.id}
+            className={'admin-subtab' + (subTab === tab.id ? ' is-active' : '')}
+            onClick={() => setSubTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-      <section className="admin-panel">
-        <h2>Aviso superior global</h2>
-        <label className="admin-checkbox">
-          <input type="checkbox" checked={Boolean(form.showPreviewBanner)} onChange={(e) => setForm((c) => ({ ...c, showPreviewBanner: e.target.checked }))} />
-          <span>Mostrar banner superior de aviso (ej. vista de prueba o aviso de envíos)</span>
-        </label>
-        <label className="admin-field">
-          <span>Texto del banner de aviso</span>
-          <input type="text" required value={form.previewBannerText} onChange={(e) => setForm((c) => ({ ...c, previewBannerText: e.target.value }))} />
-        </label>
-      </section>
-
-      <section className="admin-panel">
-        <h2>Portada (Hero), Latitud y Contador de Precios</h2>
-        <div className="admin-grid-2">
-          <label className="admin-field">
-            <span>Etiqueta superior (eyebrow)</span>
-            <input type="text" required value={form.heroEyebrow} onChange={(e) => setForm((c) => ({ ...c, heroEyebrow: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>Título del botón «?»</span>
-            <input type="text" required value={form.heroLatInfoTitle} onChange={(e) => setForm((c) => ({ ...c, heroLatInfoTitle: e.target.value }))} />
-          </label>
-        </div>
-        <label className="admin-field">
-          <span>Explicación al abrir «?»</span>
-          <textarea rows="2" required value={form.heroLatInfoText} onChange={(e) => setForm((c) => ({ ...c, heroLatInfoText: e.target.value }))} />
-        </label>
-        <div className="admin-grid-3">
-          <label className="admin-field">
-            <span>Titular · inicio</span>
-            <input type="text" required value={form.heroTitlePrefix} onChange={(e) => setForm((c) => ({ ...c, heroTitlePrefix: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>Palabra destacada</span>
-            <input type="text" required value={form.heroTitleEmphasis} onChange={(e) => setForm((c) => ({ ...c, heroTitleEmphasis: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>Titular · cierre</span>
-            <input type="text" value={form.heroTitleSuffix} onChange={(e) => setForm((c) => ({ ...c, heroTitleSuffix: e.target.value }))} />
-          </label>
-        </div>
-        <label className="admin-field">
-          <span>Eslogan principal</span>
-          <textarea rows="2" required value={form.heroLead} onChange={(e) => setForm((c) => ({ ...c, heroLead: e.target.value }))} />
-        </label>
-
-        <div className="admin-grid-2">
-          <label className="admin-field">
-            <span>Botón principal (Catálogo)</span>
-            <input type="text" required value={form.heroPrimaryCtaLabel || ''} onChange={(e) => setForm((c) => ({ ...c, heroPrimaryCtaLabel: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>Botón secundario (Cuidados)</span>
-            <input type="text" required value={form.heroSecondaryCtaLabel || ''} onChange={(e) => setForm((c) => ({ ...c, heroSecondaryCtaLabel: e.target.value }))} />
-          </label>
-        </div>
-
-        <div className="admin-grid-3">
-          <label className="admin-field">
-            <span>Insignia del contador</span>
-            <input type="text" required value={form.priceFreezeTag} onChange={(e) => setForm((c) => ({ ...c, priceFreezeTag: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>Descripción del contador</span>
-            <input type="text" required value={form.priceFreezeLabel} onChange={(e) => setForm((c) => ({ ...c, priceFreezeLabel: e.target.value }))} />
-          </label>
-          <label className="admin-field">
-            <span>Fecha base (AAAA-MM-DD)</span>
-            <input type="date" required value={form.priceFreezeStartDate} onChange={(e) => setForm((c) => ({ ...c, priceFreezeStartDate: e.target.value }))} />
-          </label>
-        </div>
-        <label className="admin-checkbox">
-          <input type="checkbox" checked={Boolean(form.priceFreezeEnabled)} onChange={(e) => setForm((c) => ({ ...c, priceFreezeEnabled: e.target.checked }))} />
-          <span>Mostrar contador en vivo de precios congelados</span>
-        </label>
-      </section>
-
-      <section className="admin-panel">
-        <h2>Plantas destacadas en el Inicio</h2>
-        <p>Elegí hasta 8 productos para mostrar en la página principal:</p>
-        <div className="admin-featured-grid">
-          {products.map((product) => (
-            <label className="admin-checkbox" key={product.id}>
-              <input
-                type="checkbox"
-                checked={form.featuredProductIds.includes(product.id)}
-                onChange={() => toggleFeatured(product.id)}
-              />
-              <span>{product.name}</span>
+      {subTab === 'negocio' && (
+        <section className="admin-panel">
+          <h2>Negocio, WhatsApp y Redes</h2>
+          <div className="admin-grid-3">
+            <label className="admin-field">
+              <span>Nombre visible</span>
+              <input type="text" required value={form.storeName} onChange={(e) => setForm((c) => ({ ...c, storeName: e.target.value }))} />
             </label>
-          ))}
-        </div>
-      </section>
+            <label className="admin-field">
+              <span>Subtítulo del logo</span>
+              <input type="text" required value={form.brandSubtitle || ''} onChange={(e) => setForm((c) => ({ ...c, brandSubtitle: e.target.value }))} />
+            </label>
+            <label className="admin-field">
+              <span>Ciudad</span>
+              <input type="text" required value={form.city} onChange={(e) => setForm((c) => ({ ...c, city: e.target.value }))} />
+            </label>
+          </div>
+          <div className="admin-grid-2">
+            <label className="admin-field">
+              <span>Número WhatsApp (solo dígitos, ej. 5493816168898)</span>
+              <input type="text" required pattern="[0-9]{8,16}" value={form.whatsappNumber} onChange={(e) => setForm((c) => ({ ...c, whatsappNumber: e.target.value }))} />
+            </label>
+            <label className="admin-field">
+              <span>Teléfono visible</span>
+              <input type="text" required value={form.whatsappDisplay} onChange={(e) => setForm((c) => ({ ...c, whatsappDisplay: e.target.value }))} />
+            </label>
+          </div>
+          <div className="admin-grid-2">
+            <label className="admin-field">
+              <span>Mensaje predeterminado al abrir WhatsApp</span>
+              <input type="text" required value={form.whatsappDefaultMessage || ''} onChange={(e) => setForm((c) => ({ ...c, whatsappDefaultMessage: e.target.value }))} />
+            </label>
+            <label className="admin-field">
+              <span>Etiqueta botón flotante de WhatsApp</span>
+              <input type="text" required value={form.floatingWhatsAppLabel || ''} onChange={(e) => setForm((c) => ({ ...c, floatingWhatsAppLabel: e.target.value }))} />
+            </label>
+          </div>
+          <div className="admin-grid-3">
+            <label className="admin-field">
+              <span>Usuario Instagram</span>
+              <input type="text" required value={form.instagramHandle} onChange={(e) => setForm((c) => ({ ...c, instagramHandle: e.target.value }))} />
+            </label>
+            <label className="admin-field">
+              <span>URL Instagram</span>
+              <input type="text" required value={form.instagramUrl} onChange={(e) => setForm((c) => ({ ...c, instagramUrl: e.target.value }))} />
+            </label>
+            <label className="admin-field">
+              <span>URL Facebook (opcional)</span>
+              <input type="text" value={form.facebookUrl || ''} onChange={(e) => setForm((c) => ({ ...c, facebookUrl: e.target.value }))} />
+            </label>
+          </div>
+        </section>
+      )}
+
+      {subTab === 'estetica' && (
+        <section className="admin-panel">
+          <div className="admin-panel__head">
+            <div>
+              <h2>Estética, Paleta y Densidad</h2>
+              <p>Elegí un estilo botánico prearmado o ajustá cada color y forma de botón.</p>
+            </div>
+            <button
+              type="button"
+              className="admin-btn-secondary"
+              onClick={() => setForm((c) => ({ ...c, theme: { ...defaultSiteSettings.theme } }))}
+            >
+              Restaurar diseño original
+            </button>
+          </div>
+
+          <div className="admin-theme-presets">
+            {Object.entries(THEME_PRESETS).map(([key, preset]) => (
+              <button
+                key={key}
+                type="button"
+                className={'admin-theme-preset' + (form.theme.preset === key ? ' is-active' : '')}
+                onClick={() => applyThemePreset(key)}
+              >
+                <strong>{preset.label}</strong>
+                <div className="admin-theme-swatches" aria-hidden="true">
+                  <span style={{ background: preset.primaryDark }} />
+                  <span style={{ background: preset.accentLime }} />
+                  <span style={{ background: preset.accentPrimary }} />
+                  <span style={{ background: preset.accentCrimson }} />
+                  <span style={{ background: preset.paperBg }} />
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="admin-color-grid">
+            {COLOR_FIELDS.map(([key, label]) => (
+              <label className="admin-color-field" key={key}>
+                <span>{label}</span>
+                <div>
+                  <code>{form.theme[key]}</code>
+                  <input
+                    type="color"
+                    value={form.theme[key]}
+                    onChange={(e) => setForm((c) => ({
+                      ...c,
+                      theme: { ...c.theme, preset: 'custom', [key]: e.target.value },
+                    }))}
+                  />
+                </div>
+              </label>
+            ))}
+          </div>
+
+          <div className="admin-grid-2">
+            <label className="admin-field">
+              <span>Forma de botones y filtros</span>
+              <select
+                value={form.theme.buttonRadius}
+                onChange={(e) => setForm((c) => ({ ...c, theme: { ...c.theme, buttonRadius: e.target.value } }))}
+              >
+                <option value="pill">Redondeado completo (Pill)</option>
+                <option value="rounded">Suave (12px)</option>
+                <option value="sharp">Editorial recto (4px)</option>
+              </select>
+            </label>
+            <label className="admin-field">
+              <span>Densidad de espacios y tarjetas</span>
+              <select
+                value={form.theme.density}
+                onChange={(e) => setForm((c) => ({ ...c, theme: { ...c.theme, density: e.target.value } }))}
+              >
+                <option value="compact">Compacta</option>
+                <option value="comfortable">Equilibrada (recomendada)</option>
+                <option value="spacious">Amplia</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      )}
+
+      {subTab === 'barras' && (
+        <>
+          <section className="admin-panel">
+            <h2>Barra superior de avisos y Banner de prueba</h2>
+            <label className="admin-checkbox">
+              <input type="checkbox" checked={Boolean(form.sections.showAnnouncementBar)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showAnnouncementBar: e.target.checked } }))} />
+              <span>Mostrar barra superior oscura con mensajes cortos del vivero</span>
+            </label>
+            <label className="admin-field">
+              <span>Mensajes de la barra superior (uno por línea)</span>
+              <textarea
+                rows="3"
+                value={(form.announcementItems || []).join('\n')}
+                onChange={(e) => setForm((c) => ({
+                  ...c,
+                  announcementItems: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
+                }))}
+              />
+            </label>
+            <label className="admin-checkbox">
+              <input type="checkbox" checked={Boolean(form.showPreviewBanner)} onChange={(e) => setForm((c) => ({ ...c, showPreviewBanner: e.target.checked }))} />
+              <span>Mostrar banner superior de aviso especial (ej. envíos o mantenimiento)</span>
+            </label>
+            <label className="admin-field">
+              <span>Texto del banner especial</span>
+              <input type="text" required value={form.previewBannerText} onChange={(e) => setForm((c) => ({ ...c, previewBannerText: e.target.value }))} />
+            </label>
+          </section>
+
+          <section className="admin-panel">
+            <h2>Etiquetas del menú principal</h2>
+            <div className="admin-grid-3">
+              {Object.entries(form.navLabels).map(([key, val]) => (
+                <label className="admin-field" key={key}>
+                  <span>Enlace «{key}»</span>
+                  <input
+                    type="text"
+                    required
+                    value={val}
+                    onChange={(e) => setForm((c) => ({ ...c, navLabels: { ...c.navLabels, [key]: e.target.value } }))}
+                  />
+                </label>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      {subTab === 'portada' && (
+        <>
+          <section className="admin-panel">
+            <h2>Portada (Hero), Imagen principal y Contador de Precios</h2>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Etiqueta superior (eyebrow)</span>
+                <input type="text" required value={form.heroEyebrow} onChange={(e) => setForm((c) => ({ ...c, heroEyebrow: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Título del botón «?»</span>
+                <input type="text" required value={form.heroLatInfoTitle} onChange={(e) => setForm((c) => ({ ...c, heroLatInfoTitle: e.target.value }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Explicación al abrir «?»</span>
+              <textarea rows="2" required value={form.heroLatInfoText} onChange={(e) => setForm((c) => ({ ...c, heroLatInfoText: e.target.value }))} />
+            </label>
+            <div className="admin-grid-3">
+              <label className="admin-field">
+                <span>Titular · inicio</span>
+                <input type="text" required value={form.heroTitlePrefix} onChange={(e) => setForm((c) => ({ ...c, heroTitlePrefix: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Palabra destacada</span>
+                <input type="text" required value={form.heroTitleEmphasis} onChange={(e) => setForm((c) => ({ ...c, heroTitleEmphasis: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Titular · cierre</span>
+                <input type="text" value={form.heroTitleSuffix} onChange={(e) => setForm((c) => ({ ...c, heroTitleSuffix: e.target.value }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Eslogan principal</span>
+              <textarea rows="2" required value={form.heroLead} onChange={(e) => setForm((c) => ({ ...c, heroLead: e.target.value }))} />
+            </label>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Botón principal (Catálogo)</span>
+                <input type="text" required value={form.heroPrimaryCtaLabel || ''} onChange={(e) => setForm((c) => ({ ...c, heroPrimaryCtaLabel: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Botón secundario (Cuidados)</span>
+                <input type="text" required value={form.heroSecondaryCtaLabel || ''} onChange={(e) => setForm((c) => ({ ...c, heroSecondaryCtaLabel: e.target.value }))} />
+              </label>
+            </div>
+            <div className="admin-grid-3">
+              <label className="admin-field">
+                <span>Sello · etiqueta corta</span>
+                <input type="text" required value={form.heroProofTag || ''} onChange={(e) => setForm((c) => ({ ...c, heroProofTag: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Sello · título</span>
+                <input type="text" required value={form.heroProofTitle || ''} onChange={(e) => setForm((c) => ({ ...c, heroProofTitle: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Sello · subtítulo</span>
+                <input type="text" required value={form.heroProofSubtitle || ''} onChange={(e) => setForm((c) => ({ ...c, heroProofSubtitle: e.target.value }))} />
+              </label>
+            </div>
+
+            <div className="admin-grid-2">
+              {gallery.length > 0 && (
+                <label className="admin-field">
+                  <span>Foto del álbum para la portada</span>
+                  <select
+                    value={gallery.some((g) => g.src === form.heroImage) ? form.heroImage : '__custom'}
+                    onChange={(e) => {
+                      if (e.target.value === '__custom') return;
+                      const chosen = gallery.find((g) => g.src === e.target.value);
+                      setForm((c) => ({
+                        ...c,
+                        heroImage: e.target.value,
+                        heroImageAlt: chosen?.alt || c.heroImageAlt,
+                        heroPlateCaption: chosen?.title ? `${chosen.title} · Vivero Tucumán` : c.heroPlateCaption,
+                      }));
+                    }}
+                  >
+                    {gallery.map((g) => (
+                      <option key={g.id} value={g.src}>{g.label} — {g.title}</option>
+                    ))}
+                    {!gallery.some((g) => g.src === form.heroImage) && (
+                      <option value="__custom">URL personalizada</option>
+                    )}
+                  </select>
+                </label>
+              )}
+              <label className="admin-field">
+                <span>URL de la imagen principal</span>
+                <input type="text" required value={form.heroImage || ''} onChange={(e) => setForm((c) => ({ ...c, heroImage: e.target.value }))} />
+              </label>
+            </div>
+            <div className="admin-grid-3">
+              <label className="admin-field">
+                <span>Alt SEO de la foto</span>
+                <input type="text" required value={form.heroImageAlt || ''} onChange={(e) => setForm((c) => ({ ...c, heroImageAlt: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Código de lámina</span>
+                <input type="text" required value={form.heroPlateCode || ''} onChange={(e) => setForm((c) => ({ ...c, heroPlateCode: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Pie de lámina</span>
+                <input type="text" required value={form.heroPlateCaption || ''} onChange={(e) => setForm((c) => ({ ...c, heroPlateCaption: e.target.value }))} />
+              </label>
+            </div>
+
+            <div className="admin-grid-3">
+              <label className="admin-field">
+                <span>Insignia del contador</span>
+                <input type="text" required value={form.priceFreezeTag} onChange={(e) => setForm((c) => ({ ...c, priceFreezeTag: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Descripción del contador</span>
+                <input type="text" required value={form.priceFreezeLabel} onChange={(e) => setForm((c) => ({ ...c, priceFreezeLabel: e.target.value }))} />
+              </label>
+              <label className="admin-field">
+                <span>Fecha base (AAAA-MM-DD)</span>
+                <input type="date" required value={form.priceFreezeStartDate} onChange={(e) => setForm((c) => ({ ...c, priceFreezeStartDate: e.target.value }))} />
+              </label>
+            </div>
+            <label className="admin-checkbox">
+              <input type="checkbox" checked={Boolean(form.priceFreezeEnabled)} onChange={(e) => setForm((c) => ({ ...c, priceFreezeEnabled: e.target.checked }))} />
+              <span>Mostrar contador en vivo de precios congelados</span>
+            </label>
+          </section>
+
+          <section className="admin-panel">
+            <h2>Sección «Cómo comprar en 3 pasos» y Directorio del Inicio</h2>
+            <div className="admin-grid-3">
+              <label className="admin-field">
+                <span>Eyebrow destacadas</span>
+                <input type="text" required value={form.home.featuredEyebrow} onChange={(e) => setForm((c) => ({ ...c, home: { ...c.home, featuredEyebrow: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Título destacadas</span>
+                <input type="text" required value={form.home.featuredTitlePrefix} onChange={(e) => setForm((c) => ({ ...c, home: { ...c.home, featuredTitlePrefix: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Énfasis destacadas</span>
+                <input type="text" required value={form.home.featuredTitleEmphasis} onChange={(e) => setForm((c) => ({ ...c, home: { ...c.home, featuredTitleEmphasis: e.target.value } }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Bajada de destacadas</span>
+              <textarea rows="2" required value={form.home.featuredAside} onChange={(e) => setForm((c) => ({ ...c, home: { ...c.home, featuredAside: e.target.value } }))} />
+            </label>
+            <div className="admin-grid-3">
+              {form.home.howToBuySteps.map((step, idx) => (
+                <div className="admin-subcard" key={idx}>
+                  <label className="admin-field">
+                    <span>Paso {idx + 1} · Título</span>
+                    <input
+                      type="text"
+                      required
+                      value={step.title}
+                      onChange={(e) => setForm((c) => {
+                        const steps = [...c.home.howToBuySteps];
+                        steps[idx] = { ...steps[idx], title: e.target.value };
+                        return { ...c, home: { ...c.home, howToBuySteps: steps } };
+                      })}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Paso {idx + 1} · Descripción</span>
+                    <textarea
+                      rows="2"
+                      required
+                      value={step.description}
+                      onChange={(e) => setForm((c) => {
+                        const steps = [...c.home.howToBuySteps];
+                        steps[idx] = { ...steps[idx], description: e.target.value };
+                        return { ...c, home: { ...c.home, howToBuySteps: steps } };
+                      })}
+                    />
+                  </label>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      {subTab === 'paginas' && (
+        <>
+          <section className="admin-panel">
+            <h2>Página Catálogo (/catalogo.html)</h2>
+            <div className="admin-grid-3">
+              <label className="admin-field">
+                <span>Eyebrow</span>
+                <input type="text" required value={form.pages.catalogo.eyebrow} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, catalogo: { ...c.pages.catalogo, eyebrow: e.target.value } } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Título inicio</span>
+                <input type="text" required value={form.pages.catalogo.titlePrefix} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, catalogo: { ...c.pages.catalogo, titlePrefix: e.target.value } } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Título énfasis</span>
+                <input type="text" required value={form.pages.catalogo.titleEmphasis} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, catalogo: { ...c.pages.catalogo, titleEmphasis: e.target.value } } }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Bajada (con precios congelados activos)</span>
+              <textarea rows="2" required value={form.pages.catalogo.leadFrozen} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, catalogo: { ...c.pages.catalogo, leadFrozen: e.target.value } } }))} />
+            </label>
+            <label className="admin-field">
+              <span>Bajada estándar</span>
+              <textarea rows="2" required value={form.pages.catalogo.lead} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, catalogo: { ...c.pages.catalogo, lead: e.target.value } } }))} />
+            </label>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Nota sobre precios</span>
+                <input type="text" required value={form.pages.catalogo.notePrefix} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, catalogo: { ...c.pages.catalogo, notePrefix: e.target.value } } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Título del Asesor IA</span>
+                <input type="text" required value={form.pages.catalogo.recommenderTitle} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, catalogo: { ...c.pages.catalogo, recommenderTitle: e.target.value } } }))} />
+              </label>
+            </div>
+          </section>
+
+          <section className="admin-panel">
+            <h2>Páginas Vivero, Juegos y Contacto</h2>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Vivero · Título</span>
+                <input type="text" required value={`${form.pages.vivero.titlePrefix}`} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, vivero: { ...c.pages.vivero, titlePrefix: e.target.value } } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Vivero · Énfasis</span>
+                <input type="text" required value={form.pages.vivero.titleEmphasis} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, vivero: { ...c.pages.vivero, titleEmphasis: e.target.value } } }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Vivero · Bajada</span>
+              <textarea rows="2" required value={form.pages.vivero.lead} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, vivero: { ...c.pages.vivero, lead: e.target.value } } }))} />
+            </label>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Juegos · Título</span>
+                <input type="text" required value={form.pages.juegos.titlePrefix} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, juegos: { ...c.pages.juegos, titlePrefix: e.target.value } } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Juegos · Énfasis</span>
+                <input type="text" required value={form.pages.juegos.titleEmphasis} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, juegos: { ...c.pages.juegos, titleEmphasis: e.target.value } } }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Juegos · Bajada</span>
+              <textarea rows="2" required value={form.pages.juegos.lead} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, juegos: { ...c.pages.juegos, lead: e.target.value } } }))} />
+            </label>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Contacto · Título tarjeta</span>
+                <input type="text" required value={form.pages.contacto.cardTitlePrefix} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, contacto: { ...c.pages.contacto, cardTitlePrefix: e.target.value } } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Contacto · Énfasis tarjeta</span>
+                <input type="text" required value={form.pages.contacto.cardTitleEmphasis} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, contacto: { ...c.pages.contacto, cardTitleEmphasis: e.target.value } } }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Contacto · Texto de la tarjeta</span>
+              <textarea rows="2" required value={form.pages.contacto.cardBody} onChange={(e) => setForm((c) => ({ ...c, pages: { ...c.pages, contacto: { ...c.pages.contacto, cardBody: e.target.value } } }))} />
+            </label>
+          </section>
+        </>
+      )}
+
+      {subTab === 'carrito' && (
+        <>
+          <section className="admin-panel">
+            <h2>Carrito / Pedido por WhatsApp</h2>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Título del cajón</span>
+                <input type="text" required value={form.cart.title} onChange={(e) => setForm((c) => ({ ...c, cart: { ...c.cart, title: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Sello de confianza (sin cobro online)</span>
+                <input type="text" required value={form.cart.noOnlineChargeBadge} onChange={(e) => setForm((c) => ({ ...c, cart: { ...c.cart, noOnlineChargeBadge: e.target.value } }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Nota antes de enviar por WhatsApp</span>
+              <textarea rows="2" required value={form.cart.checkoutNote} onChange={(e) => setForm((c) => ({ ...c, cart: { ...c.cart, checkoutNote: e.target.value } }))} />
+            </label>
+            <label className="admin-field">
+              <span>Texto del botón de envío</span>
+              <input type="text" required value={form.cart.checkoutCtaLabel} onChange={(e) => setForm((c) => ({ ...c, cart: { ...c.cart, checkoutCtaLabel: e.target.value } }))} />
+            </label>
+          </section>
+
+          <section className="admin-panel">
+            <h2>Pie de página (Footer)</h2>
+            <label className="admin-field">
+              <span>Frase principal del pie</span>
+              <input type="text" required value={form.footer.tagline} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, tagline: e.target.value } }))} />
+            </label>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Etiqueta de especies</span>
+                <input type="text" required value={form.footer.speciesLabel} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, speciesLabel: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Nota inferior</span>
+                <input type="text" required value={form.footer.bottomNote} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, bottomNote: e.target.value } }))} />
+              </label>
+            </div>
+          </section>
+        </>
+      )}
+
+      {subTab === 'secciones' && (
+        <>
+          <section className="admin-panel">
+            <h2>Plantas destacadas en el Inicio</h2>
+            <p>Elegí hasta 8 productos para mostrar en la página principal:</p>
+            <div className="admin-featured-grid">
+              {products.map((product) => (
+                <label className="admin-checkbox" key={product.id}>
+                  <input
+                    type="checkbox"
+                    checked={form.featuredProductIds.includes(product.id)}
+                    onChange={() => toggleFeatured(product.id)}
+                  />
+                  <span>{product.name}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section className="admin-panel">
+            <h2>Visibilidad de bloques y accesos rápidos</h2>
+            <div className="admin-featured-grid">
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={form.sections.showAnnouncementBar} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showAnnouncementBar: e.target.checked } }))} />
+                <span>Barra superior de confianza</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={form.sections.showHeroProof} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showHeroProof: e.target.checked } }))} />
+                <span>Sello de atención en portada</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={form.sections.showHowToBuy} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showHowToBuy: e.target.checked } }))} />
+                <span>Cómo comprar en 3 pasos</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={form.sections.showSpeciesStrip} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showSpeciesStrip: e.target.checked } }))} />
+                <span>Franja «Buscá por especie»</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={form.sections.showDirectory} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showDirectory: e.target.checked } }))} />
+                <span>Tarjetas «Recorré el vivero»</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={form.sections.showCatalogRecommender} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showCatalogRecommender: e.target.checked } }))} />
+                <span>Asesor inteligente en Catálogo</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={form.sections.floatingWhatsAppEnabled} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, floatingWhatsAppEnabled: e.target.checked } }))} />
+                <span>Botón flotante de WhatsApp</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={form.sections.showVisitCounter} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showVisitCounter: e.target.checked } }))} />
+                <span>Contador de visitas en pie de página</span>
+              </label>
+            </div>
+          </section>
+        </>
+      )}
 
       <div className="admin-form-actions">
         <button type="submit" className="button button--dark" disabled={isSaving}>
           {isSaving ? 'Guardando cambios…' : 'Guardar toda la configuración del sitio'}
+        </button>
+        <button
+          type="button"
+          className="admin-btn-secondary"
+          onClick={() => setForm(mergeSiteSettings(defaultSiteSettings))}
+        >
+          Cargar valores predeterminados
         </button>
       </div>
     </form>

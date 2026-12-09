@@ -41,6 +41,11 @@ function MenuIcon({ isOpen }) {
 export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCart }) {
   const { isAdmin, hasAdminAccess, adminModeEnabled, toggleAdminMode } = useAuth();
   const { settings } = useSiteContent();
+  const navLabels = settings.navLabels || {};
+  const dynamicNavLinks = navLinks.map((link) => ({
+    ...link,
+    label: navLabels[link.id] || link.label,
+  }));
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef(null);
   const toggleButtonRef = useRef(null);
@@ -87,12 +92,12 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
             {settings.storeName === 'Carnívoras Tucumán' ? (
               <>
                 <strong>Carnívoras</strong>
-                <span>Tucumán</span>
+                <span>{settings.brandSubtitle || 'Tucumán'}</span>
               </>
             ) : (
               <>
                 <strong>{settings.storeName}</strong>
-                <span>{settings.city}</span>
+                <span>{settings.brandSubtitle || settings.city}</span>
               </>
             )}
           </span>
@@ -103,7 +108,7 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
           className={'main-nav' + (isMenuOpen ? ' is-open' : '')}
           aria-label="Navegación principal"
         >
-          {navLinks.map((link) => (
+          {dynamicNavLinks.map((link) => (
             <a
               key={link.id}
               href={link.href}

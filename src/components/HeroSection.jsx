@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { formatFreezeUnit, getPriceFreezeDuration } from '../utils/price-freeze-duration';
 
+const DEFAULT_HERO_IMAGE = '/images/gallery/jarro-con-gotas.jpeg';
+
 export default function HeroSection() {
   const { settings } = useSiteContent();
   const [isLatInfoOpen, setIsLatInfoOpen] = useState(false);
@@ -45,6 +47,16 @@ export default function HeroSection() {
   const monthsLabel = formatFreezeUnit(freezeDuration.months, 'mes', 'meses');
   const daysLabel = formatFreezeUnit(freezeDuration.days, 'día', 'días');
   const freezeSummary = `${freezeDuration.years} ${yearsLabel}, ${freezeDuration.months} ${monthsLabel} y ${freezeDuration.days} ${daysLabel} sin subir precios`;
+
+  const heroImage = settings.heroImage || DEFAULT_HERO_IMAGE;
+  const isDefaultHeroImage = heroImage === DEFAULT_HERO_IMAGE;
+  const galleryMatch = /^\/images\/gallery\/([^/]+)\.jpe?g$/i.exec(heroImage);
+  const heroSrcSet = galleryMatch
+    ? `/images/gallery/optimized/${galleryMatch[1]}-480w.jpg 480w, ${heroImage} 960w`
+    : undefined;
+  const heroSrc = isDefaultHeroImage
+    ? '/images/gallery/optimized/jarro-con-gotas-480w.jpg'
+    : heroImage;
 
   return (
     <section className="hero-stage" id="inicio" aria-labelledby="hero-title">
@@ -110,6 +122,16 @@ export default function HeroSection() {
               {settings.heroSecondaryCtaLabel} <span aria-hidden="true">→</span>
             </a>
           </div>
+
+          {settings.sections?.showHeroProof !== false && (
+            <div className="hero__proof">
+              <span className="hero__proof-tag">{settings.heroProofTag || 'TUC'}</span>
+              <div>
+                <strong>{settings.heroProofTitle}</strong>
+                <span>{settings.heroProofSubtitle}</span>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="hero__visual">
@@ -121,10 +143,10 @@ export default function HeroSection() {
             <div className="hero__photo-frame">
               <img
                 className="hero__photo"
-                src="/images/gallery/optimized/jarro-con-gotas-480w.jpg"
-                srcSet="/images/gallery/optimized/jarro-con-gotas-480w.jpg 480w, /images/gallery/jarro-con-gotas.jpeg 960w"
+                src={heroSrc}
+                srcSet={heroSrcSet}
                 sizes="(max-width: 860px) 90vw, 42vw"
-                alt="Trampa verde lima de Nepenthes cubierta de gotas de agua en el vivero."
+                alt={settings.heroImageAlt || 'Trampa verde lima de Nepenthes cubierta de gotas de agua en el vivero.'}
                 width="960"
                 height="1280"
                 fetchPriority="high"
@@ -132,8 +154,8 @@ export default function HeroSection() {
               />
             </div>
             <figcaption className="hero__plate-caption">
-              <span>LÁMINA 01 · YUNGAS 26°48′S</span>
-              <em>Nepenthes · Vivero Tucumán</em>
+              <span>{settings.heroPlateCode || 'LÁMINA 01 · YUNGAS 26°48′S'}</span>
+              <em>{settings.heroPlateCaption || 'Nepenthes · Vivero Tucumán'}</em>
             </figcaption>
           </figure>
         </div>

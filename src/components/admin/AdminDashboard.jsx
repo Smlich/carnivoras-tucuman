@@ -273,7 +273,7 @@ export default function AdminDashboard() {
             )}
 
             {activeTab === 'settings' && data.settings && (
-              <AdminSettingsTab settings={data.settings} products={data.products} onChanged={handleRefreshAfterChange} onStatus={setStatus} />
+              <AdminSettingsTab settings={data.settings} products={data.products} gallery={data.gallery} onChanged={handleRefreshAfterChange} onStatus={setStatus} />
             )}
 
             {activeTab === 'gallery' && (

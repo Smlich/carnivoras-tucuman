@@ -1,34 +1,8 @@
 import { useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
+import { SPECIES_SEO_PAGES } from '../data/species-seo';
 import CatalogLightbox from './CatalogLightbox';
 import ProductCard from './ProductCard';
-
-const SITE_DIRECTORY = [
-  {
-    title: 'Catálogo completo',
-    description: 'Explorá todas las especies, combos, promociones y cultivares con fotos ampliables en alta definición.',
-    href: '/catalogo.html',
-    cta: 'Abrir catálogo',
-  },
-  {
-    title: 'Álbum del vivero',
-    description: 'Fotografías reales de nuestras trampas, gotas de mucílago, jarros y floraciones en cultivo tucumano.',
-    href: '/vivero.html',
-    cta: 'Ver álbum',
-  },
-  {
-    title: 'Guía ilustrada de cuidados',
-    description: 'Aprendé con láminas botánicas y paso a paso el riego por bandeja, luz solar y sustratos inertes.',
-    href: '/cuidados.html',
-    cta: 'Leer guía',
-  },
-  {
-    title: 'Zona de juegos gratis',
-    description: 'Jugá gratis en línea a Dionaea Strike — Carnívora vs Moscas Alien con tu cuenta de Google.',
-    href: '/juegos.html',
-    cta: 'Explorar juegos',
-  },
-];
 
 function selectFeaturedProducts(products, featuredIds) {
   const byId = new Map(products.map((product) => [product.id, product]));
@@ -37,7 +11,7 @@ function selectFeaturedProducts(products, featuredIds) {
   return products.slice(0, 4);
 }
 
-export default function HomeHighlights({ products, onAdd }) {
+export default function HomeHighlights({ products, cartQuantities = {}, onAdd }) {
   const { settings } = useSiteContent();
   const [activeProductId, setActiveProductId] = useState(null);
   const [addedProductId, setAddedProductId] = useState(null);
@@ -46,6 +20,11 @@ export default function HomeHighlights({ products, onAdd }) {
   const activeProduct = activeProductId === null
     ? null
     : featuredProducts.find((product) => product.id === activeProductId) ?? null;
+
+  const home = settings.home || {};
+  const sections = settings.sections || {};
+  const howToBuySteps = Array.isArray(home.howToBuySteps) ? home.howToBuySteps : [];
+  const directoryCards = Array.isArray(home.directoryCards) ? home.directoryCards : [];
 
   function openProduct(product) {
     setAddedProductId(null);
@@ -68,26 +47,35 @@ export default function HomeHighlights({ products, onAdd }) {
         <div className="page-shell">
           <div className="section-heading section-heading--catalog">
             <div>
-              <p className="eyebrow"><span className="eyebrow__line" /> Destacadas del vivero</p>
-              <h2 id="featured-title">Ejemplares ideales para <em>empezar hoy.</em></h2>
+              <p className="eyebrow"><span className="eyebrow__line" /> {home.featuredEyebrow || 'Destacadas del vivero'}</p>
+              <h2 id="featured-title">
+                {home.featuredTitlePrefix || 'Ejemplares ideales para'} <em>{home.featuredTitleEmphasis || 'empezar hoy.'}</em>
+              </h2>
             </div>
             <p className="section-heading__aside">
-              Seleccionamos {featuredProducts.length} {featuredProducts.length === 1 ? 'opción clave' : 'opciones clave'} entre combos, clásicos y cultivares de colección. En el catálogo completo podés buscar y filtrar todo el stock.
+              {home.featuredAside || `Seleccionamos ${featuredProducts.length} opciones clave del vivero. En el catálogo completo podés buscar y filtrar todo el stock.`}
             </p>
           </div>
 
           <div className="product-grid">
             {featuredProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} onAdd={onAdd} onInspect={openProduct} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={index}
+                quantityInCart={cartQuantities[product.id] || 0}
+                onAdd={onAdd}
+                onInspect={openProduct}
+              />
             ))}
           </div>
 
           <div className="home-highlights__footer">
             <a className="button button--dark" href="/catalogo.html">
-              Ver el catálogo completo ({products.length} plantas) <span aria-hidden="true">→</span>
+              {home.featuredCtaLabel || 'Ver el catálogo completo'} ({products.length} plantas) <span aria-hidden="true">→</span>
             </a>
             <a className="text-link" href="/cuidados.html">
-              Consultar guía de cuidados antes de elegir <span aria-hidden="true">↗</span>
+              {home.featuredSecondaryLabel || 'Leer guía de cuidados antes de elegir'} <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
@@ -102,30 +90,83 @@ export default function HomeHighlights({ products, onAdd }) {
         />
       </section>
 
-      <section className="home-directory section-pad" aria-labelledby="directory-title">
-        <div className="page-shell">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow"><span className="eyebrow__line" /> Sitio organizado</p>
-              <h2 id="directory-title">Todo lo del vivero, en <em>páginas dedicadas.</em></h2>
+      {sections.showHowToBuy !== false && howToBuySteps.length > 0 && (
+        <section className="how-to-buy section-pad" aria-labelledby="how-to-buy-title">
+          <div className="page-shell">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow"><span className="eyebrow__line" /> {home.howToBuyEyebrow || 'Compra simple y directa'}</p>
+                <h2 id="how-to-buy-title">
+                  {home.howToBuyTitlePrefix || 'Cómo llevarte tu carnívora en'} <em>{home.howToBuyTitleEmphasis || '3 pasos.'}</em>
+                </h2>
+              </div>
+              <p className="section-heading__aside">
+                {home.howToBuyAside || 'Sin registros obligatorios ni cobros automáticos: primero confirmamos stock real y te ayudamos a elegir.'}
+              </p>
             </div>
-            <p className="section-heading__aside">
-              Separamos catálogo, galería real, guía ilustrada, juegos y contacto para que navegues rápido y sin distracciones.
-            </p>
-          </div>
 
-          <div className="home-directory__grid">
-            {SITE_DIRECTORY.map((item, idx) => (
-              <a className="directory-card" key={item.href} href={item.href}>
-                <span className="directory-card__index" aria-hidden="true">{String(idx + 1).padStart(2, '0')} · SECCIÓN</span>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                <span className="directory-card__cta">{item.cta} <span aria-hidden="true">→</span></span>
-              </a>
-            ))}
+            <ol className="how-to-buy__grid">
+              {howToBuySteps.map((step, index) => (
+                <li className="how-to-buy__card" key={`${index}-${step.title}`}>
+                  <span className="how-to-buy__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {sections.showSpeciesStrip !== false && (
+        <section className="species-quick-strip" aria-labelledby="species-strip-title">
+          <div className="page-shell species-quick-strip__inner">
+            <div className="species-quick-strip__head">
+              <p className="eyebrow"><span className="eyebrow__line" /> {home.speciesStripEyebrow || 'Guías por especie en Tucumán'}</p>
+              <h2 id="species-strip-title">
+                {home.speciesStripTitlePrefix || 'Buscá por'} <em>{home.speciesStripTitleEmphasis || 'especie.'}</em>
+              </h2>
+            </div>
+            <div className="species-quick-strip__links">
+              {SPECIES_SEO_PAGES.map((species) => (
+                <a className="species-pill" key={species.slug} href={`/${species.slug}.html`}>
+                  <strong>{species.shortName}</strong>
+                  <span>{species.scientificName}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {sections.showDirectory !== false && directoryCards.length > 0 && (
+        <section className="home-directory section-pad" aria-labelledby="directory-title">
+          <div className="page-shell">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow"><span className="eyebrow__line" /> {home.directoryEyebrow || 'Recorré el vivero'}</p>
+                <h2 id="directory-title">
+                  {home.directoryTitlePrefix || 'Todo lo que necesitás para'} <em>{home.directoryTitleEmphasis || 'elegir y cuidar.'}</em>
+                </h2>
+              </div>
+              <p className="section-heading__aside">
+                {home.directoryAside || 'Catálogo con stock actualizado, fotos reales sin filtros, guía ilustrada adaptada al clima tucumano y juegos gratis.'}
+              </p>
+            </div>
+
+            <div className="home-directory__grid">
+              {directoryCards.map((item, idx) => (
+                <a className="directory-card" key={`${idx}-${item.href}`} href={item.href}>
+                  <span className="directory-card__index" aria-hidden="true">{String(idx + 1).padStart(2, '0')} · SECCIÓN</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                  <span className="directory-card__cta">{item.cta} <span aria-hidden="true">→</span></span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }

@@ -26,6 +26,7 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
   const googleAvailable = enabled && providers.includes('google');
   const facebookAvailable = enabled && providers.includes('facebook');
   const hasUnavailableItems = items.some((item) => item.stockStatus === 'unavailable');
+  const cartCopy = settings.cart || {};
 
   useEffect(() => {
     setOrderNotice('');
@@ -162,15 +163,18 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
       <button className="cart-layer__scrim" type="button" onClick={onClose} aria-label="Cerrar pedido" tabIndex={-1} />
       <aside ref={drawerRef} className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabIndex={-1}>
         <div className="cart-drawer__header">
-          <div><p className="eyebrow"><span className="eyebrow__line" /> Tu selección</p><h2 id="cart-title">Mi pedido</h2></div>
+          <div>
+            <p className="eyebrow"><span className="eyebrow__line" /> {cartCopy.eyebrow || 'Tu selección'}</p>
+            <h2 id="cart-title">{cartCopy.title || 'Mi pedido'}</h2>
+          </div>
           <button className="icon-button" type="button" onClick={onClose} aria-label="Cerrar pedido">×</button>
         </div>
 
         {items.length === 0 ? (
           <div className="cart-empty">
             <span className="cart-empty__icon" aria-hidden="true">✳</span>
-            <h3>Tu pedido está vacío</h3>
-            <p>Explorá el catálogo y agregá las plantas que te interesen.</p>
+            <h3>{cartCopy.emptyTitle || 'Tu pedido está vacío'}</h3>
+            <p>{cartCopy.emptyBody || 'Explorá el catálogo y sumá las plantas que te interesen para consultar por WhatsApp.'}</p>
             <button ref={emptyStateActionRef} className="button button--dark" type="button" onClick={onClose}>Volver al catálogo</button>
           </div>
         ) : (
@@ -214,12 +218,12 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
                         ? 'Cuenta con correo'
                         : isSignedIn
                           ? 'Registrado con Google'
-                          : 'Sin cuenta iniciada'}
+                          : 'Compra sin registro'}
                   </strong>
                   <small>
                     {isSignedIn
                       ? (userEmail || 'Cuenta activa para tu pedido')
-                      : 'Se informará automáticamente en tu mensaje de WhatsApp.'}
+                      : 'Podés consultar igual sin crear cuenta.'}
                   </small>
                 </div>
                 {!isSignedIn && (googleAvailable || facebookAvailable) && (
@@ -261,7 +265,10 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
                 />
               </label>
               <div><span>Total de referencia</span><strong>{formatPrice(total)}</strong></div>
-              <p>Se envía a WhatsApp tu nombre, el estado de tu cuenta Google y el detalle para confirmar stock y entrega.</p>
+              <div className="cart-trust-badge">
+                {cartCopy.noOnlineChargeBadge || 'Sin cobro en la web · Pagás al coordinar entrega'}
+              </div>
+              <p>{cartCopy.checkoutNote || 'Al enviar se abre WhatsApp con el detalle de tus plantas y tu nombre para confirmar stock y entrega.'}</p>
               <a
                 className="button button--dark button--full"
                 href={whatsappUrl}
@@ -269,7 +276,7 @@ export default function CartDrawer({ isOpen, items, onClose, onQuantityChange, o
                 rel="noopener noreferrer"
                 onClick={handleWhatsAppCheckout}
               >
-                Enviar consulta por WhatsApp <span aria-hidden="true">↗</span>
+                {cartCopy.checkoutCtaLabel || 'Enviar consulta por WhatsApp'} <span aria-hidden="true">↗</span>
               </a>
               {orderNotice && <p className="cart-order-notice" role="status">{orderNotice}</p>}
               <button

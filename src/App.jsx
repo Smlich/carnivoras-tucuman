@@ -6,10 +6,10 @@ import StoreLayout from './components/StoreLayout';
 export default function App() {
   return (
     <StoreLayout currentPage="inicio">
-      {({ products, onAdd }) => (
+      {({ products, cartQuantities, onAdd }) => (
         <>
           <HeroSection />
-          <HomeHighlights products={products} onAdd={onAdd} />
+          <HomeHighlights products={products} cartQuantities={cartQuantities} onAdd={onAdd} />
           <ContactSection />
         </>
       )}

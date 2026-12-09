@@ -8,7 +8,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 import { getSpeciesBySlug, matchProductsForSpecies, SPECIES_SEO_PAGES } from '../data/species-seo';
 import { createContactUrl } from '../utils/whatsapp';
 
-function SpeciesContent({ slug, products, onAdd }) {
+function SpeciesContent({ slug, products, cartQuantities = {}, onAdd }) {
   const { settings } = useSiteContent();
   const species = getSpeciesBySlug(slug);
   const matchingProducts = matchProductsForSpecies(products, species);
@@ -49,10 +49,12 @@ function SpeciesContent({ slug, products, onAdd }) {
           {matchingProducts.length > 0 ? (
             <>
               <div className="product-grid">
-                {matchingProducts.map((product) => (
+                {matchingProducts.map((product, index) => (
                   <ProductCard
                     key={product.id}
                     product={product}
+                    index={index}
+                    quantityInCart={cartQuantities[product.id] || 0}
                     onAdd={onAdd}
                     onInspect={(item) => {
                       setAddedProductId(null);
@@ -195,7 +197,9 @@ function SpeciesContent({ slug, products, onAdd }) {
 export default function SpeciesLandingPage({ slug }) {
   return (
     <StoreLayout currentPage="catalogo">
-      {({ products, onAdd }) => <SpeciesContent slug={slug} products={products} onAdd={onAdd} />}
+      {({ products, cartQuantities, onAdd }) => (
+        <SpeciesContent slug={slug} products={products} cartQuantities={cartQuantities} onAdd={onAdd} />
+      )}
     </StoreLayout>
   );
 }

@@ -76,17 +76,19 @@ export default function CatalogRecommender({ products = [], onAdd }) {
     settings,
   );
 
+  const catalogCopy = settings.pages?.catalogo || {};
+
   return (
-    <section className="catalog-ai-section" aria-labelledby="recommender-title">
+    <section className="catalog-ai-section" id="asesor-catalogo" aria-labelledby="recommender-title">
       <div className="page-shell">
         <div className="catalog-ai-card">
           <div className="catalog-ai-card__head">
             <div>
-              <p className="eyebrow"><span className="eyebrow__line" /> Asesor inteligente del vivero</p>
-              <h2 id="recommender-title">¿No sabés cuál elegir? Te recomendamos según tu espacio.</h2>
+              <p className="eyebrow"><span className="eyebrow__line" /> {catalogCopy.recommenderEyebrow || 'Asesor inteligente del vivero'}</p>
+              <h2 id="recommender-title">{catalogCopy.recommenderTitle || '¿No sabés cuál elegir? Te recomendamos según tu espacio.'}</h2>
             </div>
             <p className="catalog-ai-card__lead">
-              Contanos cuánta luz tenés en tu patio, balcón o ventana y qué buscás. Comparamos solo ejemplares disponibles de hoy.
+              {catalogCopy.recommenderLead || 'Contanos cuánta luz tenés en tu patio, balcón o ventana y qué buscás. Comparamos solo ejemplares disponibles de hoy.'}
             </p>
           </div>
 

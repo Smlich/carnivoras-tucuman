@@ -6,6 +6,7 @@ import {
   defaultAdminProducts,
   defaultGalleryItems,
   defaultSiteSettings,
+  mergeSiteSettings,
 } from '../../src/data/site-defaults.js';
 import { normalizeSearchText } from '../../src/utils/normalize-text.js';
 import {
@@ -465,7 +466,7 @@ async function upsertRegisteredUser(store, profile) {
 
 async function loadMergedSettings(store) {
   const stored = await readJsonBlob(store, KEYS.settings, null);
-  return stored && typeof stored === 'object' ? { ...defaultSiteSettings, ...stored } : defaultSiteSettings;
+  return mergeSiteSettings(stored);
 }
 
 async function loadProducts(store) {

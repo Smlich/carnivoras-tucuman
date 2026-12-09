@@ -20,7 +20,7 @@ function getGenusKey(label) {
 }
 
 export default function GallerySection({ defaultExpanded = false, showHeading = true }) {
-  const { gallery: galleryItems } = useSiteContent();
+  const { gallery: galleryItems, settings } = useSiteContent();
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [activeIndex, setActiveIndex] = useState(null);
   const dialogRef = useRef(null);
@@ -113,7 +113,9 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
             <span aria-hidden="true">{isExpanded ? '↑' : '↓'}</span>
           </button>
         )}
-        <p className="gallery-section__note">Las fotos muestran ejemplares de nuestro vivero; la disponibilidad puede cambiar. Consultá el catálogo antes de armar tu pedido.</p>
+        <p className="gallery-section__note">
+          {settings.pages?.vivero?.galleryNote || 'Las fotos muestran ejemplares reales de nuestro vivero; la disponibilidad cambia por temporada. Consultá el catálogo vigente antes de armar tu pedido.'}
+        </p>
       </div>
 
       <dialog

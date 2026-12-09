@@ -7,6 +7,7 @@ import {
   defaultAdminProducts,
   defaultGalleryItems,
   defaultSiteSettings,
+  mergeSiteSettings,
 } from '../../../src/data/site-defaults.js';
 import {
   buildAdminCookie,
@@ -461,7 +462,7 @@ export function createAdminRouter({ auth = null, appEnv = env, fetchImpl = globa
     if (!isDatabaseConnected()) return response.status(200).json({ data: defaultSiteSettings });
     const doc = await SiteSettings.findOne({ key: 'main' }).lean();
     return response.status(200).json({
-      data: doc?.settings ? { ...defaultSiteSettings, ...doc.settings } : defaultSiteSettings,
+      data: mergeSiteSettings(doc?.settings),
     });
   });
 

@@ -1,0 +1,604 @@
+import { useEffect, useState } from 'react';
+import { useSiteContent } from '../../context/SiteContentContext';
+import { THEME_PRESETS, defaultSiteSettings, mergeSiteSettings } from '../../data/site-defaults';
+import { saveAdminSettings } from '../../services/admin-api';
+import './admin-live-customizer.css';
+
+const TABS = [
+  { id: 'page', label: 'Esta página' },
+  { id: 'theme', label: 'Estética' },
+  { id: 'global', label: 'Negocio' },
+  { id: 'admin', label: 'Panel' },
+];
+
+const COLOR_FIELDS = [
+  ['primaryDark', 'Fondo oscuro'],
+  ['primaryCanopy', 'Canopy / Tarjeta oscura'],
+  ['accentLime', 'Acento lima / CTA'],
+  ['accentPrimary', 'Verde principal'],
+  ['accentCrimson', 'Acento carmesí'],
+  ['paperBg', 'Papel de fondo'],
+  ['surfaceBg', 'Fondo de tarjetas'],
+  ['inkColor', 'Texto principal'],
+];
+
+export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
+  const { savedSettings, gallery, setPreviewSettings, clearPreviewSettings, reloadSiteData } = useSiteContent();
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('page');
+  const [draft, setDraft] = useState(() => mergeSiteSettings(savedSettings));
+  const [status, setStatus] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setDraft(mergeSiteSettings(savedSettings));
+    }
+  }, [isOpen, savedSettings]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    function onKeyDown(event) {
+      if (event.key === 'Escape') {
+        handleDiscard();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
+  function updateDraft(updater) {
+    setDraft((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      const merged = mergeSiteSettings(next);
+      setPreviewSettings(merged);
+      return merged;
+    });
+    setStatus(null);
+  }
+
+  function applyThemePreset(presetKey) {
+    const preset = THEME_PRESETS[presetKey];
+    if (!preset) return;
+    updateDraft((prev) => ({
+      ...prev,
+      theme: {
+        ...prev.theme,
+        preset: presetKey,
+        primaryDark: preset.primaryDark,
+        primaryCanopy: preset.primaryCanopy,
+        accentLime: preset.accentLime,
+        accentPrimary: preset.accentPrimary,
+        accentCrimson: preset.accentCrimson,
+        paperBg: preset.paperBg,
+        surfaceBg: preset.surfaceBg,
+        inkColor: preset.inkColor,
+      },
+    }));
+  }
+
+  function handleDiscard() {
+    setDraft(mergeSiteSettings(savedSettings));
+    clearPreviewSettings();
+    setStatus(null);
+    setIsOpen(false);
+  }
+
+  async function handleSave() {
+    setIsSaving(true);
+    setStatus(null);
+    try {
+      const cleanAnnouncements = (draft.announcementItems || []).map((item) => String(item).trim()).filter(Boolean);
+      const payload = {
+        ...draft,
+        announcementItems: cleanAnnouncements.length > 0 ? cleanAnnouncements : ['Vivero botánico · ' + draft.city],
+      };
+      await saveAdminSettings(payload);
+      clearPreviewSettings();
+      await reloadSiteData();
+      setStatus({ type: 'success', text: 'Cambios guardados y publicados en vivo.' });
+    } catch (error) {
+      setStatus({ type: 'error', text: error.message || 'No se pudieron guardar los cambios.' });
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  function restoreThemeDefaults() {
+    updateDraft((prev) => ({ ...prev, theme: { ...defaultSiteSettings.theme } }));
+  }
+
+  function restoreAllDefaults() {
+    updateDraft(() => mergeSiteSettings(defaultSiteSettings));
+  }
+
+  const pageLabelMap = {
+    inicio: 'Inicio',
+    catalogo: 'Catálogo',
+    vivero: 'Vivero',
+    juegos: 'Juegos',
+    contacto: 'Contacto',
+  };
+
+  return (
+    <>
+      {!isOpen && (
+        <button
+          type="button"
+          className="live-customizer-fab"
+          onClick={() => setIsOpen(true)}
+          aria-label="Abrir personalizador en vivo del sitio"
+        >
+          <span aria-hidden="true">✎</span>
+          <span>Personalizar</span>
+        </button>
+      )}
+
+      {isOpen && (
+        <aside
+          className="live-customizer-drawer"
+          role="dialog"
+          aria-modal="false"
+          aria-label="Personalizar el sitio en vivo"
+        >
+          <header className="live-customizer-drawer__head">
+            <div>
+              <strong>Personalizar en vivo</strong>
+              <small>Vista previa inmediata · Página: {pageLabelMap[currentPage] || currentPage}</small>
+            </div>
+            <button type="button" className="live-customizer-close" onClick={handleDiscard} aria-label="Cerrar personalizador">
+              ×
+            </button>
+          </header>
+
+          <div className="live-customizer-tabs" role="tablist">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                className={'live-customizer-tab' + (activeTab === tab.id ? ' is-active' : '')}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="live-customizer-body">
+            {activeTab === 'page' && (
+              <>
+                {currentPage === 'inicio' && (
+                  <>
+                    <div className="live-customizer-group">
+                      <h3>Portada (Hero)</h3>
+                      <label className="live-customizer-field">
+                        <span>Etiqueta superior</span>
+                        <input type="text" value={draft.heroEyebrow} onChange={(e) => updateDraft((p) => ({ ...p, heroEyebrow: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Titular · inicio</span>
+                        <input type="text" value={draft.heroTitlePrefix} onChange={(e) => updateDraft((p) => ({ ...p, heroTitlePrefix: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Palabra destacada</span>
+                        <input type="text" value={draft.heroTitleEmphasis} onChange={(e) => updateDraft((p) => ({ ...p, heroTitleEmphasis: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Titular · cierre</span>
+                        <input type="text" value={draft.heroTitleSuffix} onChange={(e) => updateDraft((p) => ({ ...p, heroTitleSuffix: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Eslogan principal</span>
+                        <textarea rows="2" value={draft.heroLead} onChange={(e) => updateDraft((p) => ({ ...p, heroLead: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Botón catálogo</span>
+                        <input type="text" value={draft.heroPrimaryCtaLabel} onChange={(e) => updateDraft((p) => ({ ...p, heroPrimaryCtaLabel: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Botón cuidados</span>
+                        <input type="text" value={draft.heroSecondaryCtaLabel} onChange={(e) => updateDraft((p) => ({ ...p, heroSecondaryCtaLabel: e.target.value }))} />
+                      </label>
+                    </div>
+
+                    <div className="live-customizer-group">
+                      <h3>Foto principal y lámina</h3>
+                      <label className="live-customizer-field">
+                        <span>Elegir foto del álbum</span>
+                        <select
+                          value={gallery.some((g) => g.src === draft.heroImage) ? draft.heroImage : '__custom'}
+                          onChange={(e) => {
+                            if (e.target.value === '__custom') return;
+                            const chosen = gallery.find((g) => g.src === e.target.value);
+                            updateDraft((p) => ({
+                              ...p,
+                              heroImage: e.target.value,
+                              heroImageAlt: chosen?.alt || p.heroImageAlt,
+                              heroPlateCaption: chosen?.title ? `${chosen.title} · Vivero Tucumán` : p.heroPlateCaption,
+                            }));
+                          }}
+                        >
+                          {gallery.map((g) => (
+                            <option key={g.id} value={g.src}>{g.label} — {g.title}</option>
+                          ))}
+                          {!gallery.some((g) => g.src === draft.heroImage) && (
+                            <option value="__custom">URL personalizada</option>
+                          )}
+                        </select>
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>URL de la imagen</span>
+                        <input type="text" value={draft.heroImage} onChange={(e) => updateDraft((p) => ({ ...p, heroImage: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Código de lámina</span>
+                        <input type="text" value={draft.heroPlateCode} onChange={(e) => updateDraft((p) => ({ ...p, heroPlateCode: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Pie de foto</span>
+                        <input type="text" value={draft.heroPlateCaption} onChange={(e) => updateDraft((p) => ({ ...p, heroPlateCaption: e.target.value }))} />
+                      </label>
+                    </div>
+
+                    <div className="live-customizer-group">
+                      <h3>Contador y Destacadas</h3>
+                      <label className="live-customizer-check">
+                        <input type="checkbox" checked={Boolean(draft.priceFreezeEnabled)} onChange={(e) => updateDraft((p) => ({ ...p, priceFreezeEnabled: e.target.checked }))} />
+                        <span>Mostrar contador de precios congelados</span>
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Insignia del contador</span>
+                        <input type="text" value={draft.priceFreezeTag} onChange={(e) => updateDraft((p) => ({ ...p, priceFreezeTag: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Descripción del contador</span>
+                        <input type="text" value={draft.priceFreezeLabel} onChange={(e) => updateDraft((p) => ({ ...p, priceFreezeLabel: e.target.value }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Título sección destacadas</span>
+                        <input type="text" value={draft.home.featuredTitlePrefix} onChange={(e) => updateDraft((p) => ({ ...p, home: { ...p.home, featuredTitlePrefix: e.target.value } }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Énfasis destacadas</span>
+                        <input type="text" value={draft.home.featuredTitleEmphasis} onChange={(e) => updateDraft((p) => ({ ...p, home: { ...p.home, featuredTitleEmphasis: e.target.value } }))} />
+                      </label>
+                      <label className="live-customizer-field">
+                        <span>Bajada destacadas</span>
+                        <textarea rows="2" value={draft.home.featuredAside} onChange={(e) => updateDraft((p) => ({ ...p, home: { ...p.home, featuredAside: e.target.value } }))} />
+                      </label>
+                    </div>
+
+                    <div className="live-customizer-group">
+                      <h3>Cómo comprar en 3 pasos</h3>
+                      <label className="live-customizer-check">
+                        <input type="checkbox" checked={draft.sections.showHowToBuy} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showHowToBuy: e.target.checked } }))} />
+                        <span>Mostrar sección «Cómo comprar»</span>
+                      </label>
+                      {draft.home.howToBuySteps.map((step, idx) => (
+                        <div className="live-customizer-subcard" key={idx}>
+                          <label className="live-customizer-field">
+                            <span>Paso {idx + 1} · Título</span>
+                            <input
+                              type="text"
+                              value={step.title}
+                              onChange={(e) => updateDraft((p) => {
+                                const steps = [...p.home.howToBuySteps];
+                                steps[idx] = { ...steps[idx], title: e.target.value };
+                                return { ...p, home: { ...p.home, howToBuySteps: steps } };
+                              })}
+                            />
+                          </label>
+                          <label className="live-customizer-field">
+                            <span>Paso {idx + 1} · Descripción</span>
+                            <textarea
+                              rows="2"
+                              value={step.description}
+                              onChange={(e) => updateDraft((p) => {
+                                const steps = [...p.home.howToBuySteps];
+                                steps[idx] = { ...steps[idx], description: e.target.value };
+                                return { ...p, home: { ...p.home, howToBuySteps: steps } };
+                              })}
+                            />
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {currentPage === 'catalogo' && (
+                  <div className="live-customizer-group">
+                    <h3>Página Catálogo</h3>
+                    <label className="live-customizer-field">
+                      <span>Eyebrow</span>
+                      <input type="text" value={draft.pages.catalogo.eyebrow} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, catalogo: { ...p.pages.catalogo, eyebrow: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Título inicio</span>
+                      <input type="text" value={draft.pages.catalogo.titlePrefix} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, catalogo: { ...p.pages.catalogo, titlePrefix: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Título énfasis</span>
+                      <input type="text" value={draft.pages.catalogo.titleEmphasis} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, catalogo: { ...p.pages.catalogo, titleEmphasis: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Bajada (precios congelados)</span>
+                      <textarea rows="2" value={draft.pages.catalogo.leadFrozen} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, catalogo: { ...p.pages.catalogo, leadFrozen: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Nota de precios</span>
+                      <input type="text" value={draft.pages.catalogo.notePrefix} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, catalogo: { ...p.pages.catalogo, notePrefix: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-check">
+                      <input type="checkbox" checked={draft.sections.showCatalogRecommender} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showCatalogRecommender: e.target.checked } }))} />
+                      <span>Mostrar Asesor inteligente IA</span>
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Título del asesor</span>
+                      <input type="text" value={draft.pages.catalogo.recommenderTitle} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, catalogo: { ...p.pages.catalogo, recommenderTitle: e.target.value } } }))} />
+                    </label>
+                  </div>
+                )}
+
+                {currentPage === 'vivero' && (
+                  <div className="live-customizer-group">
+                    <h3>Página Álbum del Vivero</h3>
+                    <label className="live-customizer-field">
+                      <span>Eyebrow</span>
+                      <input type="text" value={draft.pages.vivero.eyebrow} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, vivero: { ...p.pages.vivero, eyebrow: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Título inicio</span>
+                      <input type="text" value={draft.pages.vivero.titlePrefix} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, vivero: { ...p.pages.vivero, titlePrefix: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Título énfasis</span>
+                      <input type="text" value={draft.pages.vivero.titleEmphasis} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, vivero: { ...p.pages.vivero, titleEmphasis: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Bajada</span>
+                      <textarea rows="2" value={draft.pages.vivero.lead} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, vivero: { ...p.pages.vivero, lead: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Nota al pie del álbum</span>
+                      <textarea rows="2" value={draft.pages.vivero.galleryNote} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, vivero: { ...p.pages.vivero, galleryNote: e.target.value } } }))} />
+                    </label>
+                  </div>
+                )}
+
+                {currentPage === 'juegos' && (
+                  <div className="live-customizer-group">
+                    <h3>Página Juegos</h3>
+                    <label className="live-customizer-field">
+                      <span>Eyebrow</span>
+                      <input type="text" value={draft.pages.juegos.eyebrow} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, juegos: { ...p.pages.juegos, eyebrow: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Título inicio</span>
+                      <input type="text" value={draft.pages.juegos.titlePrefix} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, juegos: { ...p.pages.juegos, titlePrefix: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Título énfasis</span>
+                      <input type="text" value={draft.pages.juegos.titleEmphasis} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, juegos: { ...p.pages.juegos, titleEmphasis: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Bajada</span>
+                      <textarea rows="2" value={draft.pages.juegos.lead} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, juegos: { ...p.pages.juegos, lead: e.target.value } } }))} />
+                    </label>
+                  </div>
+                )}
+
+                {currentPage === 'contacto' && (
+                  <div className="live-customizer-group">
+                    <h3>Página Contacto</h3>
+                    <label className="live-customizer-field">
+                      <span>Título portada</span>
+                      <input type="text" value={draft.pages.contacto.titlePrefix} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, contacto: { ...p.pages.contacto, titlePrefix: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Énfasis portada</span>
+                      <input type="text" value={draft.pages.contacto.titleEmphasis} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, contacto: { ...p.pages.contacto, titleEmphasis: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Texto tarjeta WhatsApp</span>
+                      <textarea rows="2" value={draft.pages.contacto.cardBody} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, contacto: { ...p.pages.contacto, cardBody: e.target.value } } }))} />
+                    </label>
+                    <label className="live-customizer-field">
+                      <span>Botón WhatsApp</span>
+                      <input type="text" value={draft.pages.contacto.cardCtaLabel} onChange={(e) => updateDraft((p) => ({ ...p, pages: { ...p.pages, contacto: { ...p.pages.contacto, cardCtaLabel: e.target.value } } }))} />
+                    </label>
+                  </div>
+                )}
+              </>
+            )}
+
+            {activeTab === 'theme' && (
+              <>
+                <div className="live-customizer-group">
+                  <h3>Paletas botánicas</h3>
+                  <div className="live-customizer-presets">
+                    {Object.entries(THEME_PRESETS).map(([key, preset]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={'live-customizer-preset' + (draft.theme.preset === key ? ' is-active' : '')}
+                        onClick={() => applyThemePreset(key)}
+                      >
+                        <strong>{preset.label}</strong>
+                        <div className="live-customizer-swatches" aria-hidden="true">
+                          <span style={{ background: preset.primaryDark }} />
+                          <span style={{ background: preset.accentLime }} />
+                          <span style={{ background: preset.accentPrimary }} />
+                          <span style={{ background: preset.paperBg }} />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="live-customizer-group">
+                  <h3>Colores individuales</h3>
+                  <div className="live-customizer-colors">
+                    {COLOR_FIELDS.map(([key, label]) => (
+                      <label className="live-customizer-color" key={key}>
+                        <span>{label}</span>
+                        <input
+                          type="color"
+                          value={draft.theme[key]}
+                          onChange={(e) => updateDraft((p) => ({
+                            ...p,
+                            theme: { ...p.theme, preset: 'custom', [key]: e.target.value },
+                          }))}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="live-customizer-group">
+                  <h3>Botones y espaciado</h3>
+                  <label className="live-customizer-field">
+                    <span>Estilo de botones</span>
+                    <select
+                      value={draft.theme.buttonRadius}
+                      onChange={(e) => updateDraft((p) => ({ ...p, theme: { ...p.theme, buttonRadius: e.target.value } }))}
+                    >
+                      <option value="pill">Redondeado completo (Pill)</option>
+                      <option value="rounded">Suave (12px)</option>
+                      <option value="sharp">Editorial recto (4px)</option>
+                    </select>
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Densidad de secciones</span>
+                    <select
+                      value={draft.theme.density}
+                      onChange={(e) => updateDraft((p) => ({ ...p, theme: { ...p.theme, density: e.target.value } }))}
+                    >
+                      <option value="compact">Compacta</option>
+                      <option value="comfortable">Equilibrada (recomendada)</option>
+                      <option value="spacious">Amplia</option>
+                    </select>
+                  </label>
+                  <button type="button" className="live-customizer-btn-secondary" onClick={restoreThemeDefaults}>
+                    Restaurar estética original
+                  </button>
+                </div>
+              </>
+            )}
+
+            {activeTab === 'global' && (
+              <>
+                <div className="live-customizer-group">
+                  <h3>Marca y Contacto</h3>
+                  <label className="live-customizer-field">
+                    <span>Nombre visible</span>
+                    <input type="text" value={draft.storeName} onChange={(e) => updateDraft((p) => ({ ...p, storeName: e.target.value }))} />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Subtítulo del logo</span>
+                    <input type="text" value={draft.brandSubtitle} onChange={(e) => updateDraft((p) => ({ ...p, brandSubtitle: e.target.value }))} />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>WhatsApp (dígitos)</span>
+                    <input type="text" value={draft.whatsappNumber} onChange={(e) => updateDraft((p) => ({ ...p, whatsappNumber: e.target.value }))} />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Teléfono visible</span>
+                    <input type="text" value={draft.whatsappDisplay} onChange={(e) => updateDraft((p) => ({ ...p, whatsappDisplay: e.target.value }))} />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Etiqueta botón flotante WhatsApp</span>
+                    <input type="text" value={draft.floatingWhatsAppLabel} onChange={(e) => updateDraft((p) => ({ ...p, floatingWhatsAppLabel: e.target.value }))} />
+                  </label>
+                </div>
+
+                <div className="live-customizer-group">
+                  <h3>Barra superior y Visibilidad</h3>
+                  <label className="live-customizer-check">
+                    <input type="checkbox" checked={draft.sections.showAnnouncementBar} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showAnnouncementBar: e.target.checked } }))} />
+                    <span>Mostrar barra superior de avisos</span>
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Avisos (uno por línea)</span>
+                    <textarea
+                      rows="3"
+                      value={(draft.announcementItems || []).join('\n')}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        announcementItems: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
+                      }))}
+                    />
+                  </label>
+                  <label className="live-customizer-check">
+                    <input type="checkbox" checked={draft.sections.floatingWhatsAppEnabled} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, floatingWhatsAppEnabled: e.target.checked } }))} />
+                    <span>Mostrar botón flotante de WhatsApp</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input type="checkbox" checked={draft.sections.showHeroProof} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showHeroProof: e.target.checked } }))} />
+                    <span>Mostrar sello de confianza en portada</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input type="checkbox" checked={draft.sections.showSpeciesStrip} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showSpeciesStrip: e.target.checked } }))} />
+                    <span>Mostrar franja «Buscá por especie»</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input type="checkbox" checked={draft.sections.showDirectory} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showDirectory: e.target.checked } }))} />
+                    <span>Mostrar tarjetas de recorrido del vivero</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input type="checkbox" checked={draft.sections.showVisitCounter} onChange={(e) => updateDraft((p) => ({ ...p, sections: { ...p.sections, showVisitCounter: e.target.checked } }))} />
+                    <span>Mostrar contador de visitas en el pie</span>
+                  </label>
+                </div>
+
+                <div className="live-customizer-group">
+                  <h3>Menú, Carrito y Pie</h3>
+                  <label className="live-customizer-field">
+                    <span>Texto «Sin cobro en la web» del carrito</span>
+                    <input type="text" value={draft.cart.noOnlineChargeBadge} onChange={(e) => updateDraft((p) => ({ ...p, cart: { ...p.cart, noOnlineChargeBadge: e.target.value } }))} />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Frase del pie de página</span>
+                    <textarea rows="2" value={draft.footer.tagline} onChange={(e) => updateDraft((p) => ({ ...p, footer: { ...p.footer, tagline: e.target.value } }))} />
+                  </label>
+                </div>
+              </>
+            )}
+
+            {activeTab === 'admin' && (
+              <div className="live-customizer-group">
+                <h3>Panel completo de administración</h3>
+                <p style={{ margin: 0, fontSize: '12.5px', color: '#3c594b' }}>
+                  Para cargar nuevas plantas, cambiar precios, subir fotos al álbum o gestionar pedidos y el juego, abrí el panel completo:
+                </p>
+                <div className="live-customizer-links">
+                  <a href="/admin.html">Abrir Panel Admin completo ↗</a>
+                  <button type="button" className="live-customizer-btn-secondary" onClick={restoreAllDefaults}>
+                    Restaurar textos y estética predeterminados
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {status && (
+            <div className={'live-customizer-status is-' + status.type} role="status">
+              {status.text}
+            </div>
+          )}
+
+          <footer className="live-customizer-foot">
+            <button type="button" className="live-customizer-save" disabled={isSaving} onClick={handleSave}>
+              {isSaving ? 'Publicando…' : 'Guardar y publicar'}
+            </button>
+            <button type="button" className="live-customizer-btn-secondary" onClick={handleDiscard}>
+              Descartar
+            </button>
+          </footer>
+        </aside>
+      )}
+    </>
+  );
+}
