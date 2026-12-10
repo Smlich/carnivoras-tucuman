@@ -69,7 +69,7 @@ test('buildCatalogCollectionJsonLd y buildLlmsTxt reflejan el catálogo base y e
   const catalogJson = buildCatalogCollectionJsonLd(products, 'https://carnivorastucuman.com.ar');
   assert.equal(catalogJson['@type'], 'CollectionPage');
   assert.equal(catalogJson.mainEntity.numberOfItems, products.length);
-  assert.equal(catalogJson.mainEntity.itemListElement[0].item.offers.priceCurrency, 'ARS');
+  assert.equal(catalogJson.mainEntity.itemListElement[0].item['@type'], 'Thing');
 
   const llms = buildLlmsTxt('https://carnivorastucuman.com.ar', products, SPECIES_SEO_PAGES);
   assert.ok(llms.includes('# Carnívoras Tucumán'));

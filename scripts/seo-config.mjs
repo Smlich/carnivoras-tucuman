@@ -65,27 +65,12 @@ function toAbsoluteUrl(pathOrUrl, baseUrl) {
   return `${baseUrl}${value.startsWith('/') ? value : `/${value}`}`;
 }
 
-function buildProductSchemaItem(product, baseUrl, targetPageUrl) {
-  const isAvailable = product?.stockStatus !== 'unavailable';
+function buildCatalogListItem(product, baseUrl) {
   return {
-    '@type': 'Product',
+    '@type': 'Thing',
     name: product.name,
     description: product.description,
     image: toAbsoluteUrl(product.image, baseUrl),
-    brand: {
-      '@type': 'Brand',
-      name: 'Carnívoras Tucumán',
-    },
-    category: product.categoryLabel || product.species || 'Plantas carnívoras',
-    offers: {
-      '@type': 'Offer',
-      priceCurrency: 'ARS',
-      price: Number(product.price) || 0,
-      itemCondition: 'https://schema.org/NewCondition',
-      availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: targetPageUrl,
-      seller: { '@type': 'Organization', name: 'Carnívoras Tucumán' },
-    },
   };
 }
 
@@ -107,7 +92,7 @@ export function buildCatalogCollectionJsonLd(products, siteUrl) {
       itemListElement: list.map((product, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        item: buildProductSchemaItem(product, baseUrl, catalogUrl),
+        item: buildCatalogListItem(product, baseUrl),
       })),
     },
   };
@@ -143,7 +128,7 @@ export function buildSpeciesJsonLdScripts(species, matchingProducts, siteUrl) {
           itemListElement: list.map((product, index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            item: buildProductSchemaItem(product, baseUrl, pageUrl),
+            item: buildCatalogListItem(product, baseUrl),
           })),
         },
       }
