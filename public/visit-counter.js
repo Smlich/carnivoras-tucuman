@@ -161,12 +161,13 @@ function waitUntilPageVisible() {
   });
 }
 
-async function syncCounter(element) {
-  const stored = readStoredState();
-  if (stored !== null) {
-    renderCounter(element, stored.count, 'sincronizando visitas…', 'cached', { animate: false });
-  }
+// Una sola consulta por carga de página, compartida por todos los contadores.
+// React reemplaza el footer prerenderizado, así que el elemento puede cambiar
+// después de que arrancó la consulta: cada elemento nuevo reutiliza el resultado.
+let sharedLoad = null;
+let lastSummary = null;
 
+async function loadSummary(element) {
   const readOnlyClient = isAutomatedClient();
   if (!readOnlyClient) {
     await waitUntilPageVisible();
@@ -191,13 +192,38 @@ async function syncCounter(element) {
       cachedAt: nowMs,
     });
 
-    renderCounter(element, summary.count, formatLiveCaption(summary), 'live', { animate: true });
+    return { summary, freshStored };
   } catch {
-    if (freshStored !== null) {
-      renderCounter(element, freshStored.count, 'último registro guardado', 'cached', { animate: false });
-    } else {
-      renderCounter(element, null, 'contador temporalmente no disponible', 'offline', { animate: false });
-    }
+    return { summary: null, freshStored };
+  }
+}
+
+async function syncCounter(element) {
+  if (lastSummary) {
+    renderCounter(element, lastSummary.count, formatLiveCaption(lastSummary), 'live', { animate: false });
+    return;
+  }
+
+  const stored = readStoredState();
+  if (stored !== null) {
+    renderCounter(element, stored.count, 'sincronizando visitas…', 'cached', { animate: false });
+  }
+
+  if (!sharedLoad) {
+    sharedLoad = loadSummary(element);
+  }
+  const { summary, freshStored } = await sharedLoad;
+
+  // Si React reemplazó el elemento mientras esperábamos, el nuevo se inicializa solo.
+  if (!element.isConnected) return;
+
+  if (summary) {
+    lastSummary = summary;
+    renderCounter(element, summary.count, formatLiveCaption(summary), 'live', { animate: true });
+  } else if (freshStored !== null) {
+    renderCounter(element, freshStored.count, 'último registro guardado', 'cached', { animate: false });
+  } else {
+    renderCounter(element, null, 'contador temporalmente no disponible', 'offline', { animate: false });
   }
 }
 
@@ -223,7 +249,6 @@ function initializeCounter(element) {
 function initializeCounters() {
   const counters = document.querySelectorAll(COUNTER_SELECTOR);
   counters.forEach(initializeCounter);
-  if (counters.length) observer.disconnect();
 }
 
 window.addEventListener('storage', handleCrossTabStorage);
