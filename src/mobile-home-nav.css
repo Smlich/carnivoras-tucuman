@@ -231,13 +231,14 @@
   }
 
   .hero-stage .hero__visual {
-    width: 100%;
+    width: min(100%, 280px);
+    margin-inline: auto;
     padding: 0;
   }
 
   .hero-stage .hero__plate {
     padding: 10px 10px 8px;
-    border-radius: 20px;
+    border-radius: 36% 36% 18px 18px;
   }
 
   .hero-stage .hero__plate-tick--tl {
@@ -261,13 +262,13 @@
   }
 
   .hero-stage .hero__photo-frame {
-    aspect-ratio: 16 / 9;
-    max-height: 195px;
-    border-radius: 14px;
+    aspect-ratio: 0.84;
+    max-height: none;
+    border-radius: 36% 36% 12px 12px;
   }
 
   .hero-stage .hero__photo {
-    object-position: center 68%;
+    object-position: center 50%;
   }
 
   .hero-stage .hero__plate-caption {
