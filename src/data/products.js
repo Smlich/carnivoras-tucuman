@@ -10,6 +10,7 @@ export const products = [
     image: '/images/catalog/combo-three-plants.jpg',
     imageAlt: 'Combo real de tres plantas carnívoras pequeñas del vivero: Venus, Drosera y Sarracenia.',
     note: 'Tres especies distintas · tamaño pequeño',
+    stockStatus: 'available',
   },
   {
     id: 'combo-tres-medianas',
@@ -22,6 +23,7 @@ export const products = [
     image: '/images/catalog/combo-three-medium.jpg',
     imageAlt: 'Combo real de tres plantas carnívoras medianas del vivero: Drosera capensis, Sarracenia y Venus atrapamoscas.',
     note: 'Tres especies medianas · maceta n.º 6',
+    stockStatus: 'available',
   },
   {
     id: 'sarracenia-pequena',
@@ -34,6 +36,7 @@ export const products = [
     image: '/images/catalog/sarracenia-small.jpg',
     imageAlt: 'Sarracenia pequeña real, cultivada en una maceta de vivero.',
     note: 'Maceta n.º 6 · tamaño pequeño',
+    stockStatus: 'available',
   },
   {
     id: 'sarracenia-adulta',
@@ -45,7 +48,8 @@ export const products = [
     categoryLabel: 'Sarracenia',
     image: '/images/catalog/sarracenia-adult.jpg',
     imageAlt: 'Sarracenia adulta real con trampas tubulares en desarrollo, fotografiada en el vivero.',
-    note: 'Tamaño adulto · trampas en desarrollo',
+    note: 'Última unidad · tamaño adulto · trampas en desarrollo',
+    stockStatus: 'available',
   },
   {
     id: 'sarracenia-grande',
@@ -57,7 +61,8 @@ export const products = [
     categoryLabel: 'Sarracenia',
     image: '/images/catalog/sarracenia-large.jpg',
     imageAlt: 'Sarracenia grande real con trampas de tubos desarrolladas, fotografiada en el vivero.',
-    note: 'Tamaño grande · trampa de tubos',
+    note: 'Última unidad · tamaño grande · trampa de tubos',
+    stockStatus: 'available',
   },
   {
     id: 'drosera-capensis-unidad',
@@ -70,6 +75,7 @@ export const products = [
     image: '/images/catalog/drosera-single.jpg',
     imageAlt: 'Drosera capensis real en maceta, fotografiada en el vivero.',
     note: 'Maceta n.º 6 · venta por unidad',
+    stockStatus: 'available',
   },
   {
     id: 'promo-dos-droseras',
@@ -82,6 +88,7 @@ export const products = [
     image: '/images/catalog/drosera-promo.jpg',
     imageAlt: 'Dos Droseras capensis reales del vivero en su publicación promocional.',
     note: 'Promoción por dos plantas',
+    stockStatus: 'available',
   },
   {
     id: 'venus-pequena',
@@ -94,6 +101,7 @@ export const products = [
     image: '/images/catalog/venus-small.jpg',
     imageAlt: 'Varias Venus atrapamoscas pequeñas reales cultivadas por Carnívoras Tucumán.',
     note: 'Tamaño pequeño · maceta n.º 6',
+    stockStatus: 'available',
   },
   {
     id: 'venus-mediana',
@@ -106,6 +114,7 @@ export const products = [
     image: '/images/catalog/venus-medium.jpg',
     imageAlt: 'Venus atrapamoscas mediana real sostenida en la mano de una persona.',
     note: 'Tamaño mediano · maceta n.º 6',
+    stockStatus: 'available',
   },
   {
     id: 'venus-sawtooth',
@@ -118,6 +127,7 @@ export const products = [
     image: '/images/catalog/venus-sawtooth.jpg',
     imageAlt: 'Venus atrapamoscas cultivar Sawtooth real, mostrando sus dientes en forma de sierra.',
     note: 'Maceta n.º 6 · cultivar de colección',
+    stockStatus: 'available',
   },
   {
     id: 'venus-red-piranha',
@@ -143,5 +153,6 @@ export const products = [
     image: '/images/catalog/venus-bohemian-garnet.jpeg',
     imageAlt: 'Venus atrapamoscas cultivar Bohemian Garnet real, con trampas rojizas.',
     note: 'Maceta n.º 8 · incluye Drosera de regalo',
+    stockStatus: 'available',
   },
 ];
