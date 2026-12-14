@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
@@ -99,6 +99,48 @@ function injectSpeciesJsonLd(siteUrl) {
   }
 }
 
+function inlinePublicStylesheets() {
+  const htmlFiles = readdirSync(distDir).filter((file) => file.endsWith('.html') && !PRIVATE_HTML_FILES.has(file));
+  const stylesheetLinkPattern = /<link\b[^>]*\brel=["']stylesheet["'][^>]*>/gi;
+  const hrefPattern = /\bhref=["'](\/assets\/[^"'?#]+\.css)(?:\?[^"']*)?["']/i;
+  const cssCache = new Map();
+  let inlinedFiles = 0;
+  let inlinedTags = 0;
+
+  for (const fileName of htmlFiles) {
+    const htmlPath = resolve(distDir, fileName);
+    const html = readFileSync(htmlPath, 'utf8');
+    let fileChanged = false;
+
+    const updated = html.replace(stylesheetLinkPattern, (tag) => {
+      const hrefMatch = hrefPattern.exec(tag);
+      if (!hrefMatch) return tag;
+
+      const relAssetPath = hrefMatch[1].replace(/^\/+/, '');
+      let cssContent = cssCache.get(relAssetPath);
+      if (cssContent === undefined) {
+        const cssPath = resolve(distDir, relAssetPath);
+        if (!existsSync(cssPath)) {
+          throw new Error(`No se encontró la hoja de estilos "${relAssetPath}" referenciada en dist/${fileName}.`);
+        }
+        cssContent = readFileSync(cssPath, 'utf8').trim();
+        cssCache.set(relAssetPath, cssContent);
+      }
+
+      fileChanged = true;
+      inlinedTags += 1;
+      return `<style>${cssContent}</style>`;
+    });
+
+    if (fileChanged) {
+      writeFileSync(htmlPath, updated, 'utf8');
+      inlinedFiles += 1;
+    }
+  }
+
+  return { inlinedFiles, inlinedTags };
+}
+
 function validateDistJsonLd() {
   const htmlFiles = readdirSync(distDir).filter((file) => file.endsWith('.html') && !PRIVATE_HTML_FILES.has(file));
   let totalBlocks = 0;
@@ -145,6 +187,9 @@ async function runPostBuildSeo() {
   refreshCatalogJsonLd(siteUrl);
   injectSpeciesJsonLd(siteUrl);
   refreshCareArticleDate(todayIso);
+
+  const { inlinedFiles, inlinedTags } = inlinePublicStylesheets();
+  console.log(`[seo] CSS inlineado en ${inlinedFiles} páginas públicas (${inlinedTags} hojas de estilo).`);
 
   writeFileSync(resolve(distDir, 'sitemap.xml'), buildSitemapXml(siteUrl, todayIso), 'utf8');
   writeFileSync(resolve(distDir, 'robots.txt'), buildRobotsTxt(siteUrl), 'utf8');

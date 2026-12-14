@@ -45,7 +45,7 @@ for (const file of files) {
     await sharp(inputPath)
       .rotate()
       .resize({ width, withoutEnlargement: true })
-      .webp({ quality: 72, effort: 6, smartSubsample: true })
+      .webp({ quality: width <= 680 ? 48 : 72, effort: 6, smartSubsample: true })
       .toFile(webpOutputPath);
 
     const webpBytes = (await stat(webpOutputPath)).size;
@@ -73,7 +73,7 @@ for (const file of guideFiles) {
     await sharp(inputPath)
       .rotate()
       .resize({ width, withoutEnlargement: true })
-      .webp({ quality: 68, effort: 6, smartSubsample: true })
+      .webp({ quality: width <= 680 ? 48 : 68, effort: 6, smartSubsample: true })
       .toFile(webpOutputPath);
 
     const webpBytes = (await stat(webpOutputPath)).size;

@@ -10,7 +10,15 @@ function getStockPill(stockStatus) {
   return { label: 'Consultar stock', modifier: 'is-ask' };
 }
 
-export default function ProductCard({ product, index = 0, quantityInCart = 0, onAdd, onInspect }) {
+export default function ProductCard({
+  product,
+  index = 0,
+  quantityInCart = 0,
+  onAdd,
+  onInspect,
+  imageLoading = 'lazy',
+  imageFetchPriority,
+}) {
   const { settings } = useSiteContent();
   const isOutOfStock = product.stockStatus === 'unavailable';
   const specimenCode = `ESP. ${String((Number.isFinite(index) ? index : 0) + 1).padStart(2, '0')}`;
@@ -37,7 +45,8 @@ export default function ProductCard({ product, index = 0, quantityInCart = 0, on
             sizes="(max-width: 640px) calc(50vw - 28px), (max-width: 1080px) calc(33vw - 24px), 293px"
             width="480"
             height="640"
-            loading="lazy"
+            loading={imageLoading}
+            fetchPriority={imageFetchPriority}
             decoding="async"
           />
           <span className="product-card__zoom" aria-hidden="true">Ampliar ↗</span>

@@ -54,7 +54,7 @@ for (const file of files) {
       await sharp(sourcePath)
         .rotate()
         .resize({ width, withoutEnlargement: true })
-        .webp({ quality: width <= 480 ? 54 : 68, effort: 6, smartSubsample: true })
+        .webp({ quality: width <= 480 ? 44 : 68, effort: 6, smartSubsample: true })
         .toFile(outputPath);
 
       const outputBytes = (await stat(outputPath)).size;
