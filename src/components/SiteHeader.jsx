@@ -1,3 +1,4 @@
+import '../mobile-home-nav.css';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
@@ -10,6 +11,13 @@ const navLinks = [
   { id: 'vivero', label: 'Vivero', href: '/vivero.html' },
   { id: 'cuidados', label: 'Cuidados', href: '/cuidados.html' },
   { id: 'juegos', label: 'Juegos', href: '/juegos.html' },
+  { id: 'contacto', label: 'Contacto', href: '/contacto.html' },
+];
+
+const quickNavLinks = [
+  { id: 'catalogo', label: 'Ver catálogo →', href: '/catalogo.html', isCta: true },
+  { id: 'cuidados', label: 'Cuidados', href: '/cuidados.html' },
+  { id: 'vivero', label: 'Fotos reales', href: '/vivero.html' },
   { id: 'contacto', label: 'Contacto', href: '/contacto.html' },
 ];
 
@@ -179,6 +187,21 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
           </button>
         </div>
       </div>
+
+      <nav className="mobile-quick-nav" aria-label="Acceso rápido móvil">
+        <div className="page-shell mobile-quick-nav__inner">
+          {quickNavLinks.map((item) => (
+            <a
+              key={item.id}
+              className={'mobile-quick-nav__pill' + (item.isCta ? ' mobile-quick-nav__cta' : '')}
+              href={item.href}
+              aria-current={currentPage === item.id ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </nav>
     </header>
   );
 }

@@ -57,6 +57,14 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
   }
 
   app.use(helmet({
+    strictTransportSecurity: {
+      maxAge: 31536000,
+      includeSubDomains: true,
+      preload: false,
+    },
+    crossOriginOpenerPolicy: {
+      policy: 'same-origin-allow-popups',
+    },
     contentSecurityPolicy: {
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
@@ -136,7 +144,7 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
   app.use('/api', productsLimiter, createPublicSiteRouter({ isProduction, auth, appEnv, fetchImpl }));
 
   if (isProduction) {
-    for (const page of ['catalogo', 'vivero', 'cuidados', 'venus-atrapamoscas', 'drosera', 'sarracenia', 'nepenthes', 'pinguicula', 'juegos', 'jugar-dionaea', 'contacto', 'admin', 'privacidad', 'terminos']) {
+    for (const page of ['catalogo', 'vivero', 'cuidados', 'venus-atrapamoscas', 'drosera', 'sarracenia', 'nepenthes', 'pinguicula', 'juegos', 'jugar-dionaea', 'contacto', 'admin', 'privacidad', 'terminos', 'devoluciones']) {
       app.get([`/${page}`, `/${page}/`], (request, response) => {
         response.redirect(301, `/${page}.html`);
       });
@@ -144,9 +152,21 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
 
     app.use(express.static(frontendDirectory, {
       setHeaders(response, filePath) {
-        if (filePath.includes(`${sep}assets${sep}`) || filePath.includes('/assets/')) {
+        const normalizedPath = filePath.replaceAll(sep, '/');
+        if (normalizedPath.includes('/assets/audio/') || normalizedPath.includes('/assets/video/')) {
+          response.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+        } else if (normalizedPath.includes('/assets/') || normalizedPath.includes('/fonts/')) {
           response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        } else if (filePath.endsWith('.html')) {
+        } else if (normalizedPath.includes('/images/og/')) {
+          response.setHeader('Cache-Control', 'public, max-age=604800');
+        } else if (normalizedPath.includes('/images/')) {
+          response.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+        } else if (normalizedPath.endsWith('/visit-counter.js') || normalizedPath.endsWith('/mobile-nav.js')) {
+          response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (normalizedPath.endsWith('/admin.html') || normalizedPath.endsWith('/jugar-dionaea.html')) {
+          response.setHeader('Cache-Control', 'no-store');
+          response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        } else if (normalizedPath.endsWith('.html')) {
           response.setHeader('Cache-Control', 'no-cache');
         }
       },

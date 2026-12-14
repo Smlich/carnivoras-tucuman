@@ -35,6 +35,26 @@ export default defineConfig({
         admin: resolve(import.meta.dirname, 'admin.html'),
         privacidad: resolve(import.meta.dirname, 'privacidad.html'),
         terminos: resolve(import.meta.dirname, 'terminos.html'),
+        devoluciones: resolve(import.meta.dirname, 'devoluciones.html'),
+      },
+      output: {
+        manualChunks(id) {
+          const normalized = id.replaceAll('\\', '/');
+          if (
+            normalized.includes('/node_modules/react/')
+            || normalized.includes('/node_modules/react-dom/')
+            || normalized.includes('/node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+          if (normalized.endsWith('/src/data/gallery.js')) {
+            return 'gallery-data';
+          }
+          if (normalized.endsWith('/src/data/games.js')) {
+            return 'games-data';
+          }
+          return undefined;
+        },
       },
     },
   },

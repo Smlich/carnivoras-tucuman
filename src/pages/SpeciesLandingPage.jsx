@@ -7,6 +7,7 @@ import StoreLayout from '../components/StoreLayout';
 import { useSiteContent } from '../context/SiteContentContext';
 import { getSpeciesBySlug, matchProductsForSpecies, SPECIES_SEO_PAGES } from '../data/species-seo';
 import { createContactUrl } from '../utils/whatsapp';
+import '../mobile-catalog.css';
 
 function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantityChange, onOpenCart }) {
   const { settings } = useSiteContent();

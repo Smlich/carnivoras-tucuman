@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, stat, unlink } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -6,7 +6,8 @@ const projectRoot = process.cwd();
 const sourceDirectory = path.join(projectRoot, 'public', 'images', 'catalog');
 const outputDirectory = path.join(sourceDirectory, 'optimized');
 const supportedExtensions = new Set(['.png', '.jpg', '.jpeg']);
-const targetWidths = [480, 960];
+const webpWidths = [320, 480, 720, 960];
+const jpegWidths = [480, 960];
 
 await mkdir(outputDirectory, { recursive: true });
 
@@ -26,52 +27,59 @@ for (const file of files) {
   const extension = path.extname(file).toLowerCase();
   const isLogo = baseName.startsWith('logo-');
   const isJpeg = ['.jpg', '.jpeg'].includes(extension) && !isLogo;
-  if (isJpeg) {
-    for (const width of targetWidths) {
-      await unlink(path.join(outputDirectory, `${baseName}-${width}w.webp`)).catch((error) => {
-        if (error.code !== 'ENOENT') throw error;
-      });
-    }
-  }
+
   const metadata = await sharp(sourcePath).metadata();
   if (!isLogo && metadata.width < 960) {
     throw new Error(`${file} mide ${metadata.width}px de ancho; el catálogo necesita originales de al menos 960px para generar el srcset configurado.`);
   }
-  const widths = isLogo
-    ? [128]
-    : targetWidths.filter((width) => width < metadata.width).concat(Math.min(metadata.width, 960));
-  const uniqueWidths = [...new Set(widths)];
+
   let largestOutputBytes = 0;
 
-  for (const width of uniqueWidths) {
-    const outputName = isLogo
-      ? `${baseName}.webp`
-      : `${baseName}-${width}w.${isJpeg ? 'jpg' : 'webp'}`;
-    const outputPath = path.join(outputDirectory, outputName);
-    if (isJpeg && width === metadata.width && width <= 960) {
-      await copyFile(sourcePath, outputPath);
-    } else {
-      const pipeline = sharp(sourcePath);
-      pipeline.resize({ width, withoutEnlargement: true });
+  if (isLogo) {
+    for (const [suffix, width] of [['-64w', 64], ['', 128]]) {
+      const outputPath = path.join(outputDirectory, `${baseName}${suffix}.webp`);
+      await sharp(sourcePath)
+        .rotate()
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: 82, effort: 6, smartSubsample: true })
+        .toFile(outputPath);
 
-      if (isJpeg) {
-        await pipeline.jpeg({ quality: width <= 480 ? 88 : 85, mozjpeg: true }).toFile(outputPath);
-      } else {
-        await pipeline.webp({
-          quality: isLogo ? 88 : 84,
-          effort: 6,
-          lossless: false,
-        }).toFile(outputPath);
+      const outputBytes = (await stat(outputPath)).size;
+      allVariantsTotal += outputBytes;
+      largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
+    }
+  } else {
+    for (const width of webpWidths) {
+      const outputPath = path.join(outputDirectory, `${baseName}-${width}w.webp`);
+      await sharp(sourcePath)
+        .rotate()
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: width <= 480 ? 54 : 68, effort: 6, smartSubsample: true })
+        .toFile(outputPath);
+
+      const outputBytes = (await stat(outputPath)).size;
+      allVariantsTotal += outputBytes;
+      largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
+    }
+
+    if (isJpeg) {
+      for (const width of jpegWidths) {
+        const outputPath = path.join(outputDirectory, `${baseName}-${width}w.jpg`);
+        await sharp(sourcePath)
+          .rotate()
+          .resize({ width, withoutEnlargement: true })
+          .jpeg({ quality: 76, mozjpeg: true })
+          .toFile(outputPath);
+
+        if ((await stat(outputPath)).size > sourceBytes) {
+          await copyFile(sourcePath, outputPath);
+        }
+
+        const outputBytes = (await stat(outputPath)).size;
+        allVariantsTotal += outputBytes;
+        largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
       }
     }
-
-    if (isJpeg && (await stat(outputPath)).size > sourceBytes) {
-      await copyFile(sourcePath, outputPath);
-    }
-
-    const outputBytes = (await stat(outputPath)).size;
-    allVariantsTotal += outputBytes;
-    largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
   }
 
   if (file === 'logo-light.png') {

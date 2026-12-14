@@ -4,6 +4,7 @@ import ProductCatalog from '../components/ProductCatalog';
 import StoreLayout from '../components/StoreLayout';
 import { useSiteContent } from '../context/SiteContentContext';
 import { SPECIES_SEO_PAGES } from '../data/species-seo';
+import '../mobile-catalog.css';
 
 function CatalogoPageContent({ products, cartQuantities, onAdd, onQuantityChange, onOpenCart }) {
   const { settings } = useSiteContent();

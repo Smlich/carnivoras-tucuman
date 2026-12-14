@@ -1,0 +1,257 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  DEFAULT_SITE_URL,
+  PUBLIC_SITEMAP_ROUTES,
+  RETURN_POLICY_PATH,
+  SPECIES_SITEMAP_ROUTES,
+  resolveSiteUrl,
+} from './seo-config.mjs';
+
+const projectRoot = resolve(import.meta.dirname, '..');
+const distDir = resolve(projectRoot, 'dist');
+const siteUrl = resolveSiteUrl(process.env);
+const MAX_INLINE_STYLE_BYTES = 10 * 1024;
+
+const failures = [];
+let checksPassed = 0;
+
+function assert(condition, message) {
+  if (condition) {
+    checksPassed += 1;
+    return true;
+  }
+  failures.push(message);
+  return false;
+}
+
+function routeToDistFile(route) {
+  return route === '/' ? 'index.html' : route.replace(/^\/+/, '');
+}
+
+function extractProductsFromJsonLd(node, found = []) {
+  if (!node || typeof node !== 'object') return found;
+  if (Array.isArray(node)) {
+    for (const item of node) extractProductsFromJsonLd(item, found);
+    return found;
+  }
+  if (node['@type'] === 'Product') {
+    found.push(node);
+  }
+  for (const value of Object.values(node)) {
+    if (value && typeof value === 'object') {
+      extractProductsFromJsonLd(value, found);
+    }
+  }
+  return found;
+}
+
+function extractDomIds(html) {
+  const ids = new Set();
+  for (const match of html.matchAll(/\bid=["']([^"']+)["']/gi)) {
+    ids.add(match[1]);
+  }
+  return ids;
+}
+
+function validateMerchantProduct(product, fileName, domIds, seenOfferUrls) {
+  const label = `${fileName} -> Product "${product.name || '(sin nombre)'}"`;
+  assert(Boolean(product.name && String(product.name).trim()), `${label}: falta name`);
+  assert(Boolean(product.description && String(product.description).trim()), `${label}: falta description`);
+  assert(typeof product.image === 'string' && /^https?:\/\//i.test(product.image), `${label}: image debe ser URL absoluta`);
+  assert(Boolean(product.sku && String(product.sku).trim()), `${label}: falta sku`);
+  assert(Boolean(product.brand?.name), `${label}: falta brand.name`);
+
+  // Regla anti-spam de Google: prohibido fabricar reseñas o ratings sin fuente verificada.
+  assert(
+    !('aggregateRating' in product) && !('review' in product),
+    `${label}: no debe incluir aggregateRating ni review sin reseñas verificadas reales`,
+  );
+
+  const offer = product.offers;
+  assert(offer && offer['@type'] === 'Offer', `${label}: falta offers.@type = Offer`);
+  if (!offer) return;
+
+  assert(offer.priceCurrency === 'ARS', `${label}: offers.priceCurrency debe ser ARS`);
+  assert(typeof offer.price === 'number' && Number.isFinite(offer.price) && offer.price > 0, `${label}: offers.price debe ser numérico > 0`);
+  assert(
+    offer.availability === 'https://schema.org/InStock' || offer.availability === 'https://schema.org/OutOfStock',
+    `${label}: offers.availability inválido`,
+  );
+  assert(offer.itemCondition === 'https://schema.org/NewCondition', `${label}: offers.itemCondition debe ser NewCondition`);
+
+  assert(typeof offer.url === 'string' && offer.url.startsWith(`${siteUrl}/`), `${label}: offers.url inválido (${offer.url})`);
+  if (offer.url) {
+    assert(!seenOfferUrls.has(offer.url), `${label}: offers.url duplicada en la página (${offer.url})`);
+    seenOfferUrls.add(offer.url);
+
+    const hashIndex = offer.url.indexOf('#');
+    assert(hashIndex !== -1, `${label}: offers.url debe incluir fragmento #id único (${offer.url})`);
+    if (hashIndex !== -1) {
+      const fragment = decodeURIComponent(offer.url.slice(hashIndex + 1));
+      assert(domIds.has(fragment), `${label}: el fragmento #${fragment} de offers.url no existe como id en ${fileName}`);
+    }
+  }
+
+  const shipping = offer.shippingDetails;
+  assert(shipping && shipping['@type'] === 'OfferShippingDetails', `${label}: falta offers.shippingDetails`);
+  if (shipping) {
+    assert(
+      shipping.shippingRate?.['@type'] === 'MonetaryAmount'
+        && shipping.shippingRate?.currency === 'ARS'
+        && typeof shipping.shippingRate?.value === 'number',
+      `${label}: shippingDetails.shippingRate inválido`,
+    );
+    assert(
+      shipping.shippingDestination?.['@type'] === 'DefinedRegion'
+        && shipping.shippingDestination?.addressCountry === 'AR',
+      `${label}: shippingDetails.shippingDestination.addressCountry debe ser AR`,
+    );
+    assert(
+      shipping.deliveryTime?.['@type'] === 'ShippingDeliveryTime'
+        && shipping.deliveryTime?.handlingTime?.unitCode === 'DAY'
+        && shipping.deliveryTime?.transitTime?.unitCode === 'DAY',
+      `${label}: shippingDetails.deliveryTime inválido`,
+    );
+  }
+
+  const policy = offer.hasMerchantReturnPolicy;
+  assert(policy && policy['@type'] === 'MerchantReturnPolicy', `${label}: falta offers.hasMerchantReturnPolicy`);
+  if (policy) {
+    assert(policy.applicableCountry === 'AR', `${label}: hasMerchantReturnPolicy.applicableCountry debe ser AR`);
+    assert(
+      policy.returnPolicyCategory === 'https://schema.org/MerchantReturnNotPermitted',
+      `${label}: returnPolicyCategory debe ser MerchantReturnNotPermitted`,
+    );
+    assert(
+      !('merchantReturnDays' in policy),
+      `${label}: MerchantReturnNotPermitted no debe declarar merchantReturnDays`,
+    );
+    assert(
+      policy.merchantReturnLink === `${siteUrl}${RETURN_POLICY_PATH}`,
+      `${label}: merchantReturnLink debe apuntar a ${siteUrl}${RETURN_POLICY_PATH}`,
+    );
+  }
+}
+
+function main() {
+  assert(existsSync(distDir), 'No existe el directorio dist/. Ejecutá primero npm run build.');
+  if (!existsSync(distDir)) {
+    reportAndExit();
+  }
+
+  const sitemapPath = resolve(distDir, 'sitemap.xml');
+  assert(existsSync(sitemapPath), 'Falta dist/sitemap.xml');
+  const sitemapXml = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : '';
+  assert(!sitemapXml.includes('admin.html'), 'sitemap.xml no debe incluir admin.html');
+  assert(!sitemapXml.includes('jugar-dionaea'), 'sitemap.xml no debe incluir jugar-dionaea');
+
+  const productPages = new Set(['catalogo.html', ...SPECIES_SITEMAP_ROUTES.map((route) => routeToDistFile(route))]);
+  let totalProductsValidated = 0;
+
+  for (const route of PUBLIC_SITEMAP_ROUTES) {
+    const fileName = routeToDistFile(route);
+    const filePath = resolve(distDir, fileName);
+    assert(existsSync(filePath), `Falta archivo público en dist/: ${fileName}`);
+    assert(sitemapXml.includes(`<loc>${siteUrl}${route}</loc>`), `Falta <loc>${siteUrl}${route}</loc> en sitemap.xml`);
+    if (!existsSync(filePath)) continue;
+
+    const html = readFileSync(filePath, 'utf8');
+    const expectedCanonical = `${siteUrl}${route}`;
+    const canonicalMatch = /<link\s+[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i.exec(html);
+    assert(canonicalMatch && canonicalMatch[1] === expectedCanonical, `${fileName}: canonical esperado ${expectedCanonical}`);
+
+    const titleMatch = /<title>([^<]+)<\/title>/i.exec(html);
+    assert(Boolean(titleMatch && titleMatch[1].trim()), `${fileName}: falta <title> no vacío`);
+
+    const descMatch = /<meta\s+[^>]*name=["']description["'][^>]*content=["']([^"']+)["'][^>]*>/i.exec(html)
+      || /<meta\s+[^>]*content=["']([^"']+)["'][^>]*name=["']description["'][^>]*>/i.exec(html);
+    assert(Boolean(descMatch && descMatch[1].trim()), `${fileName}: falta <meta name="description">`);
+
+    const h1Count = [...html.matchAll(/<h1\b/gi)].length;
+    assert(h1Count === 1, `${fileName}: debe tener exactamente 1 <h1> (tiene ${h1Count})`);
+
+    assert(!/fonts\.googleapis\.com/i.test(html), `${fileName}: no debe enlazar fonts.googleapis.com en páginas públicas`);
+
+    for (const styleMatch of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+      const styleBytes = Buffer.byteLength(styleMatch[1], 'utf8');
+      assert(
+        styleBytes <= MAX_INLINE_STYLE_BYTES,
+        `${fileName}: contiene <style> inline de ${styleBytes} bytes (límite ${MAX_INLINE_STYLE_BYTES}); no inlinees el CSS completo`,
+      );
+    }
+
+    const jsonLdBlocks = [...html.matchAll(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+    assert(jsonLdBlocks.length >= 1, `${fileName}: falta JSON-LD`);
+
+    const parsedSchemas = [];
+    for (const block of jsonLdBlocks) {
+      try {
+        parsedSchemas.push(JSON.parse(block[1]));
+      } catch (error) {
+        assert(false, `${fileName}: JSON-LD inválido (${error.message})`);
+      }
+    }
+
+    if (fileName === 'index.html') {
+      const storeSchema = parsedSchemas.find((item) => item['@type'] === 'GardenStore');
+      assert(Boolean(storeSchema), 'index.html: falta schema GardenStore');
+      assert(
+        storeSchema?.hasMerchantReturnPolicy?.['@type'] === 'MerchantReturnPolicy'
+          && storeSchema?.hasMerchantReturnPolicy?.applicableCountry === 'AR'
+          && storeSchema?.hasMerchantReturnPolicy?.returnPolicyCategory === 'https://schema.org/MerchantReturnNotPermitted'
+          && storeSchema?.hasMerchantReturnPolicy?.merchantReturnLink === `${siteUrl}${RETURN_POLICY_PATH}`,
+        'index.html: GardenStore.hasMerchantReturnPolicy debe apuntar a /devoluciones.html con MerchantReturnNotPermitted',
+      );
+    }
+
+    if (fileName === 'devoluciones.html') {
+      const returnPolicySchema = parsedSchemas.find((item) => item['@type'] === 'WebPage' && item.mainEntity?.['@type'] === 'MerchantReturnPolicy');
+      assert(Boolean(returnPolicySchema), 'devoluciones.html: falta WebPage.mainEntity MerchantReturnPolicy');
+    }
+
+    if (productPages.has(fileName)) {
+      const domIds = extractDomIds(html);
+      const seenOfferUrls = new Set();
+      const productsFound = extractProductsFromJsonLd(parsedSchemas);
+      if (fileName === 'catalogo.html') {
+        assert(productsFound.length >= 8, `catalogo.html: se esperaban >= 8 Products en JSON-LD (hay ${productsFound.length})`);
+      }
+      for (const product of productsFound) {
+        validateMerchantProduct(product, fileName, domIds, seenOfferUrls);
+        totalProductsValidated += 1;
+      }
+    }
+  }
+
+  const netlifyToml = readFileSync(resolve(projectRoot, 'netlify.toml'), 'utf8');
+  assert(
+    /from\s*=\s*"\/devoluciones"[\s\S]*?to\s*=\s*"\/devoluciones\.html"[\s\S]*?status\s*=\s*301/m.test(netlifyToml),
+    'netlify.toml: falta redirect 301 de /devoluciones a /devoluciones.html',
+  );
+
+  const headersText = readFileSync(resolve(projectRoot, 'public/_headers'), 'utf8');
+  assert(!/Strict-Transport-Security:[^\n]*preload/i.test(headersText), 'public/_headers: no incluir preload en HSTS');
+  const imagesBlock = /\/images\/\*[\s\S]*?Cache-Control:([^\n]+)/i.exec(headersText);
+  assert(
+    Boolean(imagesBlock && !/immutable/i.test(imagesBlock[1])),
+    'public/_headers: /images/* no debe usar immutable en nombres sin hash',
+  );
+
+  console.log(`[verify:seo] Origen: ${siteUrl} (default: ${DEFAULT_SITE_URL})`);
+  console.log(`[verify:seo] Páginas públicas auditadas: ${PUBLIC_SITEMAP_ROUTES.length} | Productos Merchant validados: ${totalProductsValidated}`);
+  reportAndExit();
+}
+
+function reportAndExit() {
+  if (failures.length > 0) {
+    console.error(`\n[verify:seo] FALLÓ (${failures.length} errores, ${checksPassed} comprobaciones OK):`);
+    for (const err of failures) {
+      console.error(`  - ${err}`);
+    }
+    process.exit(1);
+  }
+  console.log(`[verify:seo] OK (${checksPassed} comprobaciones aprobadas, 0 errores).`);
+}
+
+main();

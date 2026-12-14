@@ -58,6 +58,12 @@
   force = true
 
 [[redirects]]
+  from = "/devoluciones"
+  to = "/devoluciones.html"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/jugar-dionaea"
   to = "/jugar-dionaea.html"
   status = 301

@@ -30,6 +30,7 @@ const PUBLIC_PAGES = [
   'juegos.html',
   'privacidad.html',
   'terminos.html',
+  'devoluciones.html',
 ];
 
 const VIEWPORTS = [

@@ -2,6 +2,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 import { formatPrice } from '../utils/format-price';
 import { createContactUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
+import '../mobile-catalog.css';
 
 function getStockPill(stockStatus) {
   if (stockStatus === 'unavailable') return { label: 'Sin stock', modifier: 'is-unavailable' };
@@ -19,7 +20,7 @@ export default function ProductCard({ product, index = 0, quantityInCart = 0, on
     : '';
 
   return (
-    <article className={'product-card' + (isOutOfStock ? ' is-unavailable' : '')} data-category={product.category}>
+    <article id={product.id} className={'product-card' + (isOutOfStock ? ' is-unavailable' : '')} data-category={product.category}>
       <div className="product-card__image-wrap">
         <button
           className="product-card__image-trigger"
@@ -33,7 +34,9 @@ export default function ProductCard({ product, index = 0, quantityInCart = 0, on
             src={product.image}
             alt={product.imageAlt}
             pictureClassName="product-card__picture"
-            sizes="(max-width: 640px) 46vw, (max-width: 1080px) 30vw, 24vw"
+            sizes="(max-width: 640px) calc(50vw - 28px), (max-width: 1080px) calc(33vw - 24px), 293px"
+            width="480"
+            height="640"
             loading="lazy"
             decoding="async"
           />

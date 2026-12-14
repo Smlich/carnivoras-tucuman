@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { normalizeSearchText } from '../utils/normalize-text';
-import CatalogLightbox from './CatalogLightbox';
 import ProductCard from './ProductCard';
+
+const CatalogLightbox = lazy(() => import('./CatalogLightbox'));
 
 const filters = [
   { id: 'todos', label: 'Todo el catálogo' },
@@ -32,6 +33,7 @@ export default function ProductCatalog({
   const [sortBy, setSortBy] = useState('featured');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [activeProductId, setActiveProductId] = useState(null);
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const [addedProductId, setAddedProductId] = useState(null);
 
   const categoryCounts = useMemo(() => {
@@ -89,6 +91,7 @@ export default function ProductCatalog({
   }
 
   function openProduct(product) {
+    setHasOpenedLightbox(true);
     setAddedProductId(null);
     setActiveProductId(product.id);
   }
@@ -228,17 +231,21 @@ export default function ProductCatalog({
         )}
       </div>
 
-      <CatalogLightbox
-        products={viewerProducts}
-        activeProduct={activeProduct}
-        addedProductId={addedProductId}
-        cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
-        onClose={() => setActiveProductId(null)}
-        onSelectProduct={handleSelectProduct}
-        onAdd={handleViewerAdd}
-        onQuantityChange={onQuantityChange}
-        onOpenCart={onOpenCart}
-      />
+      {hasOpenedLightbox && (
+        <Suspense fallback={null}>
+          <CatalogLightbox
+            products={viewerProducts}
+            activeProduct={activeProduct}
+            addedProductId={addedProductId}
+            cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
+            onClose={() => setActiveProductId(null)}
+            onSelectProduct={handleSelectProduct}
+            onAdd={handleViewerAdd}
+            onQuantityChange={onQuantityChange}
+            onOpenCart={onOpenCart}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

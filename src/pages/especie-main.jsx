@@ -1,12 +1,18 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import '../styles.css';
 import SpeciesLandingPage from './SpeciesLandingPage';
 
 const slug = typeof document !== 'undefined' ? document.documentElement.dataset.species : '';
-
-createRoot(document.getElementById('root')).render(
+const rootEl = document.getElementById('root');
+const tree = (
   <StrictMode>
     <SpeciesLandingPage slug={slug} />
-  </StrictMode>,
+  </StrictMode>
 );
+
+if (rootEl.firstElementChild) {
+  hydrateRoot(rootEl, tree);
+} else {
+  createRoot(rootEl).render(tree);
+}

@@ -4,6 +4,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 import { formatPrice } from '../utils/format-price';
 import { createOrderMessage, createWhatsAppUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
+import '../mobile-catalog.css';
 
 function legacyCopyText(text) {
   if (typeof document === 'undefined') return false;

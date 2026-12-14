@@ -1,6 +1,7 @@
-import { Component, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import AccountMenuPanel from './AccountMenuPanel.jsx';
+
+const AccountMenuPanel = lazy(() => import('./AccountMenuPanel.jsx'));
 
 const providerLabels = {
   google: 'Google',
@@ -72,7 +73,9 @@ export default function AccountMenu() {
       {isOpen && (
         <div className="account-menu__panel">
           <AccountMenuErrorBoundary>
-            <AccountMenuPanel providers={providers} />
+            <Suspense fallback={null}>
+              <AccountMenuPanel providers={providers} />
+            </Suspense>
           </AccountMenuErrorBoundary>
         </div>
       )}

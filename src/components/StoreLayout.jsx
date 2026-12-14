@@ -5,22 +5,38 @@ import { useCart } from '../hooks/use-cart';
 import { formatPrice } from '../utils/format-price';
 import { createContactUrl } from '../utils/whatsapp';
 import AnnouncementBar from './AnnouncementBar';
-import CartDrawer from './CartDrawer';
 import PreviewBanner from './PreviewBanner';
 import SiteFooter from './SiteFooter';
 import SiteHeader from './SiteHeader';
 
 const AdminLiveCustomizer = lazy(() => import('./admin/AdminLiveCustomizer'));
+const CartDrawer = lazy(() => import('./CartDrawer'));
+
+function prefetchCartDrawer() {
+  import('./CartDrawer').catch(() => {});
+}
 
 function StorefrontShell({ currentPage, children }) {
   const { isAdmin, adminModeEnabled } = useAuth();
   const { products, settings } = useSiteContent();
   const cart = useCart(products);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [hasOpenedCart, setHasOpenedCart] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const announcementTimerRef = useRef(null);
 
   useEffect(() => () => window.clearTimeout(announcementTimerRef.current), []);
+
+  useEffect(() => {
+    const trigger = document.querySelector('.cart-trigger');
+    if (!trigger) return undefined;
+    trigger.addEventListener('pointerenter', prefetchCartDrawer, { once: true, passive: true });
+    trigger.addEventListener('focus', prefetchCartDrawer, { once: true, passive: true });
+    return () => {
+      trigger.removeEventListener('pointerenter', prefetchCartDrawer);
+      trigger.removeEventListener('focus', prefetchCartDrawer);
+    };
+  }, []);
 
   const cartQuantities = useMemo(() => {
     const map = {};
@@ -49,7 +65,10 @@ function StorefrontShell({ currentPage, children }) {
   const showFloatingCart = cart.count > 0 && !isCartOpen;
   const showFloatingWhatsApp = Boolean(settings.sections?.floatingWhatsAppEnabled) && cart.count === 0 && !isCartOpen;
   const hasFloatingBar = showFloatingCart || showFloatingWhatsApp;
-  const openCart = () => setIsCartOpen(true);
+  const openCart = () => {
+    setHasOpenedCart(true);
+    setIsCartOpen(true);
+  };
 
   return (
     <>
@@ -81,7 +100,13 @@ function StorefrontShell({ currentPage, children }) {
             </span>
             <strong className="floating-cart-bar__total">{formatPrice(cartTotal)}</strong>
           </div>
-          <button type="button" className="button button--dark floating-cart-bar__cta" onClick={() => setIsCartOpen(true)}>
+          <button
+            type="button"
+            className="button button--dark floating-cart-bar__cta"
+            onClick={openCart}
+            onPointerEnter={prefetchCartDrawer}
+            onFocus={prefetchCartDrawer}
+          >
             Ver mi pedido <span aria-hidden="true">→</span>
           </button>
         </div>
@@ -107,15 +132,19 @@ function StorefrontShell({ currentPage, children }) {
         </Suspense>
       )}
 
-      <CartDrawer
-        isOpen={isCartOpen}
-        items={cart.items}
-        products={products}
-        onClose={() => setIsCartOpen(false)}
-        onQuantityChange={cart.setItemQuantity}
-        onAdd={handleAdd}
-        onClear={cart.clearCart}
-      />
+      {hasOpenedCart && (
+        <Suspense fallback={null}>
+          <CartDrawer
+            isOpen={isCartOpen}
+            items={cart.items}
+            products={products}
+            onClose={() => setIsCartOpen(false)}
+            onQuantityChange={cart.setItemQuantity}
+            onAdd={handleAdd}
+            onClear={cart.clearCart}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

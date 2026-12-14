@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 
 const initialVisibleCount = 8;
+const gallerySizes = '(max-width: 460px) 46vw, (max-width: 760px) 46vw, (max-width: 1000px) 30vw, 23vw';
+
+function getGalleryWebpSrcSet(item) {
+  const match = /^\/images\/gallery\/([^/]+)\.jpe?g$/i.exec(item?.src ?? '');
+  if (!match) return undefined;
+  return [360, 480, 680, 960]
+    .map((width) => `/images/gallery/optimized/${match[1]}-${width}w.webp ${width}w`)
+    .join(', ');
+}
 
 function getResponsiveSrcSet(item) {
   const match = /^\/images\/gallery\/([^/]+)\.jpe?g$/i.exec(item.src ?? '');
@@ -72,33 +81,39 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
         )}
 
         <div className="gallery-grid" id="gallery-grid">
-          {visibleItems.map((item, index) => (
-            <figure className="gallery-card" key={item.id || item.src} data-genus={getGenusKey(item.label)}>
-              <button
-                className="gallery-card__open"
-                type="button"
-                aria-haspopup="dialog"
-                aria-label={`Ampliar foto: ${item.title}`}
-                onClick={() => setActiveIndex(index)}
-              >
-                <img
-                  src={item.src}
-                  srcSet={getResponsiveSrcSet(item)}
-                  sizes="(max-width: 460px) 46vw, (max-width: 760px) 46vw, (max-width: 1000px) 30vw, 23vw"
-                  alt={item.alt}
-                  width={item.width || 960}
-                  height={item.height || 1280}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="gallery-card__zoom" aria-hidden="true">↗</span>
-              </button>
-              <figcaption className="gallery-card__caption">
-                <span>{item.label}</span>
-                <strong>{item.title}</strong>
-              </figcaption>
-            </figure>
-          ))}
+          {visibleItems.map((item, index) => {
+            const webpSrcSet = getGalleryWebpSrcSet(item);
+            return (
+              <figure className="gallery-card" key={item.id || item.src} data-genus={getGenusKey(item.label)}>
+                <button
+                  className="gallery-card__open"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`Ampliar foto: ${item.title}`}
+                  onClick={() => setActiveIndex(index)}
+                >
+                  <picture style={{ display: 'block', width: '100%' }}>
+                    {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={gallerySizes} />}
+                    <img
+                      src={item.src}
+                      srcSet={getResponsiveSrcSet(item)}
+                      sizes={gallerySizes}
+                      alt={item.alt}
+                      width={item.width || 960}
+                      height={item.height || 1280}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <span className="gallery-card__zoom" aria-hidden="true">↗</span>
+                </button>
+                <figcaption className="gallery-card__caption">
+                  <span>{item.label}</span>
+                  <strong>{item.title}</strong>
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
 
         {galleryItems.length > initialVisibleCount && (

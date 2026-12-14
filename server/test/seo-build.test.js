@@ -22,12 +22,13 @@ test('resolveSiteUrl usa el dominio personalizado válido o el dominio Netlify p
   assert.equal(resolveSiteUrl({ SITE_URL: 'no-es-url' }), DEFAULT_SITE_URL);
 });
 
-test('buildSitemapXml incluye las 13 rutas públicas con el origen resuelto y escapado XML', () => {
-  assert.equal(PUBLIC_SITEMAP_ROUTES.length, 13);
+test('buildSitemapXml incluye las 14 rutas públicas con el origen resuelto y escapado XML', () => {
+  assert.equal(PUBLIC_SITEMAP_ROUTES.length, 14);
   const xml = buildSitemapXml('https://carnivorastucuman.com.ar/', '2026-11-26');
   for (const route of PUBLIC_SITEMAP_ROUTES) {
     assert.ok(xml.includes(`<loc>https://carnivorastucuman.com.ar${route}</loc>`), `Falta ruta ${route}`);
   }
+  assert.ok(xml.includes('<loc>https://carnivorastucuman.com.ar/devoluciones.html</loc>'));
   assert.ok(!xml.includes('admin.html'));
   assert.ok(!xml.includes('jugar-dionaea'));
   assert.ok(xml.includes('<lastmod>2026-11-26</lastmod>'));
@@ -62,6 +63,20 @@ test('SPECIES_SEO_PAGES cumple longitudes de SEO y genera JSON-LD válido por es
     assert.equal(scripts[0]['@type'], 'BreadcrumbList');
     assert.equal(scripts[2]['@type'], 'FAQPage');
     assert.equal(scripts[2].mainEntity.length, species.faqs.length);
+
+    if (matching.length > 0) {
+      const firstSpeciesProduct = scripts[1].mainEntity.itemListElement[0].item;
+      assert.equal(firstSpeciesProduct.sku, matching[0].id);
+      assert.equal(
+        firstSpeciesProduct.offers.url,
+        `https://carnivorastucuman.com.ar/${species.slug}.html#${matching[0].id}`,
+      );
+      assert.equal(firstSpeciesProduct.offers.shippingDetails['@type'], 'OfferShippingDetails');
+      assert.equal(
+        firstSpeciesProduct.offers.hasMerchantReturnPolicy.merchantReturnLink,
+        'https://carnivorastucuman.com.ar/devoluciones.html',
+      );
+    }
   }
 });
 
@@ -69,10 +84,27 @@ test('buildCatalogCollectionJsonLd y buildLlmsTxt reflejan el catálogo base y e
   const catalogJson = buildCatalogCollectionJsonLd(products, 'https://carnivorastucuman.com.ar');
   assert.equal(catalogJson['@type'], 'CollectionPage');
   assert.equal(catalogJson.mainEntity.numberOfItems, products.length);
-  assert.equal(catalogJson.mainEntity.itemListElement[0].item['@type'], 'Thing');
+
+  const firstProduct = catalogJson.mainEntity.itemListElement[0].item;
+  assert.equal(firstProduct.sku, products[0].id);
+  assert.equal(firstProduct.offers.priceCurrency, 'ARS');
+  assert.equal(firstProduct.offers.url, `https://carnivorastucuman.com.ar/catalogo.html#${products[0].id}`);
+  assert.equal(firstProduct.offers.shippingDetails['@type'], 'OfferShippingDetails');
+  assert.equal(firstProduct.offers.shippingDetails.shippingRate.value, 0);
+  assert.equal(firstProduct.offers.shippingDetails.shippingDestination.addressCountry, 'AR');
+  assert.equal(firstProduct.offers.hasMerchantReturnPolicy['@type'], 'MerchantReturnPolicy');
+  assert.equal(
+    firstProduct.offers.hasMerchantReturnPolicy.returnPolicyCategory,
+    'https://schema.org/MerchantReturnNotPermitted',
+  );
+  assert.equal(
+    firstProduct.offers.hasMerchantReturnPolicy.merchantReturnLink,
+    'https://carnivorastucuman.com.ar/devoluciones.html',
+  );
 
   const llms = buildLlmsTxt('https://carnivorastucuman.com.ar', products, SPECIES_SEO_PAGES);
   assert.ok(llms.includes('# Carnívoras Tucumán'));
   assert.ok(llms.includes('https://carnivorastucuman.com.ar/venus-atrapamoscas.html'));
+  assert.ok(llms.includes('https://carnivorastucuman.com.ar/devoluciones.html'));
   assert.ok(llms.includes('Venus atrapamoscas pequeña'));
 });

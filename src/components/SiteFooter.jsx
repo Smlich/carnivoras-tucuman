@@ -11,6 +11,7 @@ const footerPages = [
   { id: 'contacto', label: 'Contacto', href: '/contacto.html' },
   { id: 'privacidad', label: 'Privacidad', href: '/privacidad.html' },
   { id: 'terminos', label: 'Términos y entregas', href: '/terminos.html' },
+  { id: 'devoluciones', label: 'Devoluciones', href: '/devoluciones.html' },
 ];
 
 const speciesPages = [
@@ -92,8 +93,8 @@ export default function SiteFooter() {
               </svg>
             </span>
             <span className="visit-counter__label">Visitas del vivero</span>
-            <strong className="visit-counter__value" data-visit-count>—</strong>
-            <span className="visit-counter__caption" data-visit-caption>conectando el contador</span>
+            <strong className="visit-counter__value" data-visit-count suppressHydrationWarning>—</strong>
+            <span className="visit-counter__caption" data-visit-caption suppressHydrationWarning>conectando el contador</span>
           </div>
         )}
       </div>

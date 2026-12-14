@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { SPECIES_SEO_PAGES } from '../data/species-seo';
-import CatalogLightbox from './CatalogLightbox';
 import ProductCard from './ProductCard';
+
+const CatalogLightbox = lazy(() => import('./CatalogLightbox'));
 
 const DEFAULT_TRUST_BAR_ITEMS = [
   {
@@ -62,6 +63,7 @@ export default function HomeHighlights({
 }) {
   const { settings } = useSiteContent();
   const [activeProductId, setActiveProductId] = useState(null);
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const [addedProductId, setAddedProductId] = useState(null);
 
   const featuredProducts = selectFeaturedProducts(products, settings.featuredProductIds);
@@ -81,6 +83,7 @@ export default function HomeHighlights({
     : DEFAULT_FAQ_ITEMS;
 
   function openProduct(product) {
+    setHasOpenedLightbox(true);
     setAddedProductId(null);
     setActiveProductId(product.id);
   }
@@ -150,17 +153,21 @@ export default function HomeHighlights({
           </div>
         </div>
 
-        <CatalogLightbox
-          products={featuredProducts}
-          activeProduct={activeProduct}
-          addedProductId={addedProductId}
-          cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
-          onClose={() => setActiveProductId(null)}
-          onSelectProduct={handleSelectProduct}
-          onAdd={handleLightboxAdd}
-          onQuantityChange={onQuantityChange}
-          onOpenCart={onOpenCart}
-        />
+        {hasOpenedLightbox && (
+          <Suspense fallback={null}>
+            <CatalogLightbox
+              products={featuredProducts}
+              activeProduct={activeProduct}
+              addedProductId={addedProductId}
+              cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
+              onClose={() => setActiveProductId(null)}
+              onSelectProduct={handleSelectProduct}
+              onAdd={handleLightboxAdd}
+              onQuantityChange={onQuantityChange}
+              onOpenCart={onOpenCart}
+            />
+          </Suspense>
+        )}
       </section>
 
       {sections.showHowToBuy !== false && howToBuySteps.length > 0 && (

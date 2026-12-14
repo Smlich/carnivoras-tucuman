@@ -31,9 +31,8 @@
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/png" sizes="64x64" href="/images/catalog/optimized/favicon-64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/catalog/optimized/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
     <link rel="stylesheet" href="/src/care-page.css" />
     <title>Política de Privacidad | Carnívoras Tucumán</title>
@@ -53,7 +52,7 @@
     <header class="site-header">
       <div class="site-header__inner page-shell">
         <a class="brand" href="/" aria-label="Carnívoras Tucumán — inicio">
-          <img src="/images/catalog/optimized/logo-light.webp" alt="" class="brand__logo" width="48" height="48" />
+          <img src="/images/catalog/optimized/logo-light-64w.webp" srcset="/images/catalog/optimized/logo-light-64w.webp 64w, /images/catalog/optimized/logo-light.webp 128w" sizes="48px" alt="" class="brand__logo" width="48" height="48" />
           <span class="brand__text"><strong>Carnívoras</strong><span>Tucumán</span></span>
         </a>
         <nav id="main-nav-menu" class="main-nav" aria-label="Navegación principal">
@@ -82,6 +81,14 @@
           </button>
         </div>
       </div>
+      <nav class="mobile-quick-nav" aria-label="Acceso rápido móvil">
+        <div class="page-shell mobile-quick-nav__inner">
+          <a class="mobile-quick-nav__pill mobile-quick-nav__cta" href="/catalogo.html">Ver catálogo →</a>
+          <a class="mobile-quick-nav__pill" href="/cuidados.html">Cuidados</a>
+          <a class="mobile-quick-nav__pill" href="/vivero.html">Fotos reales</a>
+          <a class="mobile-quick-nav__pill" href="/contacto.html">Contacto</a>
+        </div>
+      </nav>
     </header>
 
     <main id="contenido" class="care-guide page-shell" tabindex="-1">
@@ -168,7 +175,7 @@
     <footer class="site-footer">
       <div class="page-shell site-footer__main">
         <a class="footer-brand" href="/" aria-label="Carnívoras Tucumán — volver al inicio">
-          <img src="/images/catalog/optimized/logo-dark.webp" alt="" class="footer-brand__logo" width="50" height="50" />
+          <img src="/images/catalog/optimized/logo-dark-64w.webp" srcset="/images/catalog/optimized/logo-dark-64w.webp 64w, /images/catalog/optimized/logo-dark.webp 128w" sizes="50px" alt="" class="footer-brand__logo" width="50" height="50" />
           <span><strong>Carnívoras</strong><small>Tucumán · Argentina</small></span>
         </a>
         <p class="site-footer__line">Un rincón extraordinario de la naturaleza, cultivado con paciencia.</p>
@@ -181,6 +188,7 @@
           <a href="/contacto.html">Contacto</a>
           <a href="/privacidad.html" aria-current="page">Privacidad</a>
           <a href="/terminos.html">Términos y entregas</a>
+          <a href="/devoluciones.html">Devoluciones</a>
           <a data-store-instagram href="https://www.instagram.com/carnivoras_tucuman/" target="_blank" rel="noopener noreferrer">@carnivoras_tucuman</a>
         </nav>
       </div>

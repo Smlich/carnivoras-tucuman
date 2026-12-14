@@ -1,4 +1,5 @@
 export const DEFAULT_SITE_URL = 'https://carnivorastucuman.com.ar';
+export const RETURN_POLICY_PATH = '/devoluciones.html';
 
 export const SPECIES_SITEMAP_ROUTES = [
   '/venus-atrapamoscas.html',
@@ -18,6 +19,7 @@ export const PUBLIC_SITEMAP_ROUTES = [
   '/contacto.html',
   '/privacidad.html',
   '/terminos.html',
+  RETURN_POLICY_PATH,
 ];
 
 /** Normaliza el origen canónico público desde variables de entorno, usando carnivorastucuman.com.ar por defecto. */
@@ -65,13 +67,83 @@ function toAbsoluteUrl(pathOrUrl, baseUrl) {
   return `${baseUrl}${value.startsWith('/') ? value : `/${value}`}`;
 }
 
-function buildCatalogListItem(product, baseUrl) {
+/** Construye la política de devoluciones conforme a Schema.org/Google Merchant para plantas vivas perecederas. */
+export function buildMerchantReturnPolicy(baseUrl) {
+  const origin = resolveSiteUrl({ SITE_URL: baseUrl });
   return {
-    '@type': 'Thing',
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: 'AR',
+    returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+    merchantReturnLink: `${origin}${RETURN_POLICY_PATH}`,
+  };
+}
+
+/** Construye los detalles de envío declarados en cada Offer: retiro coordinado sin cargo en San Miguel de Tucumán. */
+export function buildOfferShippingDetails() {
+  return {
+    '@type': 'OfferShippingDetails',
+    shippingRate: {
+      '@type': 'MonetaryAmount',
+      value: 0,
+      currency: 'ARS',
+    },
+    shippingDestination: {
+      '@type': 'DefinedRegion',
+      addressCountry: 'AR',
+    },
+    deliveryTime: {
+      '@type': 'ShippingDeliveryTime',
+      handlingTime: {
+        '@type': 'QuantitativeValue',
+        minValue: 0,
+        maxValue: 2,
+        unitCode: 'DAY',
+      },
+      transitTime: {
+        '@type': 'QuantitativeValue',
+        minValue: 0,
+        maxValue: 2,
+        unitCode: 'DAY',
+      },
+    },
+  };
+}
+
+function buildProductSchemaItem(product, baseUrl, targetPageUrl) {
+  const isAvailable = product?.stockStatus !== 'unavailable';
+  const productUrl = product?.id
+    ? `${targetPageUrl}#${encodeURIComponent(product.id)}`
+    : targetPageUrl;
+
+  const schema = {
+    '@type': 'Product',
     name: product.name,
     description: product.description,
     image: toAbsoluteUrl(product.image, baseUrl),
+    url: productUrl,
+    brand: {
+      '@type': 'Brand',
+      name: 'Carnívoras Tucumán',
+    },
+    category: product.categoryLabel || product.species || 'Plantas carnívoras',
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'ARS',
+      price: Number(product.price) || 0,
+      itemCondition: 'https://schema.org/NewCondition',
+      availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: productUrl,
+      seller: { '@type': 'Organization', name: 'Carnívoras Tucumán' },
+      shippingDetails: buildOfferShippingDetails(),
+      hasMerchantReturnPolicy: buildMerchantReturnPolicy(baseUrl),
+    },
   };
+
+  if (product?.id) {
+    schema.sku = product.id;
+  }
+
+  return schema;
 }
 
 /** Genera el JSON-LD CollectionPage + ItemList de catálogo sincronizado con el catálogo base. */
@@ -92,7 +164,7 @@ export function buildCatalogCollectionJsonLd(products, siteUrl) {
       itemListElement: list.map((product, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        item: buildCatalogListItem(product, baseUrl),
+        item: buildProductSchemaItem(product, baseUrl, catalogUrl),
       })),
     },
   };
@@ -128,7 +200,7 @@ export function buildSpeciesJsonLdScripts(species, matchingProducts, siteUrl) {
           itemListElement: list.map((product, index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            item: buildCatalogListItem(product, baseUrl),
+            item: buildProductSchemaItem(product, baseUrl, pageUrl),
           })),
         },
       }
@@ -217,6 +289,7 @@ export function buildLlmsTxt(siteUrl, products = [], speciesPages = []) {
     `- [Álbum fotográfico del vivero](${baseUrl}/vivero.html): Galería real de cultivo en Tucumán.`,
     `- [Juegos gratis del vivero](${baseUrl}/juegos.html): Dionaea Strike — Carnívora vs Moscas Alien, jugable gratis en navegador con cuenta de Google.`,
     `- [Contacto y pedidos](${baseUrl}/contacto.html): WhatsApp (+54 9 381 616-8898) e Instagram (@carnivoras_tucuman).`,
+    `- [Política de devoluciones](${baseUrl}/devoluciones.html): Revisión en entrega y condiciones para plantas vivas.`,
     '',
     '## Fichas por especie en Tucumán',
     ...speciesLines,

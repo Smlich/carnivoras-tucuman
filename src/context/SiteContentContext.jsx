@@ -1,14 +1,30 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  defaultAdminGames,
   defaultAdminProducts,
-  defaultGalleryItems,
   defaultSiteSettings,
   mergeSiteSettings,
 } from '../data/site-defaults';
 
 const isStaticPreview = import.meta.env.VITE_STATIC_PREVIEW === 'true';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+let defaultGalleryItemsRef = [];
+let defaultGamesPreviewRef = [];
+
+if (import.meta.env.SSR) {
+  const ssrDefaults = await import('../data/site-defaults.js');
+  defaultGalleryItemsRef = ssrDefaults.defaultGalleryItems;
+  defaultGamesPreviewRef = ssrDefaults.defaultAdminGames.filter((game) => game.status !== 'admin-only');
+}
+
+export function registerSitePageDefaults({ gallery, gamesPreview } = {}) {
+  if (Array.isArray(gallery)) {
+    defaultGalleryItemsRef = gallery;
+  }
+  if (Array.isArray(gamesPreview)) {
+    defaultGamesPreviewRef = gamesPreview;
+  }
+}
 
 const defaultValue = {
   settings: defaultSiteSettings,
@@ -17,8 +33,8 @@ const defaultValue = {
   setPreviewSettings: () => {},
   clearPreviewSettings: () => {},
   products: defaultAdminProducts,
-  gallery: defaultGalleryItems,
-  gamesPreview: defaultAdminGames.filter((game) => game.status !== 'admin-only'),
+  gallery: defaultGalleryItemsRef,
+  gamesPreview: defaultGamesPreviewRef,
   assistantEnabled: null,
   isLoaded: false,
   reloadSiteData: async () => null,
@@ -70,14 +86,14 @@ function applyThemeTokensToDocument(theme) {
 }
 
 export function SiteContentProvider({ children }) {
-  const [content, setContent] = useState({
+  const [content, setContent] = useState(() => ({
     settings: defaultSiteSettings,
     products: defaultAdminProducts,
-    gallery: defaultGalleryItems,
-    gamesPreview: defaultValue.gamesPreview,
+    gallery: defaultGalleryItemsRef,
+    gamesPreview: defaultGamesPreviewRef,
     assistantEnabled: null,
     isLoaded: false,
-  });
+  }));
   const [previewSettings, setPreviewSettingsState] = useState(null);
 
   const applyPayload = useCallback((data) => {
@@ -85,8 +101,8 @@ export function SiteContentProvider({ children }) {
     setContent({
       settings: data.settings ? mergeSiteSettings(data.settings) : defaultSiteSettings,
       products: Array.isArray(data.products) ? data.products : defaultAdminProducts,
-      gallery: Array.isArray(data.gallery) ? data.gallery : defaultGalleryItems,
-      gamesPreview: Array.isArray(data.gamesPreview) ? data.gamesPreview : defaultValue.gamesPreview,
+      gallery: Array.isArray(data.gallery) ? data.gallery : defaultGalleryItemsRef,
+      gamesPreview: Array.isArray(data.gamesPreview) ? data.gamesPreview : defaultGamesPreviewRef,
       assistantEnabled: typeof data.assistantEnabled === 'boolean' ? data.assistantEnabled : null,
       isLoaded: true,
     });
@@ -96,15 +112,58 @@ export function SiteContentProvider({ children }) {
     if (isStaticPreview) return undefined;
 
     const controller = new AbortController();
-    fetchSiteData(controller.signal)
-      .then(applyPayload)
-      .catch((error) => {
-        if (error.name !== 'AbortError') {
-          setContent((current) => ({ ...current, isLoaded: true }));
-        }
-      });
+    let isActive = true;
+    let idleId = null;
+    let idleTimer = null;
 
-    return () => controller.abort();
+    const loadSiteData = () => {
+      if (!isActive) return;
+      fetchSiteData(controller.signal)
+        .then(applyPayload)
+        .catch((error) => {
+          if (error.name !== 'AbortError') {
+            setContent((current) => ({ ...current, isLoaded: true }));
+          }
+        });
+    };
+
+    const pathname = window.location.pathname || '/';
+    const isAdminPage = pathname === '/admin' || pathname === '/admin.html';
+
+    if (isAdminPage) {
+      loadSiteData();
+      return () => {
+        isActive = false;
+        controller.abort();
+      };
+    }
+
+    const scheduleIdle = () => {
+      if (!isActive) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(loadSiteData, { timeout: 1200 });
+      } else {
+        idleTimer = window.setTimeout(loadSiteData, 150);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleIdle();
+    } else {
+      window.addEventListener('load', scheduleIdle, { once: true });
+    }
+
+    return () => {
+      isActive = false;
+      window.removeEventListener('load', scheduleIdle);
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (idleTimer !== null) {
+        window.clearTimeout(idleTimer);
+      }
+      controller.abort();
+    };
   }, [applyPayload]);
 
   const reloadSiteData = useCallback(async () => {

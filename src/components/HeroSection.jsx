@@ -52,6 +52,12 @@ export default function HeroSection() {
   const heroImage = settings.heroImage || DEFAULT_HERO_IMAGE;
   const isDefaultHeroImage = heroImage === DEFAULT_HERO_IMAGE;
   const galleryMatch = /^\/images\/gallery\/([^/]+)\.jpe?g$/i.exec(heroImage);
+  const heroSizes = '(max-width: 860px) calc(100vw - 76px), 448px';
+  const heroWebpSrcSet = galleryMatch
+    ? [360, 480, 680, 960]
+        .map((width) => `/images/gallery/optimized/${galleryMatch[1]}-${width}w.webp ${width}w`)
+        .join(', ')
+    : undefined;
   const heroSrcSet = galleryMatch
     ? `/images/gallery/optimized/${galleryMatch[1]}-480w.jpg 480w, ${heroImage} 960w`
     : undefined;
@@ -112,17 +118,17 @@ export default function HeroSection() {
                 <span className="price-freeze__tag">{priceFreezeTag}</span>
                 <span className="price-freeze__since">{priceFreezeLabel}</span>
               </div>
-              <div className="price-freeze__counters" role="group" aria-label={freezeSummary}>
+              <div className="price-freeze__counters" role="group" aria-label={freezeSummary} suppressHydrationWarning>
                 <div className="price-freeze__unit">
-                  <strong data-freeze-years>{String(freezeDuration.years).padStart(2, '0')}</strong>
+                  <strong data-freeze-years suppressHydrationWarning>{String(freezeDuration.years).padStart(2, '0')}</strong>
                   <span>{yearsLabel}</span>
                 </div>
                 <div className="price-freeze__unit">
-                  <strong data-freeze-months>{String(freezeDuration.months).padStart(2, '0')}</strong>
+                  <strong data-freeze-months suppressHydrationWarning>{String(freezeDuration.months).padStart(2, '0')}</strong>
                   <span>{monthsLabel}</span>
                 </div>
                 <div className="price-freeze__unit">
-                  <strong data-freeze-days>{String(freezeDuration.days).padStart(2, '0')}</strong>
+                  <strong data-freeze-days suppressHydrationWarning>{String(freezeDuration.days).padStart(2, '0')}</strong>
                   <span>{daysLabel}</span>
                 </div>
               </div>
@@ -156,17 +162,22 @@ export default function HeroSection() {
             <span className="hero__plate-tick hero__plate-tick--bl" aria-hidden="true" />
             <span className="hero__plate-tick hero__plate-tick--br" aria-hidden="true" />
             <div className="hero__photo-frame">
-              <img
-                className="hero__photo"
-                src={heroSrc}
-                srcSet={heroSrcSet}
-                sizes="(max-width: 860px) 90vw, 42vw"
-                alt={settings.heroImageAlt || 'Trampa verde lima de Nepenthes cubierta de gotas de agua en el vivero.'}
-                width="960"
-                height="1280"
-                fetchPriority="high"
-                decoding="async"
-              />
+              <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+                {heroWebpSrcSet && (
+                  <source type="image/webp" srcSet={heroWebpSrcSet} sizes={heroSizes} />
+                )}
+                <img
+                  className="hero__photo"
+                  src={heroSrc}
+                  srcSet={heroSrcSet}
+                  sizes={heroSizes}
+                  alt={settings.heroImageAlt || 'Trampa verde lima de Nepenthes cubierta de gotas de agua en el vivero.'}
+                  width="960"
+                  height="1280"
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </picture>
             </div>
             <figcaption className="hero__plate-caption">
               <span>{settings.heroPlateCode || 'LÁMINA 01 · YUNGAS 26°48′S'}</span>

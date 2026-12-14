@@ -240,10 +240,71 @@ function handleCrossTabStorage(event) {
   }
 }
 
+function scheduleAfterHydration(callback) {
+  let rafId = null;
+  let timerId = null;
+
+  const afterLoad = () => {
+    const run = () => {
+      timerId = window.setTimeout(() => callback(), 60);
+    };
+
+    if (typeof window.requestAnimationFrame === 'function') {
+      rafId = window.requestAnimationFrame(run);
+    } else {
+      run();
+    }
+  };
+
+  if (document.readyState === 'complete') {
+    afterLoad();
+  } else {
+    window.addEventListener('load', afterLoad, { once: true });
+  }
+
+  return () => {
+    window.removeEventListener('load', afterLoad);
+    if (rafId !== null && typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(rafId);
+    }
+    if (timerId !== null) {
+      window.clearTimeout(timerId);
+    }
+  };
+}
+
 function initializeCounter(element) {
   if (element.dataset.initialized) return;
   element.dataset.initialized = 'true';
-  syncCounter(element);
+
+  const stored = readStoredState();
+  element.dataset.visitState = stored !== null ? 'cached' : 'idle';
+
+  scheduleAfterHydration(() => {
+    if (!element.isConnected) return;
+
+    const latestStored = readStoredState();
+    if (latestStored !== null) {
+      renderCounter(element, latestStored.count, 'sincronizando visitas…', 'cached', { animate: false });
+    }
+
+    if (typeof IntersectionObserver !== 'function') {
+      syncCounter(element);
+      return;
+    }
+
+    const intersectionObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        intersectionObserver.unobserve(entry.target);
+        intersectionObserver.disconnect();
+        syncCounter(entry.target);
+        break;
+      }
+    }, { rootMargin: '240px' });
+
+    intersectionObserver.observe(element);
+  });
 }
 
 function initializeCounters() {

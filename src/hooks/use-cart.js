@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { products as defaultProducts } from '../data/products';
 
 // El navegador solo recuerda cuántas unidades hay de cada producto.
@@ -37,9 +37,19 @@ function readSavedQuantities() {
 }
 
 export function useCart(catalogProducts = defaultProducts) {
-  const [quantities, setQuantities] = useState(readSavedQuantities);
+  const [quantities, setQuantities] = useState({});
+  const hasHydratedRef = useRef(false);
 
   useEffect(() => {
+    const saved = readSavedQuantities();
+    hasHydratedRef.current = true;
+    if (Object.keys(saved).length > 0) {
+      setQuantities(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(quantities));
     } catch {

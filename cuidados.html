@@ -31,9 +31,8 @@
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/png" sizes="64x64" href="/images/catalog/optimized/favicon-64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/catalog/optimized/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
     <link rel="stylesheet" href="/src/care-page.css" />
     <title>Cómo cuidar plantas carnívoras | Carnívoras Tucumán</title>
@@ -114,7 +113,7 @@
     <header class="site-header">
       <div class="site-header__inner page-shell">
         <a class="brand" href="/" aria-label="Carnívoras Tucumán — inicio">
-          <img src="/images/catalog/optimized/logo-light.webp" alt="" class="brand__logo" width="48" height="48" />
+          <img src="/images/catalog/optimized/logo-light-64w.webp" srcset="/images/catalog/optimized/logo-light-64w.webp 64w, /images/catalog/optimized/logo-light.webp 128w" sizes="48px" alt="" class="brand__logo" width="48" height="48" />
           <span class="brand__text"><strong>Carnívoras</strong><span>Tucumán</span></span>
         </a>
         <nav id="main-nav-menu" class="main-nav" aria-label="Navegación principal">
@@ -143,6 +142,14 @@
           </button>
         </div>
       </div>
+      <nav class="mobile-quick-nav" aria-label="Acceso rápido móvil">
+        <div class="page-shell mobile-quick-nav__inner">
+          <a class="mobile-quick-nav__pill mobile-quick-nav__cta" href="/catalogo.html">Ver catálogo →</a>
+          <a class="mobile-quick-nav__pill" href="/cuidados.html" aria-current="page">Cuidados</a>
+          <a class="mobile-quick-nav__pill" href="/vivero.html">Fotos reales</a>
+          <a class="mobile-quick-nav__pill" href="/contacto.html">Contacto</a>
+        </div>
+      </nav>
     </header>
 
     <main id="contenido" class="care-guide page-shell" tabindex="-1">
@@ -169,25 +176,39 @@
 
         <div class="care-guide__hero-photos">
           <figure class="care-hero-card">
-            <img
-              src="/images/gallery/optimized/venus-roseta-centro-rojo-480w.jpg"
-              srcset="/images/gallery/optimized/venus-roseta-centro-rojo-480w.jpg 480w, /images/gallery/venus-roseta-centro-rojo.jpeg 960w"
-              sizes="(max-width: 980px) 44vw, 220px"
-              alt="Roseta de Venus atrapamoscas sana con trampas verdes y centro rojo intenso."
-              width="960"
-              height="1280"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/gallery/optimized/venus-roseta-centro-rojo-360w.webp 360w, /images/gallery/optimized/venus-roseta-centro-rojo-480w.webp 480w, /images/gallery/optimized/venus-roseta-centro-rojo-680w.webp 680w, /images/gallery/optimized/venus-roseta-centro-rojo-960w.webp 960w"
+                sizes="(max-width: 980px) 44vw, 220px"
+              />
+              <img
+                src="/images/gallery/optimized/venus-roseta-centro-rojo-480w.jpg"
+                srcset="/images/gallery/optimized/venus-roseta-centro-rojo-480w.jpg 480w, /images/gallery/venus-roseta-centro-rojo.jpeg 960w"
+                sizes="(max-width: 980px) 44vw, 220px"
+                alt="Roseta de Venus atrapamoscas sana con trampas verdes y centro rojo intenso."
+                width="960"
+                height="1280"
+              />
+            </picture>
             <figcaption>Dionaea · luz intensa = interior carmesí</figcaption>
           </figure>
           <figure class="care-hero-card care-hero-card--offset">
-            <img
-              src="/images/gallery/optimized/floracion-drosera-480w.jpg"
-              srcset="/images/gallery/optimized/floracion-drosera-480w.jpg 480w, /images/gallery/floracion-drosera.jpeg 960w"
-              sizes="(max-width: 980px) 44vw, 220px"
-              alt="Flores blanca y rosa de Drosera en cultivo del vivero."
-              width="960"
-              height="1280"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/gallery/optimized/floracion-drosera-360w.webp 360w, /images/gallery/optimized/floracion-drosera-480w.webp 480w, /images/gallery/optimized/floracion-drosera-680w.webp 680w, /images/gallery/optimized/floracion-drosera-960w.webp 960w"
+                sizes="(max-width: 980px) 44vw, 220px"
+              />
+              <img
+                src="/images/gallery/optimized/floracion-drosera-480w.jpg"
+                srcset="/images/gallery/optimized/floracion-drosera-480w.jpg 480w, /images/gallery/floracion-drosera.jpeg 960w"
+                sizes="(max-width: 980px) 44vw, 220px"
+                alt="Flores blanca y rosa de Drosera en cultivo del vivero."
+                width="960"
+                height="1280"
+              />
+            </picture>
             <figcaption>Droseras en floración dentro del vivero</figcaption>
           </figure>
         </div>
@@ -247,13 +268,20 @@
         </div>
 
         <figure class="guide-callout">
-          <img
-            src="/images/guide/sunlight-acclimation-guide.jpg"
-            alt="Ilustración botánica de aclimatación solar gradual de izquierda a derecha: sombra filtrada inicial, sol suave de mañana y pleno sol dorado en exterior."
-            width="880"
-            height="491"
-            loading="lazy"
-          />
+          <picture>
+            <source
+              type="image/webp"
+              srcset="/images/guide/optimized/sunlight-acclimation-guide-360w.webp 360w, /images/guide/optimized/sunlight-acclimation-guide-480w.webp 480w, /images/guide/optimized/sunlight-acclimation-guide-680w.webp 680w, /images/guide/optimized/sunlight-acclimation-guide-880w.webp 880w"
+              sizes="(max-width: 980px) calc(100vw - 72px), 668px"
+            />
+            <img
+              src="/images/guide/sunlight-acclimation-guide.jpg"
+              alt="Ilustración botánica de aclimatación solar gradual de izquierda a derecha: sombra filtrada inicial, sol suave de mañana y pleno sol dorado en exterior."
+              width="880"
+              height="491"
+              loading="lazy"
+            />
+          </picture>
           <figcaption class="guide-callout__body">
             <strong>Aclimatación en 7 a 10 días</strong>
             <h3>Cómo pasarlas al sol sin quemarlas</h3>
@@ -268,6 +296,15 @@
         <p class="care-guide__source-line">Orientación general basada en el <a href="https://www.usbg.gov/gardens-plants/cultivating-carnivorous-plants" target="_blank" rel="noopener noreferrer">U.S. Botanic Garden</a> y en las fichas oficiales de ICPS.</p>
       </section>
 
+      <aside class="care-catalog-cta" aria-labelledby="care-catalog-cta-title">
+        <div class="care-catalog-cta__copy">
+          <p class="eyebrow"><span class="eyebrow__line"></span> Listas para llevar</p>
+          <h2 id="care-catalog-cta-title">¿Querés elegir tu próxima <em>carnívora?</em></h2>
+          <p>Mirá especies disponibles en el vivero, precios actualizados en ARS y pedí directo por WhatsApp.</p>
+        </div>
+        <a class="button button--dark care-catalog-cta__btn" href="/catalogo.html">Ver catálogo y precios <span aria-hidden="true">→</span></a>
+      </aside>
+
       <!-- 2. CÓMO CAZAN: 3 MECANISMOS -->
       <section class="care-guide__section" id="mecanismos" aria-labelledby="mecanismos-title">
         <p class="eyebrow"><span class="eyebrow__line"></span> Biología de las trampas</p>
@@ -275,13 +312,20 @@
         <p class="care-section-lead">Todas sus trampas son hojas modificadas para obtener nitrógeno y minerales que faltan en los suelos donde viven.</p>
 
         <figure class="guide-plate">
-          <img
-            src="/images/guide/trap-mechanisms-plate.jpg"
-            alt="Lámina botánica comparativa con cuatro trampas de plantas carnívoras: cepo de Dionaea arriba a la izquierda, rocío de Drosera arriba a la derecha, jarro seccionado de Nepenthes abajo a la izquierda y roseta con flor de Pinguicula abajo a la derecha."
-            width="880"
-            height="657"
-            loading="lazy"
-          />
+          <picture>
+            <source
+              type="image/webp"
+              srcset="/images/guide/optimized/trap-mechanisms-plate-360w.webp 360w, /images/guide/optimized/trap-mechanisms-plate-480w.webp 480w, /images/guide/optimized/trap-mechanisms-plate-680w.webp 680w, /images/guide/optimized/trap-mechanisms-plate-880w.webp 880w"
+              sizes="(max-width: 980px) calc(100vw - 64px), 880px"
+            />
+            <img
+              src="/images/guide/trap-mechanisms-plate.jpg"
+              alt="Lámina botánica comparativa con cuatro trampas de plantas carnívoras: cepo de Dionaea arriba a la izquierda, rocío de Drosera arriba a la derecha, jarro seccionado de Nepenthes abajo a la izquierda y roseta con flor de Pinguicula abajo a la derecha."
+              width="880"
+              height="657"
+              loading="lazy"
+            />
+          </picture>
           <figcaption>
             <ul class="guide-plate__legend">
               <li><strong>Arriba izquierda · Dionaea:</strong> trampa de cepo con pelos sensitivos rojos que se dispara en fracciones de segundo.</li>
@@ -295,15 +339,22 @@
         <div class="care-mechanisms">
           <article class="mechanism-card">
             <div class="mechanism-card__media">
-              <img
-                src="/images/gallery/optimized/venus-trampa-macro-480w.jpg"
-                srcset="/images/gallery/optimized/venus-trampa-macro-480w.jpg 480w, /images/gallery/venus-trampa-macro.jpeg 1280w"
-                sizes="(max-width: 980px) 92vw, 30vw"
-                alt="Primer plano de una trampa de Venus atrapamoscas Sawtooth mostrando bordes dentados e interior rojo."
-                width="1280"
-                height="1280"
-                loading="lazy"
-              />
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset="/images/gallery/optimized/venus-trampa-macro-360w.webp 360w, /images/gallery/optimized/venus-trampa-macro-480w.webp 480w, /images/gallery/optimized/venus-trampa-macro-680w.webp 680w, /images/gallery/optimized/venus-trampa-macro-960w.webp 960w"
+                  sizes="(max-width: 980px) 92vw, 30vw"
+                />
+                <img
+                  src="/images/gallery/optimized/venus-trampa-macro-480w.jpg"
+                  srcset="/images/gallery/optimized/venus-trampa-macro-480w.jpg 480w, /images/gallery/venus-trampa-macro.jpeg 1280w"
+                  sizes="(max-width: 980px) 92vw, 30vw"
+                  alt="Primer plano de una trampa de Venus atrapamoscas Sawtooth mostrando bordes dentados e interior rojo."
+                  width="1280"
+                  height="1280"
+                  loading="lazy"
+                />
+              </picture>
               <span class="mechanism-card__pill">Trampa activa · Cepo</span>
             </div>
             <div class="mechanism-card__body">
@@ -315,15 +366,22 @@
 
           <article class="mechanism-card">
             <div class="mechanism-card__media">
-              <img
-                src="/images/gallery/optimized/drosera-tentaculos-macro-480w.jpg"
-                srcset="/images/gallery/optimized/drosera-tentaculos-macro-480w.jpg 480w, /images/gallery/drosera-tentaculos-macro.jpeg 960w"
-                sizes="(max-width: 980px) 92vw, 30vw"
-                alt="Hojas de Drosera cubiertas de tentáculos rojos con gotitas adhesivas brillantes."
-                width="960"
-                height="1280"
-                loading="lazy"
-              />
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset="/images/gallery/optimized/drosera-tentaculos-macro-360w.webp 360w, /images/gallery/optimized/drosera-tentaculos-macro-480w.webp 480w, /images/gallery/optimized/drosera-tentaculos-macro-680w.webp 680w, /images/gallery/optimized/drosera-tentaculos-macro-960w.webp 960w"
+                  sizes="(max-width: 980px) 92vw, 30vw"
+                />
+                <img
+                  src="/images/gallery/optimized/drosera-tentaculos-macro-480w.jpg"
+                  srcset="/images/gallery/optimized/drosera-tentaculos-macro-480w.jpg 480w, /images/gallery/drosera-tentaculos-macro.jpeg 960w"
+                  sizes="(max-width: 980px) 92vw, 30vw"
+                  alt="Hojas de Drosera cubiertas de tentáculos rojos con gotitas adhesivas brillantes."
+                  width="960"
+                  height="1280"
+                  loading="lazy"
+                />
+              </picture>
               <span class="mechanism-card__pill">Trampa adhesiva · Gotitas</span>
             </div>
             <div class="mechanism-card__body">
@@ -335,15 +393,22 @@
 
           <article class="mechanism-card">
             <div class="mechanism-card__media">
-              <img
-                src="/images/gallery/optimized/jarro-con-gotas-480w.jpg"
-                srcset="/images/gallery/optimized/jarro-con-gotas-480w.jpg 480w, /images/gallery/jarro-con-gotas.jpeg 960w"
-                sizes="(max-width: 980px) 92vw, 30vw"
-                alt="Trampa en forma de jarro verde de Nepenthes con gotas de agua en el vivero."
-                width="960"
-                height="1280"
-                loading="lazy"
-              />
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset="/images/gallery/optimized/jarro-con-gotas-360w.webp 360w, /images/gallery/optimized/jarro-con-gotas-480w.webp 480w, /images/gallery/optimized/jarro-con-gotas-680w.webp 680w, /images/gallery/optimized/jarro-con-gotas-960w.webp 960w"
+                  sizes="(max-width: 980px) 92vw, 30vw"
+                />
+                <img
+                  src="/images/gallery/optimized/jarro-con-gotas-480w.jpg"
+                  srcset="/images/gallery/optimized/jarro-con-gotas-480w.jpg 480w, /images/gallery/jarro-con-gotas.jpeg 960w"
+                  sizes="(max-width: 980px) 92vw, 30vw"
+                  alt="Trampa en forma de jarro verde de Nepenthes con gotas de agua en el vivero."
+                  width="960"
+                  height="1280"
+                  loading="lazy"
+                />
+              </picture>
               <span class="mechanism-card__pill">Trampa pasiva · Jarro</span>
             </div>
             <div class="mechanism-card__body">
@@ -364,13 +429,20 @@
         <div class="tray-guide">
           <div class="tray-guide__visuals">
             <figure class="tray-guide__diagram">
-              <img
-                src="/images/guide/substrate-and-water-guide.jpg"
-                alt="Corte transversal ilustrado de maceta con mezcla aireada de sphagnum y perlita absorbiendo agua de lluvia o destilada desde una bandeja inferior."
-                width="880"
-                height="657"
-                loading="lazy"
-              />
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset="/images/guide/optimized/substrate-and-water-guide-360w.webp 360w, /images/guide/optimized/substrate-and-water-guide-480w.webp 480w, /images/guide/optimized/substrate-and-water-guide-680w.webp 680w, /images/guide/optimized/substrate-and-water-guide-880w.webp 880w"
+                  sizes="(max-width: 980px) calc(100vw - 72px), 620px"
+                />
+                <img
+                  src="/images/guide/substrate-and-water-guide.jpg"
+                  alt="Corte transversal ilustrado de maceta con mezcla aireada de sphagnum y perlita absorbiendo agua de lluvia o destilada desde una bandeja inferior."
+                  width="880"
+                  height="657"
+                  loading="lazy"
+                />
+              </picture>
               <figcaption>Sustrato inerte (turba rubia / musgo sphagnum + perlita blanca) hidratándose desde la bandeja con agua pura de lluvia o destilada.</figcaption>
             </figure>
             <figure class="tray-guide__diagram">
@@ -420,16 +492,23 @@
 
         <div class="care-species-grid">
           <article class="care-species-card">
-            <img
-              class="care-species-card__photo"
-              src="/images/gallery/optimized/venus-en-maceta-480w.jpg"
-              srcset="/images/gallery/optimized/venus-en-maceta-480w.jpg 480w, /images/gallery/venus-en-maceta.jpeg 960w"
-              sizes="(max-width: 980px) 92vw, 31vw"
-              alt="Venus atrapamoscas en maceta naranja sostenida en el vivero."
-              width="960"
-              height="1280"
-              loading="lazy"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/gallery/optimized/venus-en-maceta-360w.webp 360w, /images/gallery/optimized/venus-en-maceta-480w.webp 480w, /images/gallery/optimized/venus-en-maceta-680w.webp 680w, /images/gallery/optimized/venus-en-maceta-960w.webp 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+              />
+              <img
+                class="care-species-card__photo"
+                src="/images/gallery/optimized/venus-en-maceta-480w.jpg"
+                srcset="/images/gallery/optimized/venus-en-maceta-480w.jpg 480w, /images/gallery/venus-en-maceta.jpeg 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+                alt="Venus atrapamoscas en maceta naranja sostenida en el vivero."
+                width="960"
+                height="1280"
+                loading="lazy"
+              />
+            </picture>
             <div class="care-species-card__body">
               <p class="care-species-card__latin">Dionaea muscipula</p>
               <h3>Venus atrapamoscas</h3>
@@ -447,16 +526,23 @@
           </article>
 
           <article class="care-species-card">
-            <img
-              class="care-species-card__photo"
-              src="/images/gallery/optimized/drosera-planta-completa-480w.jpg"
-              srcset="/images/gallery/optimized/drosera-planta-completa-480w.jpg 480w, /images/gallery/drosera-planta-completa.jpeg 960w"
-              sizes="(max-width: 980px) 92vw, 31vw"
-              alt="Drosera capensis adulta de hojas largas en maceta oscura del vivero."
-              width="960"
-              height="1280"
-              loading="lazy"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/gallery/optimized/drosera-planta-completa-360w.webp 360w, /images/gallery/optimized/drosera-planta-completa-480w.webp 480w, /images/gallery/optimized/drosera-planta-completa-680w.webp 680w, /images/gallery/optimized/drosera-planta-completa-960w.webp 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+              />
+              <img
+                class="care-species-card__photo"
+                src="/images/gallery/optimized/drosera-planta-completa-480w.jpg"
+                srcset="/images/gallery/optimized/drosera-planta-completa-480w.jpg 480w, /images/gallery/drosera-planta-completa.jpeg 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+                alt="Drosera capensis adulta de hojas largas en maceta oscura del vivero."
+                width="960"
+                height="1280"
+                loading="lazy"
+              />
+            </picture>
             <div class="care-species-card__body">
               <p class="care-species-card__latin">Drosera capensis</p>
               <h3>Drosera capensis</h3>
@@ -474,16 +560,23 @@
           </article>
 
           <article class="care-species-card">
-            <img
-              class="care-species-card__photo"
-              src="/images/gallery/optimized/sarracenia-trampas-tubulares-480w.jpg"
-              srcset="/images/gallery/optimized/sarracenia-trampas-tubulares-480w.jpg 480w, /images/gallery/sarracenia-trampas-tubulares.jpeg 960w"
-              sizes="(max-width: 980px) 92vw, 31vw"
-              alt="Trampas verticales rojizas y verdes de Sarracenia en el vivero."
-              width="960"
-              height="1280"
-              loading="lazy"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/gallery/optimized/sarracenia-trampas-tubulares-360w.webp 360w, /images/gallery/optimized/sarracenia-trampas-tubulares-480w.webp 480w, /images/gallery/optimized/sarracenia-trampas-tubulares-680w.webp 680w, /images/gallery/optimized/sarracenia-trampas-tubulares-960w.webp 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+              />
+              <img
+                class="care-species-card__photo"
+                src="/images/gallery/optimized/sarracenia-trampas-tubulares-480w.jpg"
+                srcset="/images/gallery/optimized/sarracenia-trampas-tubulares-480w.jpg 480w, /images/gallery/sarracenia-trampas-tubulares.jpeg 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+                alt="Trampas verticales rojizas y verdes de Sarracenia en el vivero."
+                width="960"
+                height="1280"
+                loading="lazy"
+              />
+            </picture>
             <div class="care-species-card__body">
               <p class="care-species-card__latin">Sarracenia spp.</p>
               <h3>Sarracenia</h3>
@@ -501,16 +594,23 @@
           </article>
 
           <article class="care-species-card">
-            <img
-              class="care-species-card__photo"
-              src="/images/gallery/optimized/trampa-tubular-roja-480w.jpg"
-              srcset="/images/gallery/optimized/trampa-tubular-roja-480w.jpg 480w, /images/gallery/trampa-tubular-roja.jpeg 960w"
-              sizes="(max-width: 980px) 92vw, 31vw"
-              alt="Jarro rojizo de Nepenthes Bloody Mary cultivado en musgo verde en el vivero."
-              width="960"
-              height="1280"
-              loading="lazy"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/gallery/optimized/trampa-tubular-roja-360w.webp 360w, /images/gallery/optimized/trampa-tubular-roja-480w.webp 480w, /images/gallery/optimized/trampa-tubular-roja-680w.webp 680w, /images/gallery/optimized/trampa-tubular-roja-960w.webp 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+              />
+              <img
+                class="care-species-card__photo"
+                src="/images/gallery/optimized/trampa-tubular-roja-480w.jpg"
+                srcset="/images/gallery/optimized/trampa-tubular-roja-480w.jpg 480w, /images/gallery/trampa-tubular-roja.jpeg 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+                alt="Jarro rojizo de Nepenthes Bloody Mary cultivado en musgo verde en el vivero."
+                width="960"
+                height="1280"
+                loading="lazy"
+              />
+            </picture>
             <div class="care-species-card__body">
               <p class="care-species-card__latin">Nepenthes (tropical)</p>
               <h3>Nepenthes (jarro colgante)</h3>
@@ -528,16 +628,23 @@
           </article>
 
           <article class="care-species-card">
-            <img
-              class="care-species-card__photo"
-              src="/images/gallery/optimized/flor-carnivora-vivero-480w.jpg"
-              srcset="/images/gallery/optimized/flor-carnivora-vivero-480w.jpg 480w, /images/gallery/flor-carnivora-vivero.jpeg 960w"
-              sizes="(max-width: 980px) 92vw, 31vw"
-              alt="Flor lila de cinco pétalos sobre una Pinguicula en maceta roja."
-              width="960"
-              height="1280"
-              loading="lazy"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/gallery/optimized/flor-carnivora-vivero-360w.webp 360w, /images/gallery/optimized/flor-carnivora-vivero-480w.webp 480w, /images/gallery/optimized/flor-carnivora-vivero-680w.webp 680w, /images/gallery/optimized/flor-carnivora-vivero-960w.webp 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+              />
+              <img
+                class="care-species-card__photo"
+                src="/images/gallery/optimized/flor-carnivora-vivero-480w.jpg"
+                srcset="/images/gallery/optimized/flor-carnivora-vivero-480w.jpg 480w, /images/gallery/flor-carnivora-vivero.jpeg 960w"
+                sizes="(max-width: 980px) 92vw, 31vw"
+                alt="Flor lila de cinco pétalos sobre una Pinguicula en maceta roja."
+                width="960"
+                height="1280"
+                loading="lazy"
+              />
+            </picture>
             <div class="care-species-card__body">
               <p class="care-species-card__latin">Pinguicula spp.</p>
               <h3>Pinguicula (grasilla)</h3>
@@ -663,7 +770,7 @@
     <footer class="site-footer">
       <div class="page-shell site-footer__main">
         <a class="footer-brand" href="/" aria-label="Carnívoras Tucumán — volver al inicio">
-          <img src="/images/catalog/optimized/logo-dark.webp" alt="" class="footer-brand__logo" width="50" height="50" />
+          <img src="/images/catalog/optimized/logo-dark-64w.webp" srcset="/images/catalog/optimized/logo-dark-64w.webp 64w, /images/catalog/optimized/logo-dark.webp 128w" sizes="50px" alt="" class="footer-brand__logo" width="50" height="50" />
           <span><strong>Carnívoras</strong><small>Tucumán · Argentina</small></span>
         </a>
         <p class="site-footer__line">Un rincón extraordinario de la naturaleza, cultivado con paciencia.</p>
@@ -676,6 +783,7 @@
           <a href="/contacto.html">Contacto</a>
           <a href="/privacidad.html">Privacidad</a>
           <a href="/terminos.html">Términos y entregas</a>
+          <a href="/devoluciones.html">Devoluciones</a>
           <a data-store-instagram href="https://www.instagram.com/carnivoras_tucuman/" target="_blank" rel="noopener noreferrer">@carnivoras_tucuman</a>
         </nav>
       </div>

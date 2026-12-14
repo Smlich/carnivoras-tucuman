@@ -2,6 +2,77 @@
   background: var(--paper);
 }
 
+/* BARRA RÁPIDA MÓVIL (<=860px) */
+.mobile-quick-nav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .mobile-quick-nav {
+    display: block;
+    border-top: 1px solid rgba(20, 68, 50, .12);
+    background: rgba(243, 243, 230, .96);
+  }
+
+  .mobile-quick-nav__inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .mobile-quick-nav__inner::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-quick-nav__pill {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    background: var(--surface);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background .16s ease, border-color .16s ease, color .16s ease;
+  }
+
+  .mobile-quick-nav__pill:hover {
+    border-color: var(--bog-abyss);
+    background: var(--mist);
+  }
+
+  .mobile-quick-nav__pill[aria-current="page"] {
+    border-color: var(--bog-abyss);
+    color: var(--bog-abyss);
+    background: rgba(183, 244, 62, .28);
+  }
+
+  .mobile-quick-nav__cta {
+    border-color: var(--bog-abyss);
+    color: var(--bog-abyss);
+    background: var(--lime);
+    box-shadow: 0 4px 12px rgba(5, 22, 16, .1);
+  }
+
+  .mobile-quick-nav__cta:hover {
+    border-color: var(--lime-deep);
+    color: #fff;
+    background: var(--lime-deep);
+  }
+}
+
 .care-guide { padding-bottom: 84px; }
 
 .care-breadcrumb {
@@ -787,6 +858,54 @@
   font-size: 0.9em;
 }
 
+/* BLOQUE DE CONVERSIÓN AL CATÁLOGO */
+.care-catalog-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+  margin-top: 32px;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1.5px solid var(--line-strong);
+  border-left: 4px solid var(--lime-deep);
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--mist) 100%);
+  box-shadow: 0 12px 28px rgba(5, 22, 16, .06);
+}
+
+.care-catalog-cta__copy {
+  min-width: 0;
+  max-width: 640px;
+}
+
+.care-catalog-cta__copy .eyebrow {
+  margin-bottom: 8px;
+}
+
+.care-catalog-cta h2 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.15;
+}
+
+.care-catalog-cta h2 em {
+  color: var(--lime-deep);
+}
+
+.care-catalog-cta p:not(.eyebrow) {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.care-catalog-cta__btn {
+  flex: 0 0 auto;
+  border: 1.5px solid var(--bog-abyss);
+  white-space: nowrap;
+}
+
 /* RESPONSIVE */
 @media (max-width: 980px) {
   .care-guide__hero { grid-template-columns: 1fr; }
@@ -795,50 +914,213 @@
   .guide-callout { grid-template-columns: 1fr; }
   .tray-guide { grid-template-columns: 1fr; }
   .care-guide__contact { flex-direction: column; align-items: flex-start; }
+  .care-catalog-cta { flex-direction: column; align-items: stretch; gap: 16px; }
+  .care-catalog-cta__btn { width: 100%; }
 }
 
-@media (max-width: 640px) {
-  .care-guide { padding-bottom: 58px; }
-  .care-guide__section { padding-top: 52px; }
-  .care-principles { grid-template-columns: 1fr; }
-  .guide-plate__legend { grid-template-columns: 1fr; }
-  .do-dont-grid { grid-template-columns: 1fr; }
-  .diagnostic-grid { grid-template-columns: 1fr; }
-  .species-stats { grid-template-columns: 1fr; }
-  .care-guide__contact-actions { width: 100%; }
-  .care-guide__contact .button,
-  .care-guide__hero-actions .button { width: 100%; }
-}
+@media (max-width: 768px) {
+  .care-breadcrumb {
+    padding-top: 14px;
+    font-size: 11px;
+  }
 
-@media (max-width: 420px) {
   .care-guide__hero {
-    padding: 22px 16px;
-    border-radius: 18px;
+    margin-top: 12px;
+    padding: 20px 16px;
+    gap: 16px;
+    border-radius: 20px;
   }
 
   .care-guide__hero h1 {
-    font-size: clamp(28px, 8.2vw, 38px);
+    margin-bottom: 12px;
+    font-size: clamp(1.7rem, 6.8vw, 2.35rem);
+    line-height: 1.08;
   }
 
-  .care-guide__hero-photos {
-    grid-template-columns: 1fr;
+  .care-guide__lead {
+    margin-bottom: 16px;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .care-guide__note {
+    margin-top: 14px;
+    padding: 11px 13px;
+    font-size: 12.5px;
+    line-height: 1.5;
   }
 
   .care-hero-card--offset {
     margin-top: 0;
   }
 
+  .care-hero-card img {
+    aspect-ratio: 16 / 10;
+  }
+
+  .care-hero-card figcaption {
+    padding: 7px 9px;
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+
+  .care-toc {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    white-space: nowrap;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-top: 16px;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: 14px;
+  }
+
+  .care-toc::-webkit-scrollbar {
+    display: none;
+  }
+
+  .care-toc span {
+    flex-shrink: 0;
+    margin-right: 2px;
+    font-size: 10.5px;
+  }
+
+  .care-toc a {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  .care-guide__section {
+    padding-top: 36px;
+    scroll-margin-top: 114px;
+  }
+
+  .care-guide__section > h2,
+  .care-guide__contact h2 {
+    margin-bottom: 10px;
+    font-size: clamp(1.45rem, 5.5vw, 1.95rem);
+  }
+
+  .care-section-lead {
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .care-principles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .care-principle {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .care-principle__top {
+    margin-bottom: 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .care-principle__number {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .care-principle__badge {
+    padding: 3px 7px;
+    font-size: 9.5px;
+  }
+
+  .care-principle h3 {
+    margin-bottom: 6px;
+    font-size: 15px;
+    line-height: 1.22;
+  }
+
+  .care-principle p {
+    font-size: 12.5px;
+    line-height: 1.48;
+  }
+
+  .care-catalog-cta {
+    margin-top: 24px;
+    padding: 18px 16px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+
+  .care-catalog-cta h2 {
+    font-size: 1.3rem;
+  }
+
+  .care-catalog-cta p:not(.eyebrow) {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 640px) {
+  .care-guide { padding-bottom: 52px; }
+  .guide-plate__legend { grid-template-columns: 1fr; }
+  .do-dont-grid { grid-template-columns: 1fr; }
+  .diagnostic-grid { grid-template-columns: 1fr; }
+  .species-stats { grid-template-columns: 1fr; }
+  .care-guide__contact { margin-top: 40px; padding: 22px 18px; gap: 18px; }
+  .care-guide__contact-actions { width: 100%; }
+  .care-guide__contact .button,
+  .care-guide__hero-actions .button { width: 100%; }
+}
+
+@media (max-width: 520px) {
+  .care-guide__hero {
+    padding: 20px 16px;
+    gap: 16px;
+    border-radius: 18px;
+  }
+
+  .care-guide__hero h1 {
+    font-size: clamp(1.65rem, 7.2vw, 2.1rem);
+  }
+
+  .care-guide__hero-actions {
+    gap: 10px;
+  }
+
+  .care-guide__hero-actions .button {
+    min-height: 44px;
+    padding-inline: 16px;
+    font-size: 13.5px;
+  }
+
+  .care-guide__hero-photos {
+    gap: 10px;
+  }
+
   .tray-guide,
-  .care-guide__contact,
   .do-dont-card,
   .diagnostic-card,
-  .care-principle,
   .care-species-card__body {
-    padding: 18px 16px;
+    padding: 16px;
   }
 
   .tray-step {
     padding: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .care-principles {
+    grid-template-columns: 1fr;
+  }
+
+  .care-guide__hero-photos {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1136,6 +1418,10 @@
 }
 
 @media (pointer: coarse) {
+  .mobile-quick-nav__pill {
+    min-height: 40px;
+  }
+
   .care-toc a,
   .care-doctor__chip,
   .care-doctor__upload-btn,
@@ -1143,5 +1429,13 @@
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-quick-nav__pill,
+  .care-toc a,
+  .care-doctor__chip {
+    transition: none;
   }
 }

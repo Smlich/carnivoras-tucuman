@@ -9,6 +9,17 @@ import {
 const isStaticPreview = import.meta.env.VITE_STATIC_PREVIEW === 'true';
 const isServer = typeof window === 'undefined';
 
+function isImmediateAuthPath() {
+  if (isServer) return false;
+  const pathname = window.location.pathname || '/';
+  return (
+    pathname === '/admin'
+    || pathname === '/admin.html'
+    || pathname === '/jugar-dionaea'
+    || pathname === '/jugar-dionaea.html'
+  );
+}
+
 const fallbackValue = {
   isStaticPreview,
   isLoading: false,
@@ -71,23 +82,22 @@ async function fetchAdminSession(signal, includeAdminMeta = false) {
 }
 
 export function AuthProvider({ children, includeAdminMeta = false }) {
-  const [status, setStatus] = useState(() => (
-    isServer
-      ? { isLoading: false, enabled: true, providers: ['google'], authFlow: 'redirect' }
-      : { isLoading: !isStaticPreview, enabled: false, providers: [], authFlow: 'better-auth' }
-  ));
+  const [status, setStatus] = useState(() => ({
+    isLoading: !isStaticPreview && isImmediateAuthPath(),
+    enabled: !isStaticPreview,
+    providers: isStaticPreview ? [] : ['google'],
+    authFlow: 'better-auth',
+  }));
   const [session, setSession] = useState(null);
-  const [adminState, setAdminState] = useState({
-    isAdminLoading: !isStaticPreview && !isServer,
+  const [adminState, setAdminState] = useState(() => ({
+    isAdminLoading: !isStaticPreview && isImmediateAuthPath(),
     admin: null,
     adminConfigured: false,
     adminGoogleAllowed: false,
     adminStorageMode: isStaticPreview ? 'static' : 'unknown',
-  });
-  const [adminModeEnabled, setAdminModeEnabledState] = useState(() => (
-    isServer ? true : readAdminModePreference(window.localStorage)
-  ));
-  const enabledRef = useRef(false);
+  }));
+  const [adminModeEnabled, setAdminModeEnabledState] = useState(true);
+  const enabledRef = useRef(!isStaticPreview);
   const authFlowRef = useRef('better-auth');
 
   const applyAdminSession = useCallback((adminData) => {
@@ -162,11 +172,48 @@ export function AuthProvider({ children, includeAdminMeta = false }) {
       }
     }
 
-    loadAuth();
-    loadAdmin();
+    const startAuth = () => {
+      if (!isActive) return;
+      loadAuth();
+      loadAdmin();
+    };
+
+    if (isImmediateAuthPath()) {
+      startAuth();
+      return () => {
+        isActive = false;
+        controller.abort();
+        window.clearTimeout(retryTimer);
+      };
+    }
+
+    let idleId = null;
+    let idleTimer = null;
+
+    const scheduleIdle = () => {
+      if (!isActive) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(startAuth, { timeout: 1200 });
+      } else {
+        idleTimer = window.setTimeout(startAuth, 150);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleIdle();
+    } else {
+      window.addEventListener('load', scheduleIdle, { once: true });
+    }
 
     return () => {
       isActive = false;
+      window.removeEventListener('load', scheduleIdle);
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (idleTimer !== null) {
+        window.clearTimeout(idleTimer);
+      }
       controller.abort();
       window.clearTimeout(retryTimer);
     };
@@ -275,6 +322,8 @@ export function AuthProvider({ children, includeAdminMeta = false }) {
 
   useEffect(() => {
     if (isServer || isStaticPreview) return undefined;
+
+    setAdminModeEnabledState(readAdminModePreference(window.localStorage));
 
     function handleStorageChange(event) {
       if (event.key === ADMIN_MODE_STORAGE_KEY || event.key === null) {

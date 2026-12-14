@@ -4,12 +4,12 @@ La meta es que las personas encuentren el vivero cuando buscan plantas carnívor
 
 ## Base ya incluida
 
-- Título y descripción en español para cada una de las páginas públicas (`index.html`, `catalogo.html`, `vivero.html`, `cuidados.html`, `juegos.html`, `contacto.html`, `privacidad.html`, `terminos.html` y las 5 fichas por especie: `venus-atrapamoscas.html`, `drosera.html`, `sarracenia.html`, `nepenthes.html`, `pinguicula.html`) y `noindex, nofollow` en `admin.html`, `jugar-dionaea.html` y `404.html`.
+- Título y descripción en español para cada una de las páginas públicas (`index.html`, `catalogo.html`, `vivero.html`, `cuidados.html`, `juegos.html`, `contacto.html`, `privacidad.html`, `terminos.html`, `devoluciones.html` y las 5 fichas por especie: `venus-atrapamoscas.html`, `drosera.html`, `sarracenia.html`, `nepenthes.html`, `pinguicula.html`) y `noindex, nofollow` en `admin.html`, `jugar-dionaea.html` y `404.html`.
 - Dominio propio activo en `https://carnivorastucuman.com.ar` con HTTPS, HSTS (`Strict-Transport-Security`) y redirecciones `301` desde `www.carnivorastucuman.com.ar` y `carnivorastucuman.netlify.app`.
 - URL canónica de cada página, metadatos Open Graph y tarjetas de X (`twitter:*`) con `og:image:alt` y `twitter:image:alt` para las fotografías reales.
 - `robots.txt` permite el rastreo público, bloquea `/admin`, `/admin.html`, `/jugar-dionaea`, `/jugar-dionaea.html` y `/api/`, y apunta al `sitemap.xml` en `https://carnivorastucuman.com.ar/sitemap.xml` junto con `/llms.txt`.
-- Datos estructurados JSON-LD validados en build: `GardenStore` en portada, `CollectionPage`/`ItemList` en catálogo, `ContactPage` en contacto, `BreadcrumbList`, `CollectionPage`/`WebPage` y `FAQPage` en fichas de especies y `/cuidados.html`.
-- Páginas legales completas en `/privacidad.html` y `/terminos.html` con datos de contacto vigentes.
+- Datos estructurados JSON-LD validados en build: `GardenStore` en portada (con `hasMerchantReturnPolicy`), `CollectionPage`/`ItemList` en catálogo, `ContactPage` en contacto, `BreadcrumbList`, `CollectionPage`/`WebPage` y `FAQPage` en fichas de especies y `/cuidados.html`, y `WebPage`/`MerchantReturnPolicy` en `/devoluciones.html`.
+- Páginas legales completas en `/privacidad.html`, `/terminos.html` y `/devoluciones.html` con datos de contacto vigentes.
 - Secciones enlazables para catálogo y contacto, más la página propia `/cuidados.html`.
 - La guía de cuidados tiene HTML semántico, título y descripción propios y metadatos Open Graph para compartir.
 - Texto real del negocio y de sus especies, evitando contenido genérico.
@@ -34,7 +34,9 @@ Antes de crear una ficha de Google Business Profile, comprueba que el negocio se
 
 ## Datos estructurados
 
-La primera entrega no agrega marcado Product/Offer: el catálogo no tiene URLs individuales, el stock no está confirmado y el pedido se termina de coordinar por WhatsApp. Cuando existan páginas de producto y datos comerciales vigentes, revisaremos los requisitos de Google para resultados de comerciantes y probaremos la implementación en Search Console. El marcado ayuda a interpretar datos, pero no garantiza un resultado enriquecido.
+- Cada `Product` y su `Offer` en `/catalogo.html` y en las fichas de especies incluyen `sku`, URL anclada (`#<id>`) coincidente con `id={product.id}` en `ProductCard`, `shippingDetails` (`OfferShippingDetails` con retiro coordinado sin cargo en San Miguel de Tucumán, `AR`, `0–2` días) y `hasMerchantReturnPolicy` (`MerchantReturnNotPermitted` enlazado a `/devoluciones.html` por tratarse de plantas vivas perecederas).
+- No se incluyen `review` ni `aggregateRating` artificiales mientras no exista un flujo de reseñas verificadas reales visibles en la página, cumpliendo las políticas anti-spam de Google.
+- La auditoría técnica automatizada de Search Console se ejecuta tras el build con `npm run verify:seo` (`scripts/verify-gsc-seo.mjs`).
 
 ## Fuentes oficiales
 

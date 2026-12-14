@@ -367,27 +367,35 @@ export function mergeSiteSettings(stored) {
   };
 }
 
-export const defaultAdminProducts = products.map((product, index) => ({
+export function mapDefaultGalleryItems(items) {
+  return items.map((item, index) => ({
+    ...item,
+    id: 'foto-' + String(index + 1).padStart(2, '0'),
+    isActive: true,
+    sortOrder: index,
+  }));
+}
+
+export function mapDefaultAdminGames(items) {
+  return items.map((game, index) => ({
+    ...game,
+    adminEmbedUrl: game.adminEmbedUrl ?? null,
+    adminProps: game.adminProps ?? {
+      adminMode: true,
+      debugTools: true,
+      unlockAll: true,
+    },
+    sortOrder: index,
+  }));
+}
+
+export const defaultAdminProducts = /*#__PURE__*/ products.map((product, index) => ({
   ...product,
   stockStatus: product.stockStatus ?? 'ask',
   isActive: true,
   sortOrder: index,
 }));
 
-export const defaultGalleryItems = galleryItems.map((item, index) => ({
-  ...item,
-  id: 'foto-' + String(index + 1).padStart(2, '0'),
-  isActive: true,
-  sortOrder: index,
-}));
+export const defaultGalleryItems = /*#__PURE__*/ mapDefaultGalleryItems(galleryItems);
 
-export const defaultAdminGames = games.map((game, index) => ({
-  ...game,
-  adminEmbedUrl: game.adminEmbedUrl ?? null,
-  adminProps: game.adminProps ?? {
-    adminMode: true,
-    debugTools: true,
-    unlockAll: true,
-  },
-  sortOrder: index,
-}));
+export const defaultAdminGames = /*#__PURE__*/ mapDefaultAdminGames(games);
