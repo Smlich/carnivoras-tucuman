@@ -303,6 +303,10 @@
 
   .trust-strip .trust-strip__item {
     min-width: 0;
+  }
+
+  .trust-strip .trust-strip__link,
+  .trust-strip .trust-strip__card {
     padding: 10px 12px;
     gap: 5px;
     border-radius: 12px;

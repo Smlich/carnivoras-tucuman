@@ -103,6 +103,7 @@ const trustBarItemSchema = z.object({
   badge: z.string().trim().min(1).max(24),
   title: z.string().trim().min(2).max(60),
   detail: z.string().trim().min(2).max(160),
+  href: optionalSafeUrl,
 });
 
 const faqItemSchema = z.object({
@@ -134,21 +135,25 @@ const homeSettingsSchema = z.object({
       badge: 'FOTOS REALES',
       title: 'Cultivo propio en Tucumán',
       detail: 'Ejemplares aclimatados a nuestra radiación y humedad, fotografiados sin filtros.',
+      href: '/vivero.html',
     },
     {
       badge: 'STOCK VIVO',
       title: 'Confirmación antes de pagar',
       detail: 'Validamos disponibilidad real por WhatsApp antes de coordinar entrega.',
+      href: '/catalogo.html',
     },
     {
       badge: 'GUÍA INCLUIDA',
       title: 'Acompañamiento post-compra',
       detail: 'Te indicamos riego por bandeja, luz solar y agua segura para los primeros días.',
+      href: '/cuidados.html',
     },
     {
       badge: 'SIN COBRO WEB',
       title: 'Coordinás retiro o envío',
       detail: 'Pagás recién al acordar entrega en San Miguel de Tucumán o consultar envío.',
+      href: '/contacto.html',
     },
   ]),
   faqEyebrow: z.string().trim().min(2).max(60).default('Dudas frecuentes'),

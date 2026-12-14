@@ -4295,20 +4295,64 @@ h2 em {
 
 .trust-strip__item {
   display: flex;
+  min-width: 0;
+}
+
+.trust-strip__link,
+.trust-strip__card {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+  width: 100%;
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--paper);
+  color: inherit;
+  text-decoration: none;
   overflow-wrap: break-word;
 }
 
-.trust-strip__item > div {
-  min-width: 0;
-  overflow-wrap: break-word;
+.trust-strip__link {
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.trust-strip__link:hover {
+  transform: translateY(-2px);
+  border-color: var(--lime-deep);
+  box-shadow: 0 10px 22px rgba(5, 22, 16, .08);
+}
+
+.trust-strip__link:focus-visible {
+  outline: 2px solid var(--lime-deep);
+  outline-offset: 2px;
+  border-color: var(--lime-deep);
+}
+
+.trust-strip__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.trust-strip__arrow {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform .18s ease, color .18s ease;
+}
+
+.trust-strip__link:hover .trust-strip__arrow,
+.trust-strip__link:focus-visible .trust-strip__arrow {
+  color: var(--lime-deep);
+  transform: translateX(2px);
 }
 
 .trust-strip__item strong {
@@ -4321,7 +4365,6 @@ h2 em {
   line-height: 1.25;
 }
 
-.trust-strip__item span,
 .trust-strip__item p {
   display: block;
   margin: 0;

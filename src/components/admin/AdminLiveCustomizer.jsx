@@ -350,6 +350,19 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                               })}
                             />
                           </label>
+                          <label className="live-customizer-field">
+                            <span>Enlace {idx + 1}</span>
+                            <input
+                              type="text"
+                              placeholder="/catalogo.html"
+                              value={item.href || ''}
+                              onChange={(e) => updateDraft((p) => {
+                                const items = [...p.home.trustBarItems];
+                                items[idx] = { ...items[idx], href: e.target.value };
+                                return { ...p, home: { ...p.home, trustBarItems: items } };
+                              })}
+                            />
+                          </label>
                         </div>
                       ))}
                     </div>

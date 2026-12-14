@@ -478,7 +478,7 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                       ...c.home,
                       trustBarItems: [
                         ...c.home.trustBarItems,
-                        { badge: 'VIVERO', title: 'Nuevo beneficio', detail: 'Explicación breve del respaldo para tu compra.' },
+                        { badge: 'VIVERO', title: 'Nuevo beneficio', detail: 'Explicación breve del respaldo para tu compra.', href: '' },
                       ],
                     },
                   }))}
@@ -530,6 +530,19 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                       onChange={(e) => setForm((c) => {
                         const items = [...c.home.trustBarItems];
                         items[idx] = { ...items[idx], detail: e.target.value };
+                        return { ...c, home: { ...c.home, trustBarItems: items } };
+                      })}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Enlace {idx + 1} (opcional)</span>
+                    <input
+                      type="text"
+                      placeholder="/catalogo.html"
+                      value={item.href || ''}
+                      onChange={(e) => setForm((c) => {
+                        const items = [...c.home.trustBarItems];
+                        items[idx] = { ...items[idx], href: e.target.value };
                         return { ...c, home: { ...c.home, trustBarItems: items } };
                       })}
                     />

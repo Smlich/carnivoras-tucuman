@@ -60,6 +60,10 @@ test('mergeSiteSettings conserva valores heredados parciales y completa los defa
   assert.equal(merged.pages.catalogo.titleEmphasis, defaultSiteSettings.pages.catalogo.titleEmphasis);
   assert.equal(merged.home.howToBuySteps.length, 3);
   assert.equal(merged.home.trustBarItems.length, 4);
+  assert.deepEqual(
+    merged.home.trustBarItems.map((item) => item.href),
+    ['/vivero.html', '/catalogo.html', '/cuidados.html', '/contacto.html'],
+  );
   assert.equal(merged.home.faqItems.length, 4);
   assert.equal(merged.home.faqEyebrow, defaultSiteSettings.home.faqEyebrow);
   assert.equal(merged.home.faqTitlePrefix, defaultSiteSettings.home.faqTitlePrefix);
@@ -77,6 +81,19 @@ test('mergeSiteSettings conserva valores heredados parciales y completa los defa
   });
   assert.equal(emptyArraysFallback.home.trustBarItems.length, 4);
   assert.equal(emptyArraysFallback.home.faqItems.length, 4);
+
+  const legacyTrustMerged = mergeSiteSettings({
+    home: {
+      trustBarItems: [
+        { badge: 'FOTOS REALES', title: 'Cultivo propio', detail: 'Ejemplares en Tucumán.' },
+        { badge: 'STOCK VIVO', title: 'Confirmación', detail: 'Stock real.', href: null },
+        { badge: 'GUÍA', title: 'Post-compra', detail: 'Cuidados.', href: '/juegos.html' },
+      ],
+    },
+  });
+  assert.equal(legacyTrustMerged.home.trustBarItems[0].href, '/vivero.html');
+  assert.equal(legacyTrustMerged.home.trustBarItems[1].href, null);
+  assert.equal(legacyTrustMerged.home.trustBarItems[2].href, '/juegos.html');
 });
 
 test('siteSettingsSchema acepta configuración completa y rechaza colores hex o URLs inseguras', () => {
@@ -103,6 +120,29 @@ test('siteSettingsSchema acepta configuración completa y rechaza colores hex o 
   assert.throws(() => siteSettingsSchema.parse({
     ...defaultSiteSettings,
     heroImage: 'javascript:alert(1)',
+  }));
+
+  const trustParsed = siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    home: {
+      ...defaultSiteSettings.home,
+      trustBarItems: [
+        { badge: 'STOCK', title: 'Catálogo', detail: 'Ver plantas disponibles.', href: '/catalogo.html' },
+        { badge: 'EXTRA', title: 'Sin enlace', detail: 'Tarjeta sin navegación.', href: '' },
+      ],
+    },
+  });
+  assert.equal(trustParsed.home.trustBarItems[0].href, '/catalogo.html');
+  assert.equal(trustParsed.home.trustBarItems[1].href, null);
+
+  assert.throws(() => siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    home: {
+      ...defaultSiteSettings.home,
+      trustBarItems: [
+        { badge: 'MALO', title: 'Inseguro', detail: 'No debería pasar.', href: 'javascript:alert(1)' },
+      ],
+    },
   }));
 });
 

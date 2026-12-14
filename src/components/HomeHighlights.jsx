@@ -10,21 +10,25 @@ const DEFAULT_TRUST_BAR_ITEMS = [
     badge: 'STOCK REAL',
     title: 'Fotos sin filtros',
     detail: 'Cada planta publicada está aclimatada en nuestro vivero de Tucumán.',
+    href: '/vivero.html',
   },
   {
     badge: 'WHATSAPP',
     title: 'Asesoramiento directo',
     detail: 'Te ayudamos a elegir según el sol de tu balcón, patio o ventana.',
+    href: '/contacto.html',
   },
   {
     badge: 'SIN CARGO WEB',
     title: 'Pagás al coordinar',
     detail: 'Efectivo o transferencia cuando confirmamos disponibilidad real.',
+    href: '/catalogo.html',
   },
   {
     badge: 'GUÍA LOCAL',
     title: 'Cuidados paso a paso',
     detail: 'Te llevás las indicaciones exactas de agua, luz y sustrato.',
+    href: '/cuidados.html',
   },
 ];
 
@@ -104,13 +108,36 @@ export default function HomeHighlights({
         <section className="trust-strip" aria-label="Garantías y respaldo del vivero">
           <div className="page-shell">
             <ul className="trust-strip__grid">
-              {trustBarItems.map((item, idx) => (
-                <li className="trust-strip__item" key={`${idx}-${item.title}`}>
-                  <span className="trust-strip__badge">{item.badge}</span>
-                  <strong>{item.title}</strong>
-                  <p>{item.detail}</p>
-                </li>
-              ))}
+              {trustBarItems.map((item, idx) => {
+                const href = typeof item.href === 'string' && item.href.trim() ? item.href.trim() : null;
+                const isExternal = Boolean(href && /^https:\/\//i.test(href));
+
+                return (
+                  <li className="trust-strip__item" key={`${idx}-${item.title}`}>
+                    {href ? (
+                      <a
+                        className="trust-strip__link"
+                        href={href}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                      >
+                        <span className="trust-strip__head">
+                          <span className="trust-strip__badge">{item.badge}</span>
+                          <span className="trust-strip__arrow" aria-hidden="true">{isExternal ? '↗' : '→'}</span>
+                        </span>
+                        <strong>{item.title}</strong>
+                        <p>{item.detail}</p>
+                      </a>
+                    ) : (
+                      <div className="trust-strip__card">
+                        <span className="trust-strip__badge">{item.badge}</span>
+                        <strong>{item.title}</strong>
+                        <p>{item.detail}</p>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>

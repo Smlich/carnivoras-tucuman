@@ -92,7 +92,7 @@ export const defaultSiteSettings = {
     'combo-tres-carnivoras',
     'venus-pequena',
     'drosera-capensis-unidad',
-    'venus-red-piranha',
+    'venus-bohemian-garnet',
   ],
   theme: {
     preset: 'yungas-editorial',
@@ -139,21 +139,25 @@ export const defaultSiteSettings = {
         badge: 'FOTOS REALES',
         title: 'Cultivo propio en Tucumán',
         detail: 'Ejemplares aclimatados a nuestra radiación y humedad, fotografiados sin filtros.',
+        href: '/vivero.html',
       },
       {
         badge: 'STOCK VIVO',
         title: 'Confirmación antes de pagar',
         detail: 'Validamos disponibilidad real por WhatsApp antes de coordinar entrega.',
+        href: '/catalogo.html',
       },
       {
         badge: 'GUÍA INCLUIDA',
         title: 'Acompañamiento post-compra',
         detail: 'Te indicamos riego por bandeja, luz solar y agua segura para los primeros días.',
+        href: '/cuidados.html',
       },
       {
         badge: 'SIN COBRO WEB',
         title: 'Coordinás retiro o envío',
         detail: 'Pagás recién al acordar entrega en San Miguel de Tucumán o consultar envío.',
+        href: '/contacto.html',
       },
     ],
     faqEyebrow: 'Dudas frecuentes',
@@ -338,7 +342,11 @@ export function mergeSiteSettings(stored) {
       ...defaultSiteSettings.home,
       ...storedHome,
       trustBarItems: Array.isArray(storedHome.trustBarItems) && storedHome.trustBarItems.length > 0
-        ? storedHome.trustBarItems
+        ? storedHome.trustBarItems.map((item, idx) => (
+          item && typeof item === 'object' && item.href === undefined
+            ? { ...item, href: defaultSiteSettings.home.trustBarItems[idx]?.href ?? null }
+            : item
+        ))
         : defaultSiteSettings.home.trustBarItems,
       howToBuySteps: Array.isArray(storedHome.howToBuySteps) && storedHome.howToBuySteps.length > 0
         ? storedHome.howToBuySteps
