@@ -21,8 +21,9 @@ Procedimiento operativo estándar para diagnosticar, corregir y verificar incide
    - Cada `Offer` declara retiro coordinado sin cargo en San Miguel de Tucumán: `@type: "OfferShippingDetails"`, `shippingRate: { value: 0, currency: "ARS" }`, `shippingDestination: { "@type": "DefinedRegion", addressCountry: "AR" }`, `deliveryTime` (`handlingTime` 0–2 `DAY`, `transitTime` 0–2 `DAY`).
 3. **Reseñas y valoraciones (`review` / `aggregateRating`)**:
    - **PROHIBIDO** inventar, hardcodear o insertar calificaciones o reseñas ficticias en JSON-LD (viola las políticas anti-spam de Google y expone a acción manual). Solo agregar `review`/`aggregateRating` si en el futuro existe un sistema real de reseñas verificadas visibles en la página.
-4. **URLs únicas por producto para Shopping / Merchant Listings**:
+4. **URLs únicas e imágenes optimizadas para Shopping / Merchant Listings**:
    - Cada `<article>` de `ProductCard` conserva `id={product.id}` y cada `Product` / `Offer` en JSON-LD usa `sku: product.id` y `url` con fragmento `#<id>` único en su página.
+   - Tanto `Product.image` en JSON-LD (`index.html`, `catalogo.html`, fichas de especie) como `<g:image_link>` en el feed `https://carnivorastucuman.com.ar/merchant-feed.xml` (`dist/merchant-feed.xml`) deben apuntar siempre a la variante optimizada `/images/catalog/optimized/<base>-960w.jpg` (generada con `npm run images:optimize`), nunca a `.png` originales de 2–3 MB.
 5. **Rendimiento y caché**:
    - Nunca inlinees el bundle completo de CSS en los HTML públicos (`Cache-Control: no-cache` en HTML vs `/assets/*` inmutable).
    - Nunca marques `/images/*` con `immutable` porque sus rutas no tienen hash de contenido; mantener `public, max-age=604800, stale-while-revalidate=86400`.

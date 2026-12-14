@@ -1223,22 +1223,6 @@ h2 em {
   box-shadow: 0 32px 68px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(183, 244, 62, .22);
 }
 
-.hero__plate-tick {
-  position: absolute;
-  z-index: 3;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-  border-color: rgba(201, 161, 74, .75);
-  border-style: solid;
-  border-width: 0;
-}
-
-.hero__plate-tick--tl { top: 20px; left: 20px; border-top-width: 1.5px; border-left-width: 1.5px; }
-.hero__plate-tick--tr { top: 20px; right: 20px; border-top-width: 1.5px; border-right-width: 1.5px; }
-.hero__plate-tick--bl { bottom: 48px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-.hero__plate-tick--br { bottom: 48px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-
 .hero__photo-frame {
   position: relative;
   overflow: hidden;

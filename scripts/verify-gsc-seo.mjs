@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { products as defaultProducts } from '../src/data/products.js';
 import {
   DEFAULT_SITE_URL,
   PUBLIC_SITEMAP_ROUTES,
@@ -12,6 +13,7 @@ const projectRoot = resolve(import.meta.dirname, '..');
 const distDir = resolve(projectRoot, 'dist');
 const siteUrl = resolveSiteUrl(process.env);
 const MAX_INLINE_STYLE_BYTES = 10 * 1024;
+const MAX_PRODUCT_IMAGE_BYTES = 500 * 1024;
 
 const failures = [];
 let checksPassed = 0;
@@ -59,6 +61,18 @@ function validateMerchantProduct(product, fileName, domIds, seenOfferUrls) {
   assert(Boolean(product.name && String(product.name).trim()), `${label}: falta name`);
   assert(Boolean(product.description && String(product.description).trim()), `${label}: falta description`);
   assert(typeof product.image === 'string' && /^https?:\/\//i.test(product.image), `${label}: image debe ser URL absoluta`);
+  if (typeof product.image === 'string' && product.image.startsWith(`${siteUrl}/`)) {
+    const relImgPath = product.image.slice(siteUrl.length).replace(/^\/+/, '');
+    const distImgPath = resolve(distDir, relImgPath);
+    assert(existsSync(distImgPath), `${label}: no existe la imagen ${relImgPath} en dist/`);
+    if (existsSync(distImgPath)) {
+      const imgBytes = statSync(distImgPath).size;
+      assert(
+        imgBytes <= MAX_PRODUCT_IMAGE_BYTES,
+        `${label}: la imagen ${relImgPath} pesa ${imgBytes} bytes (límite ${MAX_PRODUCT_IMAGE_BYTES}); usá la variante -960w.jpg`,
+      );
+    }
+  }
   assert(Boolean(product.sku && String(product.sku).trim()), `${label}: falta sku`);
   assert(Boolean(product.brand?.name), `${label}: falta brand.name`);
 
@@ -146,7 +160,7 @@ function main() {
   assert(!sitemapXml.includes('admin.html'), 'sitemap.xml no debe incluir admin.html');
   assert(!sitemapXml.includes('jugar-dionaea'), 'sitemap.xml no debe incluir jugar-dionaea');
 
-  const productPages = new Set(['catalogo.html', ...SPECIES_SITEMAP_ROUTES.map((route) => routeToDistFile(route))]);
+  const productPages = new Set(['index.html', 'catalogo.html', ...SPECIES_SITEMAP_ROUTES.map((route) => routeToDistFile(route))]);
   let totalProductsValidated = 0;
 
   for (const route of PUBLIC_SITEMAP_ROUTES) {
@@ -214,12 +228,46 @@ function main() {
       const domIds = extractDomIds(html);
       const seenOfferUrls = new Set();
       const productsFound = extractProductsFromJsonLd(parsedSchemas);
+      if (fileName === 'index.html') {
+        assert(productsFound.length >= 4, `index.html: se esperaban >= 4 Products destacados en JSON-LD (hay ${productsFound.length})`);
+      }
       if (fileName === 'catalogo.html') {
         assert(productsFound.length >= 8, `catalogo.html: se esperaban >= 8 Products en JSON-LD (hay ${productsFound.length})`);
       }
       for (const product of productsFound) {
         validateMerchantProduct(product, fileName, domIds, seenOfferUrls);
         totalProductsValidated += 1;
+      }
+    }
+  }
+
+  const feedPath = resolve(distDir, 'merchant-feed.xml');
+  assert(existsSync(feedPath), 'Falta dist/merchant-feed.xml');
+  if (existsSync(feedPath)) {
+    const feedXml = readFileSync(feedPath, 'utf8');
+    assert(
+      feedXml.includes('<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">'),
+      'merchant-feed.xml: falta cabecera RSS 2.0 con namespace Google Merchant xmlns:g',
+    );
+    const feedItems = [...feedXml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+    assert(
+      feedItems.length === defaultProducts.length,
+      `merchant-feed.xml: se esperaban ${defaultProducts.length} <item> (hay ${feedItems.length})`,
+    );
+    for (const [idx, match] of feedItems.entries()) {
+      const itemXml = match[1];
+      const imgMatch = /<g:image_link>([^<]+)<\/g:image_link>/i.exec(itemXml);
+      assert(Boolean(imgMatch), `merchant-feed.xml item #${idx + 1}: falta <g:image_link>`);
+      if (imgMatch) {
+        const imgUrl = imgMatch[1].trim();
+        assert(
+          imgUrl.startsWith(`${siteUrl}/`) && imgUrl.endsWith('-960w.jpg'),
+          `merchant-feed.xml item #${idx + 1}: <g:image_link> debe apuntar a -960w.jpg en ${siteUrl} (${imgUrl})`,
+        );
+        if (imgUrl.startsWith(`${siteUrl}/`)) {
+          const relFeedImg = imgUrl.slice(siteUrl.length).replace(/^\/+/, '');
+          assert(existsSync(resolve(distDir, relFeedImg)), `merchant-feed.xml item #${idx + 1}: falta ${relFeedImg} en dist/`);
+        }
       }
     }
   }

@@ -1,13 +1,16 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { createServer } from 'vite';
 import { products as defaultProducts } from '../src/data/products.js';
+import { defaultSiteSettings } from '../src/data/site-defaults.js';
 import { matchProductsForSpecies, SPECIES_SEO_PAGES } from '../src/data/species-seo.js';
 import {
   buildCatalogCollectionJsonLd,
+  buildHomeFeaturedProductsJsonLd,
   buildLlmsTxt,
+  buildMerchantFeedXml,
   buildRobotsTxt,
   buildSitemapXml,
   buildSpeciesJsonLdScripts,
@@ -84,6 +87,22 @@ function refreshCareArticleDate(todayIso) {
   }
 }
 
+function injectHomeFeaturedJsonLd(siteUrl) {
+  const placeholderPattern = /<script type="application\/ld\+json" data-seo-dynamic="home-featured">[\s\S]*?<\/script>/;
+  const indexPath = resolve(distDir, 'index.html');
+  const html = readFileSync(indexPath, 'utf8');
+  if (!placeholderPattern.test(html)) {
+    throw new Error('Falta placeholder JSON-LD dinámico data-seo-dynamic="home-featured" en dist/index.html.');
+  }
+  const featuredPayload = buildHomeFeaturedProductsJsonLd(
+    defaultProducts,
+    defaultSiteSettings.featuredProductIds,
+    siteUrl,
+  );
+  const updated = html.replace(placeholderPattern, () => serializeJsonLdTag(featuredPayload));
+  writeFileSync(indexPath, updated, 'utf8');
+}
+
 function injectSpeciesJsonLd(siteUrl) {
   const placeholderPattern = /<script type="application\/ld\+json" data-seo-dynamic="species">[\s\S]*?<\/script>/;
   for (const species of SPECIES_SEO_PAGES) {
@@ -97,48 +116,6 @@ function injectSpeciesJsonLd(siteUrl) {
     const updated = html.replace(placeholderPattern, () => scripts);
     writeFileSync(htmlPath, updated, 'utf8');
   }
-}
-
-function inlinePublicStylesheets() {
-  const htmlFiles = readdirSync(distDir).filter((file) => file.endsWith('.html') && !PRIVATE_HTML_FILES.has(file));
-  const stylesheetLinkPattern = /<link\b[^>]*\brel=["']stylesheet["'][^>]*>/gi;
-  const hrefPattern = /\bhref=["'](\/assets\/[^"'?#]+\.css)(?:\?[^"']*)?["']/i;
-  const cssCache = new Map();
-  let inlinedFiles = 0;
-  let inlinedTags = 0;
-
-  for (const fileName of htmlFiles) {
-    const htmlPath = resolve(distDir, fileName);
-    const html = readFileSync(htmlPath, 'utf8');
-    let fileChanged = false;
-
-    const updated = html.replace(stylesheetLinkPattern, (tag) => {
-      const hrefMatch = hrefPattern.exec(tag);
-      if (!hrefMatch) return tag;
-
-      const relAssetPath = hrefMatch[1].replace(/^\/+/, '');
-      let cssContent = cssCache.get(relAssetPath);
-      if (cssContent === undefined) {
-        const cssPath = resolve(distDir, relAssetPath);
-        if (!existsSync(cssPath)) {
-          throw new Error(`No se encontró la hoja de estilos "${relAssetPath}" referenciada en dist/${fileName}.`);
-        }
-        cssContent = readFileSync(cssPath, 'utf8').trim();
-        cssCache.set(relAssetPath, cssContent);
-      }
-
-      fileChanged = true;
-      inlinedTags += 1;
-      return `<style>${cssContent}</style>`;
-    });
-
-    if (fileChanged) {
-      writeFileSync(htmlPath, updated, 'utf8');
-      inlinedFiles += 1;
-    }
-  }
-
-  return { inlinedFiles, inlinedTags };
 }
 
 function validateDistJsonLd() {
@@ -184,19 +161,18 @@ async function runPostBuildSeo() {
     await viteServer.close();
   }
 
+  injectHomeFeaturedJsonLd(siteUrl);
   refreshCatalogJsonLd(siteUrl);
   injectSpeciesJsonLd(siteUrl);
   refreshCareArticleDate(todayIso);
 
-  const { inlinedFiles, inlinedTags } = inlinePublicStylesheets();
-  console.log(`[seo] CSS inlineado en ${inlinedFiles} páginas públicas (${inlinedTags} hojas de estilo).`);
-
   writeFileSync(resolve(distDir, 'sitemap.xml'), buildSitemapXml(siteUrl, todayIso), 'utf8');
   writeFileSync(resolve(distDir, 'robots.txt'), buildRobotsTxt(siteUrl), 'utf8');
   writeFileSync(resolve(distDir, 'llms.txt'), buildLlmsTxt(siteUrl, defaultProducts, SPECIES_SEO_PAGES), 'utf8');
+  writeFileSync(resolve(distDir, 'merchant-feed.xml'), buildMerchantFeedXml(defaultProducts, siteUrl), 'utf8');
 
   const { fileCount, blockCount } = validateDistJsonLd();
-  console.log(`[seo] sitemap.xml, robots.txt y llms.txt generados para ${siteUrl} (${blockCount} JSON-LD validados en ${fileCount} páginas públicas).`);
+  console.log(`[seo] sitemap.xml, robots.txt, llms.txt y merchant-feed.xml generados para ${siteUrl} (${blockCount} JSON-LD validados en ${fileCount} páginas públicas).`);
 }
 
 await runPostBuildSeo();

@@ -67,6 +67,16 @@ function toAbsoluteUrl(pathOrUrl, baseUrl) {
   return `${baseUrl}${value.startsWith('/') ? value : `/${value}`}`;
 }
 
+/** Resuelve la variante JPEG 960w optimizada para Google Merchant / JSON-LD (evita PNG pesados sin compresión). */
+export function toMerchantImageUrl(pathOrUrl, baseUrl) {
+  const value = String(pathOrUrl || '').trim();
+  const catalogMatch = /^\/images\/catalog\/([^/]+)\.(png|jpe?g)$/i.exec(value);
+  if (catalogMatch && !catalogMatch[1].startsWith('logo-')) {
+    return `${baseUrl}/images/catalog/optimized/${catalogMatch[1]}-960w.jpg`;
+  }
+  return toAbsoluteUrl(value, baseUrl);
+}
+
 /** Construye la política de devoluciones conforme a Schema.org/Google Merchant para plantas vivas perecederas. */
 export function buildMerchantReturnPolicy(baseUrl) {
   const origin = resolveSiteUrl({ SITE_URL: baseUrl });
@@ -119,7 +129,7 @@ function buildProductSchemaItem(product, baseUrl, targetPageUrl) {
     '@type': 'Product',
     name: product.name,
     description: product.description,
-    image: toAbsoluteUrl(product.image, baseUrl),
+    image: toMerchantImageUrl(product.image, baseUrl),
     url: productUrl,
     brand: {
       '@type': 'Brand',
@@ -144,6 +154,77 @@ function buildProductSchemaItem(product, baseUrl, targetPageUrl) {
   }
 
   return schema;
+}
+
+/** Genera el JSON-LD ItemList para los ejemplares destacados mostrados en la portada (index.html). */
+export function buildHomeFeaturedProductsJsonLd(products, featuredProductIds, siteUrl) {
+  const baseUrl = resolveSiteUrl({ SITE_URL: siteUrl });
+  const homeUrl = `${baseUrl}/`;
+  const allProducts = Array.isArray(products) ? products : [];
+  const byId = new Map(allProducts.map((product) => [product.id, product]));
+  const ids = Array.isArray(featuredProductIds) ? featuredProductIds : [];
+  const selected = ids.map((id) => byId.get(id)).filter(Boolean);
+  const list = selected.length > 0 ? selected : allProducts.slice(0, 4);
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Plantas carnívoras destacadas | Carnívoras Tucumán',
+    url: homeUrl,
+    numberOfItems: list.length,
+    itemListElement: list.map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: buildProductSchemaItem(product, baseUrl, homeUrl),
+    })),
+  };
+}
+
+/** Genera el feed XML RSS 2.0 compatible con Google Merchant Center (/merchant-feed.xml). */
+export function buildMerchantFeedXml(products = [], siteUrl) {
+  const baseUrl = resolveSiteUrl({ SITE_URL: siteUrl });
+  const list = Array.isArray(products) ? products : [];
+
+  const itemsXml = list.map((product) => {
+    const id = String(product.id || '').trim();
+    const productLink = `${baseUrl}/catalogo.html${id ? `#${encodeURIComponent(id)}` : ''}`;
+    const imageLink = toMerchantImageUrl(product.image, baseUrl);
+    const availability = product?.stockStatus === 'unavailable' ? 'out_of_stock' : 'in_stock';
+    const price = Number(product.price) || 0;
+
+    return [
+      '    <item>',
+      `      <g:id>${escapeXml(id)}</g:id>`,
+      `      <g:title>${escapeXml(product.name)}</g:title>`,
+      `      <g:description>${escapeXml(product.description)}</g:description>`,
+      `      <g:link>${escapeXml(productLink)}</g:link>`,
+      `      <g:image_link>${escapeXml(imageLink)}</g:image_link>`,
+      `      <g:availability>${availability}</g:availability>`,
+      `      <g:price>${price} ARS</g:price>`,
+      '      <g:condition>new</g:condition>',
+      '      <g:brand>Carnívoras Tucumán</g:brand>',
+      '      <g:identifier_exists>no</g:identifier_exists>',
+      '      <g:shipping>',
+      '        <g:country>AR</g:country>',
+      '        <g:service>Retiro coordinado en San Miguel de Tucumán</g:service>',
+      '        <g:price>0 ARS</g:price>',
+      '      </g:shipping>',
+      '    </item>',
+    ].join('\n');
+  }).join('\n');
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">',
+    '  <channel>',
+    '    <title>Carnívoras Tucumán</title>',
+    `    <link>${escapeXml(baseUrl)}</link>`,
+    '    <description>Catálogo oficial de plantas carnívoras cultivadas en San Miguel de Tucumán, Argentina.</description>',
+    itemsXml,
+    '  </channel>',
+    '</rss>',
+    '',
+  ].join('\n');
 }
 
 /** Genera el JSON-LD CollectionPage + ItemList de catálogo sincronizado con el catálogo base. */

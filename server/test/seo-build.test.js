@@ -5,13 +5,16 @@ import {
   PUBLIC_SITEMAP_ROUTES,
   SPECIES_SITEMAP_ROUTES,
   buildCatalogCollectionJsonLd,
+  buildHomeFeaturedProductsJsonLd,
   buildLlmsTxt,
+  buildMerchantFeedXml,
   buildRobotsTxt,
   buildSitemapXml,
   buildSpeciesJsonLdScripts,
   resolveSiteUrl,
 } from '../../scripts/seo-config.mjs';
 import { products } from '../../src/data/products.js';
+import { defaultSiteSettings } from '../../src/data/site-defaults.js';
 import { matchProductsForSpecies, SPECIES_SEO_PAGES } from '../../src/data/species-seo.js';
 
 test('resolveSiteUrl usa el dominio personalizado válido o el dominio Netlify por defecto', () => {
@@ -87,6 +90,7 @@ test('buildCatalogCollectionJsonLd y buildLlmsTxt reflejan el catálogo base y e
 
   const firstProduct = catalogJson.mainEntity.itemListElement[0].item;
   assert.equal(firstProduct.sku, products[0].id);
+  assert.ok(firstProduct.image.endsWith('-960w.jpg'));
   assert.equal(firstProduct.offers.priceCurrency, 'ARS');
   assert.equal(firstProduct.offers.url, `https://carnivorastucuman.com.ar/catalogo.html#${products[0].id}`);
   assert.equal(firstProduct.offers.shippingDetails['@type'], 'OfferShippingDetails');
@@ -107,4 +111,27 @@ test('buildCatalogCollectionJsonLd y buildLlmsTxt reflejan el catálogo base y e
   assert.ok(llms.includes('https://carnivorastucuman.com.ar/venus-atrapamoscas.html'));
   assert.ok(llms.includes('https://carnivorastucuman.com.ar/devoluciones.html'));
   assert.ok(llms.includes('Venus atrapamoscas pequeña'));
+});
+
+test('buildHomeFeaturedProductsJsonLd y buildMerchantFeedXml exponen los productos destacados y el feed XML de Merchant Center', () => {
+  const featured = buildHomeFeaturedProductsJsonLd(
+    products,
+    defaultSiteSettings.featuredProductIds,
+    'https://carnivorastucuman.com.ar',
+  );
+  assert.equal(featured['@type'], 'ItemList');
+  assert.equal(featured.numberOfItems, 4);
+  assert.equal(featured.itemListElement[0].item.sku, defaultSiteSettings.featuredProductIds[0]);
+  assert.equal(
+    featured.itemListElement[0].item.offers.url,
+    `https://carnivorastucuman.com.ar/#${defaultSiteSettings.featuredProductIds[0]}`,
+  );
+  assert.ok(featured.itemListElement[0].item.image.endsWith('-960w.jpg'));
+
+  const feedXml = buildMerchantFeedXml(products, 'https://carnivorastucuman.com.ar');
+  assert.ok(feedXml.includes('<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">'));
+  assert.ok(feedXml.includes('<g:id>venus-pequena</g:id>'));
+  assert.ok(feedXml.includes('<g:image_link>https://carnivorastucuman.com.ar/images/catalog/optimized/venus-small-960w.jpg</g:image_link>'));
+  assert.ok(feedXml.includes('<g:price>6000 ARS</g:price>'));
+  assert.ok(feedXml.includes('<g:identifier_exists>no</g:identifier_exists>'));
 });

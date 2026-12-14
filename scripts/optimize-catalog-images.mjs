@@ -62,23 +62,22 @@ for (const file of files) {
       largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
     }
 
-    if (isJpeg) {
-      for (const width of jpegWidths) {
-        const outputPath = path.join(outputDirectory, `${baseName}-${width}w.jpg`);
-        await sharp(sourcePath)
-          .rotate()
-          .resize({ width, withoutEnlargement: true })
-          .jpeg({ quality: 76, mozjpeg: true })
-          .toFile(outputPath);
+    for (const width of jpegWidths) {
+      const outputPath = path.join(outputDirectory, `${baseName}-${width}w.jpg`);
+      await sharp(sourcePath)
+        .rotate()
+        .resize({ width, withoutEnlargement: true })
+        .flatten({ background: '#ffffff' })
+        .jpeg({ quality: isJpeg ? 76 : 82, mozjpeg: true })
+        .toFile(outputPath);
 
-        if ((await stat(outputPath)).size > sourceBytes) {
-          await copyFile(sourcePath, outputPath);
-        }
-
-        const outputBytes = (await stat(outputPath)).size;
-        allVariantsTotal += outputBytes;
-        largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
+      if (isJpeg && (await stat(outputPath)).size > sourceBytes) {
+        await copyFile(sourcePath, outputPath);
       }
+
+      const outputBytes = (await stat(outputPath)).size;
+      allVariantsTotal += outputBytes;
+      largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
     }
   }
 

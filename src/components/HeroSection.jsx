@@ -157,10 +157,6 @@ export default function HeroSection() {
 
         <div className="hero__visual">
           <figure className="hero__plate">
-            <span className="hero__plate-tick hero__plate-tick--tl" aria-hidden="true" />
-            <span className="hero__plate-tick hero__plate-tick--tr" aria-hidden="true" />
-            <span className="hero__plate-tick hero__plate-tick--bl" aria-hidden="true" />
-            <span className="hero__plate-tick hero__plate-tick--br" aria-hidden="true" />
             <div className="hero__photo-frame">
               <picture style={{ display: 'block', width: '100%', height: '100%' }}>
                 {heroWebpSrcSet && (

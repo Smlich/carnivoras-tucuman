@@ -241,26 +241,6 @@
     border-radius: 36% 36% 18px 18px;
   }
 
-  .hero-stage .hero__plate-tick--tl {
-    top: 14px;
-    left: 14px;
-  }
-
-  .hero-stage .hero__plate-tick--tr {
-    top: 14px;
-    right: 14px;
-  }
-
-  .hero-stage .hero__plate-tick--bl {
-    bottom: 36px;
-    left: 14px;
-  }
-
-  .hero-stage .hero__plate-tick--br {
-    bottom: 36px;
-    right: 14px;
-  }
-
   .hero-stage .hero__photo-frame {
     aspect-ratio: 0.84;
     max-height: none;
