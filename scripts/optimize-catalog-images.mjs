@@ -28,13 +28,15 @@ for (const file of files) {
   const baseName = path.parse(file).name;
   const extension = path.extname(file).toLowerCase();
   const isLogo = baseName.startsWith('logo-');
-  const isJpeg = ['.jpg', '.jpeg'].includes(extension) && !isLogo;
+  const isIsotipo = baseName === 'isotipo';
+  const isBrandAsset = isLogo || isIsotipo;
+  const isJpeg = ['.jpg', '.jpeg'].includes(extension) && !isBrandAsset;
 
   const metadata = await sharp(sourcePath).metadata();
-  if (!isLogo && metadata.width < minCatalogWidth) {
+  if (!isBrandAsset && metadata.width < minCatalogWidth) {
     throw new Error(`${file} mide ${metadata.width}px de ancho; el catálogo necesita originales de al menos ${minCatalogWidth}px.`);
   }
-  if (!isLogo && metadata.width < maxTargetWidth) {
+  if (!isBrandAsset && metadata.width < maxTargetWidth) {
     console.warn(`[aviso] ${file} mide ${metadata.width}px de ancho (< ${maxTargetWidth}px); las variantes mayores conservarán su tamaño original sin reescalar.`);
   }
 
@@ -50,6 +52,68 @@ for (const file of files) {
         .toFile(outputPath);
 
       const outputBytes = (await stat(outputPath)).size;
+      allVariantsTotal += outputBytes;
+      largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
+    }
+
+    if (file === 'logo-light.png') {
+      const logo512Path = path.join(outputDirectory, 'logo-light-512.png');
+      await sharp(sourcePath)
+        .rotate()
+        .resize({ width: 512, height: 512, fit: 'contain', background: '#ffffff' })
+        .png({ compressionLevel: 9 })
+        .toFile(logo512Path);
+
+      const outputBytes = (await stat(logo512Path)).size;
+      allVariantsTotal += outputBytes;
+      largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
+    }
+  } else if (isIsotipo) {
+    const trimmedIsotipo = await sharp(sourcePath).rotate().trim().png().toBuffer();
+
+    for (const [suffix, width] of [['-64w', 64], ['', 128]]) {
+      const outputPath = path.join(outputDirectory, `${baseName}${suffix}.webp`);
+      await sharp(sourcePath)
+        .rotate()
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: 86, effort: 6, smartSubsample: true })
+        .toFile(outputPath);
+
+      const outputBytes = (await stat(outputPath)).size;
+      allVariantsTotal += outputBytes;
+      largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
+    }
+
+    const faviconBuffer = await sharp(trimmedIsotipo)
+      .resize({ width: 56, height: 56, fit: 'inside' })
+      .png()
+      .toBuffer();
+    const faviconPath = path.join(outputDirectory, 'favicon-64.png');
+    await sharp({
+      create: { width: 64, height: 64, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    })
+      .composite([{ input: faviconBuffer, gravity: 'center' }])
+      .png({ compressionLevel: 9 })
+      .toFile(faviconPath);
+
+    for (const [outFile, canvasSize, innerSize] of [
+      ['apple-touch-icon.png', 180, 144],
+      ['icon-512.png', 512, 412],
+    ]) {
+      const innerBuffer = await sharp(trimmedIsotipo)
+        .resize({ width: innerSize, height: innerSize, fit: 'inside' })
+        .png()
+        .toBuffer();
+      const outPath = path.join(outputDirectory, outFile);
+      await sharp({
+        create: { width: canvasSize, height: canvasSize, channels: 4, background: '#f4f5eb' },
+      })
+        .composite([{ input: innerBuffer, gravity: 'center' }])
+        .flatten({ background: '#f4f5eb' })
+        .png({ compressionLevel: 9 })
+        .toFile(outPath);
+
+      const outputBytes = (await stat(outPath)).size;
       allVariantsTotal += outputBytes;
       largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
     }
@@ -84,11 +148,6 @@ for (const file of files) {
       allVariantsTotal += outputBytes;
       largestOutputBytes = Math.max(largestOutputBytes, outputBytes);
     }
-  }
-
-  if (file === 'logo-light.png') {
-    await sharp(sourcePath).resize({ width: 64, height: 64 }).png({ compressionLevel: 9 }).toFile(path.join(outputDirectory, 'favicon-64.png'));
-    await sharp(sourcePath).resize({ width: 180, height: 180 }).png({ compressionLevel: 9 }).toFile(path.join(outputDirectory, 'apple-touch-icon.png'));
   }
 
   originalTotal += sourceBytes;
