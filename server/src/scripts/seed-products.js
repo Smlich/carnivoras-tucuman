@@ -18,7 +18,7 @@ function toProductDocument(product, index) {
     image: product.image,
     imageAlt: product.imageAlt,
     catalogNote: product.note,
-    stockStatus: 'ask',
+    stockStatus: product.stockStatus ?? 'ask',
     isActive: true,
     sortOrder: index,
   };

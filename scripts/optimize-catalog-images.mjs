@@ -8,6 +8,8 @@ const outputDirectory = path.join(sourceDirectory, 'optimized');
 const supportedExtensions = new Set(['.png', '.jpg', '.jpeg']);
 const webpWidths = [320, 480, 720, 960];
 const jpegWidths = [480, 960];
+const minCatalogWidth = 320;
+const maxTargetWidth = Math.max(...webpWidths, ...jpegWidths);
 
 await mkdir(outputDirectory, { recursive: true });
 
@@ -29,8 +31,11 @@ for (const file of files) {
   const isJpeg = ['.jpg', '.jpeg'].includes(extension) && !isLogo;
 
   const metadata = await sharp(sourcePath).metadata();
-  if (!isLogo && metadata.width < 960) {
-    throw new Error(`${file} mide ${metadata.width}px de ancho; el catálogo necesita originales de al menos 960px para generar el srcset configurado.`);
+  if (!isLogo && metadata.width < minCatalogWidth) {
+    throw new Error(`${file} mide ${metadata.width}px de ancho; el catálogo necesita originales de al menos ${minCatalogWidth}px.`);
+  }
+  if (!isLogo && metadata.width < maxTargetWidth) {
+    console.warn(`[aviso] ${file} mide ${metadata.width}px de ancho (< ${maxTargetWidth}px); las variantes mayores conservarán su tamaño original sin reescalar.`);
   }
 
   let largestOutputBytes = 0;

@@ -11,7 +11,7 @@ const targets = [
     dest: path.join(outputDir, 'og-home.jpg'),
   },
   {
-    src: path.join(root, 'public', 'images', 'catalog', 'combo-three-plants.png'),
+    src: path.join(root, 'public', 'images', 'catalog', 'combo-three-plants.jpg'),
     dest: path.join(outputDir, 'og-catalogo.jpg'),
   },
   {

@@ -12,10 +12,10 @@ test('lista el catálogo demo con metadatos de paginación explícitos', async (
   assert.deepEqual(result.meta, {
     page: 1,
     limit: 12,
-    total: 8,
+    total: 12,
     source: 'demo-catalog',
   });
-  assert.equal(result.data.length, 8);
+  assert.equal(result.data.length, 12);
   assert.equal(result.data[0].id, 'combo-tres-carnivoras');
   assert.equal(result.data[0].price, 13000);
 });
