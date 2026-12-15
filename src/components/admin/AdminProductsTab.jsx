@@ -17,7 +17,7 @@ const EMPTY_FORM = {
   price: 5000,
   category: 'venus',
   categoryLabel: 'Venus',
-  image: '/images/catalog/venus-small.png',
+  image: '/images/catalog/venus-small.jpg',
   imageAlt: '',
   note: 'Maceta n.º 6',
   stockStatus: 'available',
