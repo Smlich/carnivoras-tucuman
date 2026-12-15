@@ -36,6 +36,7 @@ export default defineConfig({
         privacidad: resolve(import.meta.dirname, 'privacidad.html'),
         terminos: resolve(import.meta.dirname, 'terminos.html'),
         devoluciones: resolve(import.meta.dirname, 'devoluciones.html'),
+        smlich: resolve(import.meta.dirname, 'smlich.html'),
       },
       output: {
         manualChunks(id) {

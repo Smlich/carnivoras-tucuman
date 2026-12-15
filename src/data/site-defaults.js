@@ -305,15 +305,30 @@ export const defaultSiteSettings = {
   },
   footer: {
     tagline: 'Todo crece mejor con amor.',
+    ctaTitle: '¿No sabés con cuál empezar?',
+    ctaLabel: 'Consultar por WhatsApp',
+    ctaMessage: 'Hola, estuve recorriendo la web de Carnívoras Tucumán y quería asesoramiento para elegir mi primera planta.',
     speciesLabel: 'Especies en Tucumán:',
+    reviewsLabel: 'Experiencias en Instagram',
+    reviewsUrl: '',
     bottomNote: 'Fotografías originales de nuestro vivero.',
+    developerName: 'SMlich Soluciones IT',
+    developerRole: 'Diseño & Ingeniería Web',
+    developerUrl: '/smlich.html',
   },
 };
 
 function mergePlainObject(base, patch) {
-  return patch && typeof patch === 'object' && !Array.isArray(patch)
-    ? { ...base, ...patch }
-    : { ...base };
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+    return { ...base };
+  }
+  const next = { ...base };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value !== undefined) {
+      next[key] = value;
+    }
+  }
+  return next;
 }
 
 /** Fusiona un objeto parcial guardado de settings con todos los valores por defecto actuales. */

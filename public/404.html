@@ -7,163 +7,229 @@
     <meta name="theme-color" content="#051610" />
     <link rel="icon" type="image/png" sizes="64x64" href="/images/catalog/optimized/favicon-64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/catalog/optimized/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Página no encontrada | Carnívoras Tucumán</title>
     <style>
-      @font-face {
-        font-family: 'Bricolage Grotesque';
-        src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
-        font-weight: 400 800;
-        font-display: swap;
+      :root {
+        color-scheme: dark;
+        --bog-abyss: #051610;
+        --bog-canopy: #0b261c;
+        --lime: #b7f43e;
+        --water: #56e0cc;
+        --paper: #f3f3e6;
       }
-      @font-face {
-        font-family: 'Plus Jakarta Sans';
-        src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
-        font-weight: 400 800;
-        font-display: swap;
-      }
-      :root { color-scheme: dark; }
       * { box-sizing: border-box; }
+      html { overflow-x: clip; }
       body {
         margin: 0;
+        min-height: 100vh;
         min-height: 100dvh;
-        display: grid;
-        place-items: center;
-        padding: 20px;
-        font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-        color: #f6faee;
-        background-color: #051610;
-        background-image:
-          linear-gradient(to right, rgba(183, 244, 62, 0.045) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(183, 244, 62, 0.045) 1px, transparent 1px),
-          radial-gradient(ellipse at 82% 10%, rgba(183, 244, 62, 0.16), transparent 46%),
-          linear-gradient(155deg, #051610 0%, #0b261c 58%, #071e16 100%);
-        background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 18px 14px;
+        overflow-x: clip;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: var(--paper);
+        background:
+          radial-gradient(circle at 84% 10%, rgba(183, 244, 62, 0.11), transparent 44%),
+          radial-gradient(circle at 16% 88%, rgba(86, 224, 204, 0.08), transparent 46%),
+          var(--bog-abyss);
       }
       main {
-        max-width: 560px;
         width: 100%;
-        padding: clamp(24px, 5vw, 40px);
+        max-width: 560px;
+        padding: 26px 18px;
         border-radius: 24px;
-        border: 1.5px solid rgba(183, 244, 62, 0.28);
-        background: rgba(5, 22, 16, 0.84);
+        border: 1px solid rgba(183, 244, 62, 0.24);
+        background: linear-gradient(165deg, rgba(11, 38, 28, 0.9), rgba(5, 22, 16, 0.94));
         text-align: center;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
       }
-      .brand-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 18px;
-        padding: 6px 14px 6px 8px;
-        border-radius: 999px;
-        border: 1px solid rgba(183, 244, 62, 0.25);
-        background: rgba(11, 38, 28, 0.9);
-        color: #f6faee;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-      }
-      .brand-chip img {
-        width: 30px;
-        height: 30px;
+      .brand-logo {
+        display: block;
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 14px;
         border-radius: 50%;
-        border: 1.5px solid #b7f43e;
         object-fit: cover;
+        border: 1.5px solid rgba(183, 244, 62, 0.65);
+        background: var(--bog-abyss);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
       }
       .code {
         display: inline-block;
-        margin-bottom: 12px;
-        padding: 4px 12px;
+        margin-bottom: 10px;
+        padding: 5px 13px;
         border-radius: 999px;
-        background: rgba(183, 244, 62, 0.14);
-        border: 1px solid rgba(183, 244, 62, 0.3);
-        color: #b7f43e;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
+        border: 1px solid rgba(183, 244, 62, 0.32);
+        background: rgba(183, 244, 62, 0.13);
+        color: #ccf86e;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px;
         font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        letter-spacing: 0.04em;
       }
       h1 {
-        margin: 0 0 12px;
-        font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-        font-size: clamp(1.7rem, 4.5vw, 2.35rem);
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        line-height: 1.1;
-        color: #f6faee;
-      }
-      h1 em {
-        color: #b7f43e;
-        font-style: italic;
+        margin: 0 0 10px;
+        font-size: clamp(1.55rem, 4.5vw, 2.15rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--lime);
       }
       p {
-        margin: 0 0 26px;
-        font-size: 15px;
-        line-height: 1.62;
-        color: #cfe0d2;
+        margin: 0 0 20px;
+        line-height: 1.6;
+        color: #dce7d8;
+        font-size: 15.5px;
       }
       nav {
         display: flex;
         justify-content: center;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 9px;
       }
       nav a {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-height: 44px;
-        padding: 0 18px;
+        max-width: 100%;
+        padding: 10px 16px;
         border-radius: 999px;
         text-decoration: none;
-        font-weight: 700;
-        font-size: 14px;
-        transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+        font-weight: 600;
+        font-size: 14.5px;
+        overflow-wrap: anywhere;
+        transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
       }
-      nav a:focus-visible,
-      .brand-chip:focus-visible {
-        outline: 3px solid #b7f43e;
+      nav a:focus-visible {
+        outline: 3px solid var(--lime);
         outline-offset: 3px;
       }
       .primary {
-        color: #051610;
-        background: #b7f43e;
+        color: var(--bog-abyss);
+        background: var(--lime);
+        font-weight: 700;
       }
       .primary:hover {
-        background: #cff973;
+        background: #c9f968;
         transform: translateY(-1px);
       }
       .secondary {
-        color: #f6faee;
-        background: rgba(11, 38, 28, 0.72);
-        border: 1.5px solid rgba(246, 250, 238, 0.32);
+        color: var(--paper);
+        border: 1px solid rgba(243, 243, 230, 0.34);
+        background: rgba(255, 255, 255, 0.03);
       }
       .secondary:hover {
-        border-color: #b7f43e;
-        color: #b7f43e;
+        border-color: rgba(183, 244, 62, 0.72);
+        background: rgba(183, 244, 62, 0.08);
+        transform: translateY(-1px);
+      }
+      .signature-wrap {
+        width: 100%;
+        max-width: 560px;
+        display: flex;
+        justify-content: center;
+      }
+      .signature {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 1px solid rgba(86, 224, 204, 0.22);
+        border-radius: 14px;
+        background: rgba(8, 24, 30, 0.55);
+        color: #b7ceb9;
+        font-size: 12.5px;
+        line-height: 1.45;
+        text-align: center;
+        text-decoration: none;
+        overflow-wrap: break-word;
+        transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+      }
+      .signature--link:hover,
+      .signature--link:focus-visible {
+        transform: translateY(-1px);
+        border-color: rgba(86, 224, 204, 0.62);
+        background: rgba(10, 31, 39, 0.85);
+        color: #e4f3e8;
+      }
+      .signature--link:focus-visible {
+        outline: 3px solid var(--water);
+        outline-offset: 3px;
+      }
+      .signature > span {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .signature img {
+        display: block;
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+      }
+      .signature strong {
+        color: #d8f4ff;
+        font-weight: 700;
+      }
+      .signature__arrow {
+        color: var(--water);
+        font-weight: 700;
+      }
+      @media (min-width: 480px) {
+        main { padding: 38px 30px; }
+      }
+      @media (max-width: 400px) {
+        nav a { flex: 1 1 130px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        nav a,
+        .signature { transition: none; }
+        nav a:hover,
+        .signature--link:hover,
+        .signature--link:focus-visible { transform: none; }
       }
     </style>
   </head>
   <body>
     <main>
-      <div>
-        <a class="brand-chip" href="/">
-          <img src="/images/catalog/optimized/logo-dark-64w.webp" alt="" width="30" height="30" />
-          <span>Carnívoras Tucumán</span>
-        </a>
-      </div>
+      <img
+        class="brand-logo"
+        src="/images/catalog/optimized/logo-dark.webp"
+        alt="Carnívoras Tucumán"
+        width="72"
+        height="72"
+        decoding="async"
+      />
       <span class="code">Error 404</span>
-      <h1>No encontramos <em>esa página.</em></h1>
-      <p>La dirección puede haber cambiado o estar mal escrita. Volvé al inicio o explorá nuestras plantas y guías del vivero.</p>
+      <h1>No encontramos esa página</h1>
+      <p>La dirección puede haber cambiado o estar mal escrita. Volvé al inicio o explorá nuestras plantas y guías.</p>
       <nav aria-label="Accesos principales">
-        <a class="primary" href="/">Ir al inicio →</a>
+        <a class="primary" href="/">Ir al inicio</a>
         <a class="secondary" href="/catalogo.html">Ver catálogo</a>
         <a class="secondary" href="/cuidados.html">Guía de cuidados</a>
         <a class="secondary" href="/contacto.html">Contacto</a>
       </nav>
     </main>
+    <footer class="signature-wrap">
+      <a class="signature signature--link" href="/smlich.html">
+        <img
+          src="/images/brand/smlich-soluciones.svg?v=2"
+          alt=""
+          width="28"
+          height="28"
+          loading="lazy"
+          decoding="async"
+        />
+        <span>Carnívoras Tucumán · Desarrollo web por <strong>SMlich Soluciones IT</strong>&nbsp;<span class="signature__arrow" aria-hidden="true">↗</span></span>
+      </a>
+    </footer>
   </body>
 </html>

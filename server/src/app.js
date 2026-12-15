@@ -153,7 +153,7 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
   app.use('/api', productsLimiter, createPublicSiteRouter({ isProduction, auth, appEnv, fetchImpl }));
 
   if (isProduction) {
-    for (const page of ['catalogo', 'vivero', 'cuidados', 'venus-atrapamoscas', 'drosera', 'sarracenia', 'nepenthes', 'pinguicula', 'juegos', 'jugar-dionaea', 'contacto', 'admin', 'privacidad', 'terminos', 'devoluciones']) {
+    for (const page of ['catalogo', 'vivero', 'cuidados', 'venus-atrapamoscas', 'drosera', 'sarracenia', 'nepenthes', 'pinguicula', 'juegos', 'jugar-dionaea', 'contacto', 'admin', 'privacidad', 'terminos', 'devoluciones', 'smlich']) {
       app.get([`/${page}`, `/${page}/`], (request, response) => {
         response.redirect(301, `/${page}.html`);
       });
@@ -174,6 +174,9 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
           response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         } else if (normalizedPath.endsWith('/admin.html') || normalizedPath.endsWith('/jugar-dionaea.html')) {
           response.setHeader('Cache-Control', 'no-store');
+          response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        } else if (normalizedPath.endsWith('/smlich.html')) {
+          response.setHeader('Cache-Control', 'no-cache');
           response.setHeader('X-Robots-Tag', 'noindex, nofollow');
         } else if (normalizedPath.endsWith('.html')) {
           response.setHeader('Cache-Control', 'no-cache');

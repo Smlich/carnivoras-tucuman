@@ -104,6 +104,37 @@ if (toggleButton && navMenu) {
   }
 })();
 
+function isSafeUrl(value) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  if (!/^https:\/\//i.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function setTextIfPresent(selector, value) {
+  if (typeof value !== 'string') return;
+  const trimmed = value.trim();
+  if (!trimmed) return;
+  document.querySelectorAll(selector).forEach((node) => {
+    node.textContent = trimmed;
+  });
+}
+
+document.querySelectorAll('[data-scroll-top]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const reducedMotion = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  });
+});
+
 function loadSharedSiteData() {
   if (!window.__ctSiteDataPromise) {
     window.__ctSiteDataPromise = fetch('/api/site-data', {
@@ -122,11 +153,27 @@ function loadSharedSiteData() {
     const settings = payload?.data?.settings;
     if (!settings || typeof settings !== 'object') return;
 
-    if (settings.whatsappNumber) {
+    const storeName = typeof settings.storeName === 'string' && settings.storeName.trim()
+      ? settings.storeName.trim()
+      : 'Carnívoras Tucumán';
+
+    const footer = settings.footer && typeof settings.footer === 'object' ? settings.footer : {};
+    const footerWaMessage = typeof footer.ctaMessage === 'string' && footer.ctaMessage.trim()
+      ? footer.ctaMessage.trim()
+      : (typeof settings.whatsappDefaultMessage === 'string' && settings.whatsappDefaultMessage.trim()
+        ? settings.whatsappDefaultMessage.trim()
+        : '');
+
+    if (settings.whatsappNumber || footerWaMessage) {
       document.querySelectorAll('[data-store-whatsapp]').forEach((anchor) => {
         try {
           const parsed = new URL(anchor.getAttribute('href'), window.location.origin);
-          parsed.pathname = `/${settings.whatsappNumber}`;
+          if (settings.whatsappNumber) {
+            parsed.pathname = `/${settings.whatsappNumber}`;
+          }
+          if (anchor.classList.contains('site-footer__wa-btn') && footerWaMessage) {
+            parsed.search = `?text=${encodeURIComponent(footerWaMessage)}`;
+          }
           anchor.setAttribute('href', parsed.toString());
         } catch {
           // Mantener enlace existente si no es URL válida.
@@ -142,8 +189,166 @@ function loadSharedSiteData() {
 
     if (settings.instagramUrl || settings.instagramHandle) {
       document.querySelectorAll('[data-store-instagram]').forEach((anchor) => {
-        if (settings.instagramUrl) anchor.setAttribute('href', settings.instagramUrl);
-        if (settings.instagramHandle) anchor.textContent = settings.instagramHandle;
+        if (isSafeUrl(settings.instagramUrl)) {
+          anchor.setAttribute('href', settings.instagramUrl.trim());
+        }
+        if (typeof settings.instagramHandle === 'string' && settings.instagramHandle.trim()) {
+          const handle = settings.instagramHandle.trim();
+          const labelNode = anchor.querySelector('[data-store-instagram-label]');
+          if (labelNode) {
+            labelNode.textContent = handle;
+          } else {
+            anchor.textContent = handle;
+          }
+          anchor.setAttribute('aria-label', `Seguir a ${storeName} en Instagram ${handle}`);
+        }
+      });
+    }
+
+    if (isSafeUrl(settings.facebookUrl)) {
+      const safeFacebookUrl = settings.facebookUrl.trim();
+      document.querySelectorAll('.site-footer__cta-actions').forEach((actions) => {
+        if (actions.querySelector('[data-store-facebook]')) return;
+        const fbLink = document.createElement('a');
+        fbLink.className = 'site-footer__social-btn';
+        fbLink.setAttribute('data-store-facebook', '');
+        fbLink.setAttribute('href', safeFacebookUrl);
+        fbLink.setAttribute('target', '_blank');
+        fbLink.setAttribute('rel', 'noopener noreferrer');
+        fbLink.setAttribute('aria-label', `Seguir a ${storeName} en Facebook`);
+        fbLink.innerHTML = '<svg class="site-footer__btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 8H17V4.5h-2.5A4.5 4.5 0 0 0 10 9v2.5H7.5V15H10v6h3.5v-6H16l.7-3.5h-3.2V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg><span>Facebook</span>';
+        actions.appendChild(fbLink);
+      });
+    }
+
+    setTextIfPresent('[data-footer-tagline]', footer.tagline);
+    setTextIfPresent('[data-footer-cta-title]', footer.ctaTitle);
+    setTextIfPresent('[data-footer-cta-label]', footer.ctaLabel);
+    if (typeof footer.speciesLabel === 'string') {
+      setTextIfPresent('[data-footer-species-label]', footer.speciesLabel.replace(/:\s*$/, ''));
+    }
+    setTextIfPresent('[data-footer-bottom-note]', footer.bottomNote);
+    setTextIfPresent('[data-footer-dev-role]', footer.developerRole);
+    setTextIfPresent('[data-footer-dev-name]', footer.developerName);
+
+    const reviewsHref = isSafeUrl(footer.reviewsUrl)
+      ? footer.reviewsUrl.trim()
+      : (isSafeUrl(settings.instagramUrl) ? settings.instagramUrl.trim() : '');
+    const reviewsLabel = typeof footer.reviewsLabel === 'string' && footer.reviewsLabel.trim()
+      ? footer.reviewsLabel.trim()
+      : '';
+    document.querySelectorAll('[data-footer-reviews]').forEach((anchor) => {
+      if (reviewsHref) {
+        anchor.setAttribute('href', reviewsHref);
+        if (/^https:\/\//i.test(reviewsHref)) {
+          anchor.setAttribute('target', '_blank');
+          anchor.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          anchor.removeAttribute('target');
+          anchor.removeAttribute('rel');
+        }
+      }
+      if (reviewsLabel) {
+        const arrow = anchor.querySelector('span[aria-hidden="true"]') || (() => {
+          const span = document.createElement('span');
+          span.setAttribute('aria-hidden', 'true');
+          span.textContent = '↗';
+          return span;
+        })();
+        anchor.textContent = '';
+        anchor.append(document.createTextNode(`${reviewsLabel} `), arrow);
+      }
+    });
+
+    const devUrlRaw = footer.developerUrl;
+    if (typeof devUrlRaw === 'string' && devUrlRaw.trim() === '') {
+      document.querySelectorAll('[data-footer-signature]').forEach((signature) => {
+        if (signature.tagName?.toUpperCase() !== 'A') return;
+        const figure = document.createElement('figure');
+        figure.className = 'site-footer__signature site-footer__mark--smlich';
+        figure.setAttribute('data-footer-signature', '');
+
+        const emblem = signature.querySelector('.site-footer__signature-emblem');
+        const body = signature.querySelector('.site-footer__signature-body');
+        if (emblem) figure.appendChild(emblem);
+        if (body) {
+          if (body.tagName?.toUpperCase() === 'FIGCAPTION') {
+            figure.appendChild(body);
+          } else {
+            const figcaption = document.createElement('figcaption');
+            figcaption.className = body.className || 'site-footer__signature-body';
+            while (body.firstChild) {
+              figcaption.appendChild(body.firstChild);
+            }
+            figure.appendChild(figcaption);
+          }
+        }
+
+        signature.replaceWith(figure);
+      });
+    } else if (isSafeUrl(devUrlRaw)) {
+      const safeDeveloperUrl = devUrlRaw.trim();
+      const isExternalDev = /^https:\/\//i.test(safeDeveloperUrl);
+      document.querySelectorAll('[data-footer-signature]').forEach((signature) => {
+        if (signature.tagName?.toUpperCase() === 'A') {
+          signature.classList.add('site-footer__signature', 'site-footer__signature--link', 'site-footer__mark--smlich');
+          signature.setAttribute('href', safeDeveloperUrl);
+          if (isExternalDev) {
+            signature.setAttribute('target', '_blank');
+            signature.setAttribute('rel', 'noopener noreferrer');
+          } else {
+            signature.removeAttribute('target');
+            signature.removeAttribute('rel');
+          }
+          if (!signature.querySelector('.site-footer__signature-arrow')) {
+            const arrow = document.createElement('span');
+            arrow.className = 'site-footer__signature-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '↗';
+            signature.appendChild(arrow);
+          }
+          return;
+        }
+
+        const link = document.createElement('a');
+        link.className = 'site-footer__signature site-footer__signature--link site-footer__mark--smlich';
+        link.setAttribute('data-footer-signature', '');
+        link.setAttribute('href', safeDeveloperUrl);
+        if (isExternalDev) {
+          link.setAttribute('target', '_blank');
+          link.setAttribute('rel', 'noopener noreferrer');
+        }
+
+        const emblem = signature.querySelector('.site-footer__signature-emblem');
+        const body = signature.querySelector('.site-footer__signature-body');
+        if (emblem) link.appendChild(emblem);
+        if (body) {
+          if (body.tagName?.toUpperCase() === 'FIGCAPTION') {
+            const bodySpan = document.createElement('span');
+            bodySpan.className = body.className || 'site-footer__signature-body';
+            while (body.firstChild) {
+              bodySpan.appendChild(body.firstChild);
+            }
+            link.appendChild(bodySpan);
+          } else {
+            link.appendChild(body);
+          }
+        }
+
+        const arrow = document.createElement('span');
+        arrow.className = 'site-footer__signature-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+        link.appendChild(arrow);
+
+        signature.replaceWith(link);
+      });
+    }
+
+    if (settings.sections?.showVisitCounter === false) {
+      document.querySelectorAll('[data-visit-counter]').forEach((counter) => {
+        counter.hidden = true;
+        counter.style.display = 'none';
       });
     }
 

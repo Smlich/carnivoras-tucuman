@@ -201,7 +201,7 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantity
 
 export default function SpeciesLandingPage({ slug }) {
   return (
-    <StoreLayout currentPage="catalogo">
+    <StoreLayout currentPage="catalogo" currentSpeciesSlug={slug}>
       {({ products, cartQuantities, onAdd, onQuantityChange, onOpenCart }) => (
         <SpeciesContent
           slug={slug}

@@ -16,7 +16,7 @@ function prefetchCartDrawer() {
   import('./CartDrawer').catch(() => {});
 }
 
-function StorefrontShell({ currentPage, children }) {
+function StorefrontShell({ currentPage, currentSpeciesSlug = '', children }) {
   const { isAdmin, adminModeEnabled } = useAuth();
   const { products, settings } = useSiteContent();
   const cart = useCart(products);
@@ -87,7 +87,7 @@ function StorefrontShell({ currentPage, children }) {
           })
           : children}
       </main>
-      <SiteFooter />
+      <SiteFooter currentPage={currentPage} currentSpeciesSlug={currentSpeciesSlug} />
       <div className={'live-announcement' + (hasFloatingBar ? ' has-floating-bar' : '')} role="status" aria-live="polite" aria-atomic="true">
         {announcement && <p>{announcement}</p>}
       </div>
@@ -149,11 +149,11 @@ function StorefrontShell({ currentPage, children }) {
   );
 }
 
-export default function StoreLayout({ currentPage = 'inicio', children }) {
+export default function StoreLayout({ currentPage = 'inicio', currentSpeciesSlug = '', children }) {
   return (
     <AuthProvider>
       <SiteContentProvider>
-        <StorefrontShell currentPage={currentPage}>{children}</StorefrontShell>
+        <StorefrontShell currentPage={currentPage} currentSpeciesSlug={currentSpeciesSlug}>{children}</StorefrontShell>
       </SiteContentProvider>
     </AuthProvider>
   );

@@ -144,6 +144,62 @@ test('siteSettingsSchema acepta configuración completa y rechaza colores hex o 
       ],
     },
   }));
+
+  const withDeveloperUrl = siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    footer: {
+      ...defaultSiteSettings.footer,
+      developerUrl: 'https://smlich.com.ar',
+    },
+  });
+  assert.equal(withDeveloperUrl.footer.developerUrl, 'https://smlich.com.ar');
+
+  const withEmptyDeveloperUrl = siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    footer: {
+      ...defaultSiteSettings.footer,
+      developerUrl: '',
+    },
+  });
+  assert.equal(withEmptyDeveloperUrl.footer.developerUrl, '');
+
+  assert.throws(() => siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    footer: {
+      ...defaultSiteSettings.footer,
+      developerUrl: 'javascript:alert(1)',
+    },
+  }));
+
+  const withFooterConversion = siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    footer: {
+      ...defaultSiteSettings.footer,
+      ctaMessage: 'Hola, estuve viendo su vivero y quería asesoramiento.',
+      reviewsLabel: 'Experiencias reales',
+      reviewsUrl: 'https://www.instagram.com/carnivoras_tucuman/',
+    },
+  });
+  assert.equal(withFooterConversion.footer.ctaMessage, 'Hola, estuve viendo su vivero y quería asesoramiento.');
+  assert.equal(withFooterConversion.footer.reviewsLabel, 'Experiencias reales');
+  assert.equal(withFooterConversion.footer.reviewsUrl, 'https://www.instagram.com/carnivoras_tucuman/');
+
+  const withEmptyReviewsUrl = siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    footer: {
+      ...defaultSiteSettings.footer,
+      reviewsUrl: '',
+    },
+  });
+  assert.equal(withEmptyReviewsUrl.footer.reviewsUrl, '');
+
+  assert.throws(() => siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    footer: {
+      ...defaultSiteSettings.footer,
+      reviewsUrl: 'javascript:alert(1)',
+    },
+  }));
 });
 
 test('PUT /api/admin/settings persiste tema, páginas y secciones y GET /api/site-data los expone', async () => {
@@ -322,6 +378,25 @@ test('siteSettingsSchema hidrata defaults anidados cuando un payload heredado om
   assert.equal(parsedOmitted.pages.contacto.shortcuts.length, 3);
   assert.equal(parsedOmitted.cart.paymentReassurance, defaultSiteSettings.cart.paymentReassurance);
   assert.equal(parsedOmitted.footer.tagline, defaultSiteSettings.footer.tagline);
+  assert.equal(parsedOmitted.footer.ctaTitle, '¿No sabés con cuál empezar?');
+  assert.equal(parsedOmitted.footer.ctaTitle, defaultSiteSettings.footer.ctaTitle);
+  assert.equal(parsedOmitted.footer.ctaLabel, 'Consultar por WhatsApp');
+  assert.equal(parsedOmitted.footer.ctaLabel, defaultSiteSettings.footer.ctaLabel);
+  assert.equal(
+    parsedOmitted.footer.ctaMessage,
+    'Hola, estuve recorriendo la web de Carnívoras Tucumán y quería asesoramiento para elegir mi primera planta.',
+  );
+  assert.equal(parsedOmitted.footer.ctaMessage, defaultSiteSettings.footer.ctaMessage);
+  assert.equal(parsedOmitted.footer.reviewsLabel, 'Experiencias en Instagram');
+  assert.equal(parsedOmitted.footer.reviewsLabel, defaultSiteSettings.footer.reviewsLabel);
+  assert.equal(parsedOmitted.footer.reviewsUrl, '');
+  assert.equal(parsedOmitted.footer.reviewsUrl, defaultSiteSettings.footer.reviewsUrl);
+  assert.equal(parsedOmitted.footer.developerName, 'SMlich Soluciones IT');
+  assert.equal(parsedOmitted.footer.developerName, defaultSiteSettings.footer.developerName);
+  assert.equal(parsedOmitted.footer.developerRole, 'Diseño & Ingeniería Web');
+  assert.equal(parsedOmitted.footer.developerRole, defaultSiteSettings.footer.developerRole);
+  assert.equal(parsedOmitted.footer.developerUrl, '/smlich.html');
+  assert.equal(parsedOmitted.footer.developerUrl, defaultSiteSettings.footer.developerUrl);
 
   const parsedEmptyPages = siteSettingsSchema.parse({ ...minimalLegacy, pages: {} });
   assert.equal(parsedEmptyPages.pages.catalogo.titleEmphasis, defaultSiteSettings.pages.catalogo.titleEmphasis);
@@ -353,6 +428,14 @@ test('siteSettingsSchema hidrata defaults anidados cuando un payload heredado om
   assert.equal(putBody.data.home.trustBarItems.length, 4);
   assert.equal(putBody.data.home.faqItems.length, 4);
   assert.equal(putBody.data.cart.paymentReassurance, defaultSiteSettings.cart.paymentReassurance);
+  assert.equal(putBody.data.footer.ctaTitle, defaultSiteSettings.footer.ctaTitle);
+  assert.equal(putBody.data.footer.ctaLabel, defaultSiteSettings.footer.ctaLabel);
+  assert.equal(putBody.data.footer.ctaMessage, defaultSiteSettings.footer.ctaMessage);
+  assert.equal(putBody.data.footer.reviewsLabel, defaultSiteSettings.footer.reviewsLabel);
+  assert.equal(putBody.data.footer.reviewsUrl, defaultSiteSettings.footer.reviewsUrl);
+  assert.equal(putBody.data.footer.developerName, defaultSiteSettings.footer.developerName);
+  assert.equal(putBody.data.footer.developerRole, defaultSiteSettings.footer.developerRole);
+  assert.equal(putBody.data.footer.developerUrl, defaultSiteSettings.footer.developerUrl);
 });
 
 test('PUT /api/admin/settings acepta payloads válidos mayores a 16 KB en Express y Netlify sin error 413', async (context) => {

@@ -1,0 +1,1290 @@
+/* Fuentes locales WOFF2 (latin + latin-ext) con métricas de fallback para CLS 0 */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 600 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 600 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque Fallback';
+  src: local('Segoe UI'), local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  font-weight: 600 800;
+  size-adjust: 100%;
+  ascent-override: 93%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/fraunces-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/fraunces-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia'), local('Times New Roman'), local('Liberation Serif');
+  font-style: italic;
+  font-weight: 600;
+  size-adjust: 108%;
+  ascent-override: 91%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Consolas'), local('Liberation Mono'), local('Courier New');
+  font-weight: 500 600;
+  size-adjust: 100%;
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Fallback';
+  src: local('Segoe UI'), local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  font-weight: 400 700;
+  size-adjust: 106%;
+  ascent-override: 98%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+  --sm-abyss: #040c12;
+  --sm-chamber: #081822;
+  --sm-citadel: #0c2331;
+  --sm-frost-teal: #56e0cc;
+  --sm-ice: #7dd3fc;
+  --sm-frost-mist: #e0f2fe;
+  --sm-arcane: #38bdf8;
+  --sm-sapphire: #60a5fa;
+  --sm-bless: #f5c842;
+  --sm-bless-soft: #fde68a;
+  --sm-ink: #eef7fd;
+  --sm-ink-muted: #b6d1e3;
+  --sm-ink-dim: #8bb0c7;
+  --sm-line: rgba(125, 211, 252, 0.22);
+  --sm-line-strong: rgba(86, 224, 204, 0.48);
+
+  --sm-font-display: 'Bricolage Grotesque', 'Bricolage Grotesque Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sm-font-serif: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
+  --sm-font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sm-font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body.smlich-body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--sm-abyss);
+  color: var(--sm-ink);
+  font-family: var(--sm-font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.smlich-skip {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--sm-frost-teal);
+  color: var(--sm-abyss);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.smlich-skip:focus-visible {
+  left: 12px;
+  outline: 3px solid var(--sm-bless);
+  outline-offset: 2px;
+}
+
+.smlich-shell {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 14px;
+}
+
+/* Fondo atmosférico Frost Lich × Arcane */
+.smlich-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 12% 92%, rgba(86, 224, 204, 0.11), transparent 65%),
+    linear-gradient(180deg, var(--sm-abyss) 0%, #051119 52%, var(--sm-abyss) 100%);
+}
+
+.smlich-backdrop__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(125, 211, 252, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at 50% 24%, #000 18%, transparent 78%);
+}
+
+.smlich-backdrop__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  opacity: 0.42;
+}
+
+.smlich-backdrop__glow--ice {
+  top: -120px;
+  left: 50%;
+  width: min(760px, 110vw);
+  height: 360px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(125, 211, 252, 0.25), rgba(86, 224, 204, 0.08) 58%, transparent 74%);
+}
+
+.smlich-backdrop__glow--arcane {
+  bottom: -140px;
+  right: -80px;
+  width: min(540px, 90vw);
+  height: 340px;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.2), rgba(56, 189, 248, 0.06) 62%, transparent 76%);
+}
+
+/* Topbar */
+.smlich-topbar {
+  position: relative;
+  z-index: 10;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+  background: rgba(4, 12, 18, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.smlich-topbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 10px;
+}
+
+.smlich-topbar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--sm-line);
+  background: rgba(12, 35, 49, 0.65);
+  color: var(--sm-frost-mist);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.smlich-topbar__back:hover {
+  border-color: var(--sm-frost-teal);
+  background: rgba(86, 224, 204, 0.12);
+  transform: translateY(-1px);
+}
+
+.smlich-topbar__back:focus-visible,
+.smlich-btn:focus-visible,
+.smlich-evo-tab:focus-visible,
+.smlich-foot__back:focus-visible {
+  outline: 3px solid var(--sm-bless);
+  outline-offset: 3px;
+}
+
+.smlich-realm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(8, 24, 34, 0.9);
+  color: var(--sm-ice);
+  font-family: var(--sm-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.smlich-realm-status__beacon {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sm-frost-teal);
+  box-shadow: 0 0 10px var(--sm-frost-teal);
+  animation: sm-beacon 2.4s ease-in-out infinite;
+}
+
+/* Hero del Santuario */
+.smlich-hero {
+  padding-block: 28px 34px;
+}
+
+.smlich-hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+/* Emblema central SVG + Soul Barrier */
+.smlich-crest {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(204px, 60vw, 264px);
+  aspect-ratio: 1;
+  margin-bottom: 2px;
+}
+
+.smlich-crest__aura {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.26) 0%, rgba(86, 224, 204, 0.12) 48%, transparent 72%);
+  transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
+}
+
+.smlich-crest__svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.smlich-crest__ring-outer {
+  transform-origin: 140px 144px;
+  animation: sm-spin-cw 36s linear infinite;
+}
+
+.smlich-crest__ring-inner {
+  transform-origin: 140px 144px;
+  animation: sm-spin-ccw 24s linear infinite;
+}
+
+.smlich-crest__barrier-dome {
+  opacity: 0.14;
+  transform-origin: 140px 144px;
+  transform: scale(0.95);
+  transition: opacity 0.3s ease, transform 0.35s ease, filter 0.35s ease;
+}
+
+.smlich-crest__core {
+  position: absolute;
+  left: 50%;
+  top: 51.4%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 31%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 18px;
+  filter: drop-shadow(0 12px 24px rgba(4, 12, 18, 0.9));
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+
+.smlich-crest__logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Estado activo de Soul Barrier (Escudo de Maná +15) */
+[data-soul-barrier='active'] .smlich-crest__aura {
+  transform: scale(1.16);
+  opacity: 0.95;
+  background: radial-gradient(circle, rgba(86, 224, 204, 0.36) 0%, rgba(96, 165, 250, 0.28) 46%, rgba(245, 200, 66, 0.12) 64%, transparent 76%);
+}
+
+[data-soul-barrier='active'] .smlich-crest__ring-outer {
+  animation-duration: 14s;
+}
+
+[data-soul-barrier='active'] .smlich-crest__ring-inner {
+  animation-duration: 10s;
+}
+
+[data-soul-barrier='active'] .smlich-crest__barrier-dome {
+  opacity: 1;
+  transform: scale(1.03);
+  filter: drop-shadow(0 0 12px rgba(86, 224, 204, 0.65));
+}
+
+[data-soul-barrier='active'] .smlich-crest__core {
+  filter:
+    drop-shadow(0 0 18px rgba(86, 224, 204, 0.65))
+    drop-shadow(0 0 8px rgba(245, 200, 66, 0.45));
+}
+
+/* Badge */
+.smlich-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 200, 66, 0.38);
+  background: linear-gradient(135deg, rgba(12, 35, 49, 0.92), rgba(8, 24, 34, 0.94));
+  color: var(--sm-bless-soft);
+  font-family: var(--sm-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.smlich-badge__gem {
+  color: var(--sm-bless);
+}
+
+/* H1 */
+.smlich-hero__title {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--sm-font-display);
+  font-size: clamp(2rem, 8.2vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--sm-frost-mist);
+  overflow-wrap: break-word;
+}
+
+.smlich-hero__title em {
+  display: inline-block;
+  font-family: var(--sm-font-serif);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--sm-frost-teal);
+  background: linear-gradient(110deg, var(--sm-frost-mist) 0%, var(--sm-ice) 42%, var(--sm-frost-teal) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.smlich-hero__lead {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--sm-ink-muted);
+  font-size: clamp(0.98rem, 2.3vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.smlich-hero__lead strong {
+  color: var(--sm-frost-mist);
+  font-weight: 700;
+}
+
+/* Cast Bar estilo WoW / MU */
+.smlich-cast {
+  width: 100%;
+  max-width: 540px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--sm-line);
+  background: linear-gradient(165deg, rgba(12, 35, 49, 0.78), rgba(8, 24, 34, 0.94));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(224, 242, 254, 0.08);
+  text-align: left;
+}
+
+.smlich-cast__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.smlich-cast__label {
+  color: var(--sm-frost-mist);
+  font-family: var(--sm-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.smlich-cast__pct {
+  color: var(--sm-bless);
+  font-family: var(--sm-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.smlich-cast__track {
+  position: relative;
+  height: 14px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(125, 211, 252, 0.36);
+  background: #03090e;
+}
+
+.smlich-cast__fill {
+  position: relative;
+  width: 78%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1d6fa5 0%, var(--sm-sapphire) 28%, var(--sm-arcane) 62%, var(--sm-frost-teal) 100%);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+}
+
+.smlich-cast__spark {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: linear-gradient(90deg, transparent, rgba(224, 242, 254, 0.92));
+  animation: sm-cast-shimmer 2.2s ease-in-out infinite;
+}
+
+.smlich-cast__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(224, 242, 254, 0.18);
+}
+
+.smlich-cast__tick--q1 { left: 25%; }
+.smlich-cast__tick--q2 { left: 50%; }
+.smlich-cast__tick--q3 { left: 75%; }
+
+/* Acciones y botones */
+.smlich-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 4px;
+}
+
+.smlich-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  max-width: 100%;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--sm-font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.smlich-btn--primary {
+  background: linear-gradient(135deg, var(--sm-frost-teal) 0%, var(--sm-ice) 100%);
+  color: var(--sm-abyss);
+  box-shadow: 0 10px 28px rgba(86, 224, 204, 0.24);
+}
+
+.smlich-btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(86, 224, 204, 0.34);
+}
+
+[data-soul-barrier='active'] .smlich-btn--primary {
+  background: linear-gradient(135deg, var(--sm-bless) 0%, var(--sm-bless-soft) 50%, var(--sm-frost-teal) 100%);
+  box-shadow: 0 12px 30px rgba(245, 200, 66, 0.3);
+}
+
+.smlich-btn--secondary {
+  border-color: var(--sm-line-strong);
+  background: rgba(12, 35, 49, 0.72);
+  color: var(--sm-frost-mist);
+}
+
+.smlich-btn--secondary:hover {
+  border-color: var(--sm-frost-teal);
+  background: rgba(86, 224, 204, 0.12);
+  transform: translateY(-1px);
+}
+
+.smlich-btn--ghost {
+  border-color: rgba(245, 200, 66, 0.42);
+  background: rgba(245, 200, 66, 0.08);
+  color: var(--sm-bless-soft);
+}
+
+.smlich-btn--ghost:hover {
+  border-color: var(--sm-bless);
+  background: rgba(245, 200, 66, 0.16);
+  transform: translateY(-1px);
+}
+
+.smlich-btn__sigil {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Logro estilo WoW */
+.smlich-achievement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(245, 200, 66, 0.62);
+  background: linear-gradient(145deg, rgba(12, 35, 49, 0.95), rgba(8, 24, 34, 0.98));
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 200, 66, 0.14);
+  text-align: left;
+  animation: sm-pop-in 0.25s ease-out;
+}
+
+.smlich-achievement[hidden] {
+  display: none;
+}
+
+.smlich-achievement__seal {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--sm-bless);
+  background: radial-gradient(circle at 35% 30%, rgba(245, 200, 66, 0.34), rgba(12, 35, 49, 0.96));
+  color: var(--sm-bless);
+  font-family: var(--sm-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.smlich-achievement__copy {
+  min-width: 0;
+}
+
+.smlich-achievement__kicker {
+  display: block;
+  color: var(--sm-bless);
+  font-family: var(--sm-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.smlich-achievement__text {
+  margin: 2px 0 0;
+  color: var(--sm-frost-mist);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Secciones comunes */
+.smlich-section {
+  padding-block: 28px;
+}
+
+.smlich-section__head {
+  margin-bottom: 18px;
+}
+
+.smlich-eyebrow {
+  margin: 0 0 6px;
+  color: var(--sm-frost-teal);
+  font-family: var(--sm-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.smlich-eyebrow--bless {
+  color: var(--sm-bless);
+}
+
+.smlich-section__title {
+  margin: 0 0 8px;
+  font-family: var(--sm-font-display);
+  font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--sm-frost-mist);
+}
+
+.smlich-section__title em {
+  font-family: var(--sm-font-serif);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--sm-ice);
+}
+
+.smlich-section__title span {
+  color: var(--sm-frost-teal);
+}
+
+.smlich-section__lead {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--sm-ink-muted);
+  font-size: 15px;
+}
+
+/* Árbol Interactivo de Evolución */
+.smlich-evo-box {
+  border-radius: 22px;
+  border: 1px solid var(--sm-line);
+  background: linear-gradient(170deg, rgba(12, 35, 49, 0.62), rgba(8, 24, 34, 0.92));
+  padding: 14px;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.36);
+}
+
+.smlich-evo-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.smlich-evo-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  background: rgba(4, 12, 18, 0.68);
+  color: var(--sm-ink-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.smlich-evo-tab:hover {
+  border-color: var(--sm-arcane);
+  color: var(--sm-frost-mist);
+  background: rgba(12, 35, 49, 0.78);
+}
+
+.smlich-evo-tab[aria-selected='true'] {
+  border-color: var(--sm-frost-teal);
+  background: linear-gradient(155deg, rgba(12, 35, 49, 0.98), rgba(8, 24, 34, 0.98));
+  color: var(--sm-frost-mist);
+  box-shadow: inset 0 0 0 1px rgba(86, 224, 204, 0.28), 0 10px 24px rgba(0, 0, 0, 0.34);
+}
+
+.smlich-evo-tab--master[aria-selected='true'] {
+  border-color: var(--sm-bless);
+  box-shadow: inset 0 0 0 1px rgba(245, 200, 66, 0.32), 0 10px 26px rgba(245, 200, 66, 0.12);
+}
+
+.smlich-evo-tab__lvl {
+  font-family: var(--sm-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--sm-ice);
+  text-transform: uppercase;
+}
+
+.smlich-evo-tab--master .smlich-evo-tab__lvl {
+  color: var(--sm-bless);
+}
+
+.smlich-evo-tab__name {
+  font-family: var(--sm-font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.smlich-evo-panel {
+  border-radius: 16px;
+  border: 1px solid rgba(125, 211, 252, 0.2);
+  background: rgba(4, 12, 18, 0.76);
+  padding: 18px 16px;
+  animation: sm-fade-slide 0.22s ease-out;
+}
+
+.smlich-evo-panel[hidden] {
+  display: none;
+}
+
+.smlich-evo-panel--master {
+  border-color: rgba(245, 200, 66, 0.42);
+  background: linear-gradient(160deg, rgba(12, 35, 49, 0.62), rgba(4, 12, 18, 0.88));
+}
+
+.smlich-evo-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.smlich-evo-panel__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(86, 224, 204, 0.4);
+  background: rgba(86, 224, 204, 0.12);
+  color: var(--sm-frost-teal);
+  font-family: var(--sm-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.smlich-evo-panel__tag--bless {
+  border-color: rgba(245, 200, 66, 0.55);
+  background: rgba(245, 200, 66, 0.14);
+  color: var(--sm-bless-soft);
+}
+
+.smlich-evo-panel__realm {
+  color: var(--sm-ink-dim);
+  font-family: var(--sm-font-mono);
+  font-size: 11.5px;
+}
+
+.smlich-evo-panel__title {
+  margin: 0 0 8px;
+  font-family: var(--sm-font-display);
+  font-size: clamp(1.18rem, 3.2vw, 1.48rem);
+  font-weight: 700;
+  color: var(--sm-frost-mist);
+}
+
+.smlich-evo-panel__desc {
+  margin: 0 0 14px;
+  color: var(--sm-ink-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.smlich-evo-panel__desc code,
+.smlich-lore-card__body code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--sm-frost-mist);
+  font-family: var(--sm-font-mono);
+  font-size: 0.88em;
+}
+
+.smlich-evo-panel__chips,
+.smlich-lore-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smlich-evo-panel__chips li,
+.smlich-lore-card__tags li {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  background: rgba(12, 35, 49, 0.68);
+  color: var(--sm-frost-mist);
+  font-family: var(--sm-font-mono);
+  font-size: 11.5px;
+}
+
+/* Crónicas del Reino */
+.smlich-lore__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.smlich-lore-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--sm-line);
+  background: linear-gradient(165deg, rgba(12, 35, 49, 0.72), rgba(8, 24, 34, 0.94));
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.3);
+}
+
+.smlich-lore-card--bless {
+  border-color: rgba(245, 200, 66, 0.36);
+}
+
+.smlich-lore-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.smlich-lore-card__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: rgba(4, 12, 18, 0.75);
+}
+
+.smlich-lore-card--bless .smlich-lore-card__icon {
+  border-color: rgba(245, 200, 66, 0.42);
+}
+
+.smlich-lore-card__realm {
+  display: block;
+  color: var(--sm-ice);
+  font-family: var(--sm-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.smlich-lore-card--bless .smlich-lore-card__realm {
+  color: var(--sm-bless);
+}
+
+.smlich-lore-card__title {
+  margin: 2px 0 0;
+  font-family: var(--sm-font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--sm-frost-mist);
+}
+
+.smlich-lore-card__body {
+  margin: 0;
+  color: var(--sm-ink-muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+/* Último Portal Forjado (Caso de estudio) */
+.smlich-case-card {
+  padding: 20px 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(86, 224, 204, 0.36);
+  background:
+    radial-gradient(circle at 92% 10%, rgba(245, 200, 66, 0.1), transparent 44%),
+    linear-gradient(165deg, rgba(12, 35, 49, 0.85), rgba(8, 24, 34, 0.96));
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.42);
+}
+
+.smlich-case-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.smlich-case-card__title {
+  margin: 0;
+  font-family: var(--sm-font-display);
+  font-size: clamp(1.45rem, 4.4vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.14;
+  color: var(--sm-frost-mist);
+}
+
+.smlich-plus15 {
+  color: var(--sm-bless);
+}
+
+.smlich-case-card__domain {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  background: rgba(4, 12, 18, 0.72);
+  color: var(--sm-ice);
+  font-family: var(--sm-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.smlich-case-card__lead {
+  margin: 0 0 18px;
+  max-width: 68ch;
+  color: var(--sm-ink-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.smlich-case-metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.smlich-metric {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(125, 211, 252, 0.2);
+  background: rgba(4, 12, 18, 0.76);
+}
+
+.smlich-metric--highlight {
+  border-color: rgba(245, 200, 66, 0.42);
+}
+
+.smlich-metric dt {
+  margin: 0;
+  color: var(--sm-ink-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.smlich-metric dd {
+  margin: 0;
+  font-family: var(--sm-font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--sm-frost-teal);
+}
+
+.smlich-metric--highlight dd {
+  color: var(--sm-bless);
+}
+
+.smlich-case-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Pie sobrio del estudio */
+.smlich-foot {
+  margin-top: 16px;
+  border-top: 1px solid rgba(125, 211, 252, 0.16);
+  background: rgba(4, 12, 18, 0.85);
+}
+
+.smlich-foot__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 18px 24px;
+}
+
+.smlich-foot__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.smlich-foot__brand img {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.smlich-foot__brand p {
+  margin: 0;
+  color: var(--sm-ink-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.smlich-foot__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--sm-line);
+  background: rgba(12, 35, 49, 0.55);
+  color: var(--sm-frost-mist);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.smlich-foot__back:hover {
+  border-color: var(--sm-frost-teal);
+  background: rgba(86, 224, 204, 0.12);
+}
+
+/* Breakpoints mobile-first */
+@media (min-width: 400px) {
+  .smlich-shell {
+    padding-inline: 18px;
+  }
+
+  .smlich-case-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 560px) {
+  .smlich-evo-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .smlich-evo-box {
+    padding: 18px;
+  }
+
+  .smlich-evo-panel {
+    padding: 22px 20px;
+  }
+}
+
+@media (min-width: 768px) {
+  .smlich-shell {
+    padding-inline: 24px;
+  }
+
+  .smlich-hero {
+    padding-block: 44px 42px;
+  }
+
+  .smlich-section {
+    padding-block: 36px;
+  }
+
+  .smlich-lore__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .smlich-lore-card,
+  .smlich-case-card {
+    padding: 26px 24px;
+  }
+
+  .smlich-case-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 960px) {
+  .smlich-evo-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 440px) {
+  .smlich-hero__actions .smlich-btn,
+  .smlich-case-card__actions .smlich-btn {
+    width: 100%;
+  }
+}
+
+/* Animaciones */
+@keyframes sm-spin-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sm-spin-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes sm-beacon {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes sm-cast-shimmer {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes sm-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sm-fade-slide {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .smlich-crest__ring-outer,
+  .smlich-crest__ring-inner,
+  .smlich-realm-status__beacon,
+  .smlich-cast__spark,
+  .smlich-achievement,
+  .smlich-evo-panel {
+    animation: none;
+  }
+
+  .smlich-topbar__back,
+  .smlich-btn,
+  .smlich-evo-tab,
+  .smlich-foot__back,
+  .smlich-crest__aura,
+  .smlich-crest__barrier-dome,
+  .smlich-crest__core {
+    transition: none;
+  }
+
+  .smlich-topbar__back:hover,
+  .smlich-btn:hover {
+    transform: none;
+  }
+}
