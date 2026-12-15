@@ -1,4 +1,5 @@
 import CatalogRecommender from '../components/CatalogRecommender';
+import HowToBuySection from '../components/HowToBuySection';
 import PageBanner from '../components/PageBanner';
 import ProductCatalog from '../components/ProductCatalog';
 import StoreLayout from '../components/StoreLayout';
@@ -45,6 +46,12 @@ function CatalogoPageContent({ products, cartQuantities, onAdd, onQuantityChange
         onQuantityChange={onQuantityChange}
         onOpenCart={onOpenCart}
         showHeading={false}
+      />
+      <HowToBuySection
+        id="como-comprar-catalogo"
+        titleId="catalog-how-to-buy-title"
+        aside="Sin cobro en la web: armás tu consulta en segundos y confirmamos stock, precio vigente y entrega por WhatsApp."
+        compact
       />
       {settings.sections?.showCatalogRecommender !== false && (
         <CatalogRecommender products={products} onAdd={onAdd} />

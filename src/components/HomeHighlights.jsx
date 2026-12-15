@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { SPECIES_SEO_PAGES } from '../data/species-seo';
+import HowToBuySection from './HowToBuySection';
 import ProductCard from './ProductCard';
 
 const CatalogLightbox = lazy(() => import('./CatalogLightbox'));
@@ -77,7 +78,6 @@ export default function HomeHighlights({
 
   const home = settings.home || {};
   const sections = settings.sections || {};
-  const howToBuySteps = Array.isArray(home.howToBuySteps) ? home.howToBuySteps : [];
   const directoryCards = Array.isArray(home.directoryCards) ? home.directoryCards : [];
   const trustBarItems = Array.isArray(home.trustBarItems) && home.trustBarItems.length > 0
     ? home.trustBarItems
@@ -197,32 +197,10 @@ export default function HomeHighlights({
         )}
       </section>
 
-      {sections.showHowToBuy !== false && howToBuySteps.length > 0 && (
-        <section className="how-to-buy section-pad" aria-labelledby="how-to-buy-title">
-          <div className="page-shell">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow"><span className="eyebrow__line" /> {home.howToBuyEyebrow || 'Compra simple y directa'}</p>
-                <h2 id="how-to-buy-title">
-                  {home.howToBuyTitlePrefix || 'Cómo llevarte tu carnívora en'} <em>{home.howToBuyTitleEmphasis || '3 pasos.'}</em>
-                </h2>
-              </div>
-              <p className="section-heading__aside">
-                {home.howToBuyAside || 'Sin registros obligatorios ni cobros automáticos: primero confirmamos stock real y te ayudamos a elegir.'}
-              </p>
-            </div>
-
-            <ol className="how-to-buy__grid">
-              {howToBuySteps.map((step, index) => (
-                <li className="how-to-buy__card" key={`${index}-${step.title}`}>
-                  <span className="how-to-buy__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+      {sections.showHowToBuy !== false && (
+        <HowToBuySection
+          aside={home.howToBuyAside || 'Sin registros obligatorios ni cobros automáticos: primero confirmamos stock real y te ayudamos a elegir.'}
+        />
       )}
 
       {sections.showSpeciesStrip !== false && (

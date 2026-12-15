@@ -31,13 +31,14 @@ export default function ContactSection({ showHeading = true, showShortcuts = fal
             {contactCopy.cardCtaLabel || 'Escribir por WhatsApp'} <span aria-hidden="true">↗</span>
           </a>
           <span>{settings.whatsappDisplay}</span>
-          <a className="contact-card__instagram" href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label={'Seguir a ' + settings.storeName + ' en Instagram ' + settings.instagramHandle}>
+          <a className="contact-card__instagram" href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
               <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.8" />
               <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
               <circle cx="17.5" cy="6.7" r="1" fill="currentColor" />
             </svg>
             <span>Seguinos en Instagram <strong>{settings.instagramHandle}</strong></span>
+            <span className="visually-hidden"> ({settings.storeName})</span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>

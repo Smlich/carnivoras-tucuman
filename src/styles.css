@@ -2862,6 +2862,7 @@ h2 em {
   height: 100%;
   flex-direction: column;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px 24px calc(22px + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
   box-shadow: -18px 0 50px rgba(5, 22, 16, .22);
@@ -2908,13 +2909,14 @@ h2 em {
 .cart-empty h3 { margin: 12px 0 6px; font-family: var(--font-display); font-size: 24px; }
 .cart-empty p { max-width: 290px; margin-bottom: 20px; color: var(--ink-muted); font-size: 14px; }
 
-.cart-items { flex: 1 0 auto; max-height: 44dvh; min-height: 110px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.cart-items { flex: 0 0 auto; min-width: 0; overflow: visible; margin: 0; padding: 0; list-style: none; }
 
 .cart-item {
   display: grid;
   grid-template-columns: 68px minmax(0, 1fr) auto;
   align-items: start;
   gap: 14px;
+  min-width: 0;
   padding: 16px 0;
   border-bottom: 1px solid var(--mist);
 }
@@ -2952,12 +2954,15 @@ h2 em {
 }
 
 .cart-item__subtotal {
+  justify-self: end;
   padding-top: 2px;
   white-space: nowrap;
   color: var(--bog-canopy);
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .quantity-control {
@@ -3477,8 +3482,9 @@ h2 em {
   .nav-toggle { width: 44px; height: 44px; }
   .contact-card__action > .button { width: 100%; }
   .cart-drawer { padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
-  .cart-item { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; }
-  .cart-item__picture { width: 56px; height: 68px; }
+  .cart-item { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; }
+  .cart-item__picture { width: 52px; height: 64px; }
+  .cart-item__subtotal { font-size: 16px; }
   .live-announcement,
   .live-announcement.has-floating-bar {
     left: 12px;
@@ -4011,6 +4017,11 @@ h2 em {
   border-bottom: 1px solid var(--line);
 }
 
+.how-to-buy--compact {
+  padding-block: clamp(28px, 4vw, 44px);
+  background: var(--paper);
+}
+
 .how-to-buy__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4518,10 +4529,25 @@ h2 em {
     justify-content: space-between;
     padding: 8px 10px 8px 16px;
   }
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .games-section.section-pad {
+    padding-bottom: 64px;
+  }
 
   .floating-whatsapp {
-    right: 14px;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    min-height: 40px;
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 12px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
   }
 }
 
