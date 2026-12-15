@@ -145,7 +145,7 @@ const homeSettingsSchema = z.object({
     },
     {
       badge: 'GUÍA INCLUIDA',
-      title: 'Acompañamiento post-compra',
+      title: 'Acompañamiento post-consulta',
       detail: 'Te indicamos riego por bandeja, luz solar y agua segura para los primeros días.',
       href: '/cuidados.html',
     },
@@ -177,7 +177,7 @@ const homeSettingsSchema = z.object({
       answer: 'Siempre agua de lluvia, destilada o de osmosis (nunca agua de la canilla con minerales) y sustrato inerte sin fertilizantes ni tierra negra común.',
     },
   ]),
-  howToBuyEyebrow: z.string().trim().min(2).max(60).default('Compra simple y directa'),
+  howToBuyEyebrow: z.string().trim().min(2).max(60).default('Consulta simple y directa'),
   howToBuyTitlePrefix: z.string().trim().min(2).max(80).default('Cómo llevarte tu carnívora en'),
   howToBuyTitleEmphasis: z.string().trim().min(1).max(40).default('3 pasos.'),
   howToBuyAside: z.string().trim().min(4).max(280).default('Sin registros obligatorios ni cobros automáticos: primero confirmamos stock real y te ayudamos a elegir.'),
@@ -267,7 +267,7 @@ const pagesSettingsSchema = z.object({
     eyebrow: z.string().trim().min(2).max(60).default('Atención personalizada'),
     titlePrefix: z.string().trim().min(2).max(80).default('Hablemos directo sobre'),
     titleEmphasis: z.string().trim().min(1).max(50).default('tu planta.'),
-    lead: z.string().trim().min(4).max(280).default('Coordinamos stock, entrega en Tucumán y asesoramiento post-compra para que tu carnívora crezca sana desde el primer día.'),
+    lead: z.string().trim().min(4).max(280).default('Coordinamos stock, entrega en Tucumán y acompañamiento en cuidados para que tu carnívora crezca sana desde el primer día.'),
     cardEyebrow: z.string().trim().min(2).max(60).default('Hablemos de plantas'),
     cardTitlePrefix: z.string().trim().min(2).max(80).default('Tu próxima planta está'),
     cardTitleEmphasis: z.string().trim().min(1).max(50).default('a un mensaje.'),
@@ -306,8 +306,8 @@ const cartSettingsSchema = z.object({
   emptyBody: z.string().trim().min(4).max(200).default('Explorá el catálogo y sumá las plantas que te interesen para consultar por WhatsApp.'),
   noOnlineChargeBadge: z.string().trim().min(4).max(120).default('Sin cobro en la web · Pagás al coordinar entrega'),
   paymentReassurance: z.string().trim().min(4).max(140).default('Efectivo o transferencia al coordinar · Retiro o envío en Tucumán'),
-  checkoutNote: z.string().trim().min(4).max(240).default('Al enviar se abre WhatsApp con el detalle de tus plantas y tu nombre para confirmar stock y entrega.'),
-  checkoutCtaLabel: z.string().trim().min(2).max(60).default('Enviar consulta por WhatsApp'),
+  checkoutNote: z.string().trim().min(4).max(240).default('Tu pedido se confirma por chat de WhatsApp: al enviar se abre la conversación con tus plantas para confirmar precio, stock y entrega.'),
+  checkoutCtaLabel: z.string().trim().min(2).max(60).default('Consultar por WhatsApp'),
 });
 
 const footerSettingsSchema = z.object({

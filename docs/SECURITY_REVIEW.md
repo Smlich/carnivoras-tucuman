@@ -57,9 +57,9 @@ Revisión proporcional a un microemprendimiento sobre la arquitectura dual (siti
 
 ## 3. Resultados de verificación
 
-- `npm.cmd test`: **PASS** (`103/103` en `server/test/**/*.test.js` + `69/69` en `src/games/dionaea-strike/game/*.test.ts`).
+- `npm.cmd test`: **PASS** (`111/111` en `server/test/**/*.test.js` + `69/69` en `src/games/dionaea-strike/game/*.test.ts`).
 - `npm.cmd run build`: **PASS** (`vite build` + `prerender-seo.mjs`, `33` JSON-LD validados en `15` páginas públicas).
 - `npm.cmd run verify:seo`: **PASS** (`995` comprobaciones aprobadas, `0` errores).
 - `npm.cmd audit --omit=dev`: **PASS** (`found 0 vulnerabilities`).
 - **CSP en build local (`npm.cmd run preview` + Chrome headless):** **PASS** (`0` violaciones de CSP en las `15` rutas públicas y de juego).
-- `npm.cmd run verify:responsive`: **FAIL parcial (exit 1)** — `14/14` páginas públicas × `7` viewports **PASS**, `5/5` flujos interactivos (`360px` y `1280px`) **PASS**, `admin:overview`/`admin:account`/`admin:settings` **PASS**; falla únicamente `admin:products` en los `7` viewports por el 404 preexistente de `/images/catalog/venus-small.png` en `src/components/admin/AdminProductsTab.jsx:20` (fuera de la matriz de propiedad de `security`, ya asignado a `@fixer`).
+- `npm.cmd run verify:responsive`: **PASS** (`14/14` páginas públicas × `7` viewports, `4/4` vistas admin × `7` viewports —incluida `admin:products` tras la corrección en `AdminProductsTab.jsx`— y `5/5` flujos interactivos en `integration/pulido`).
