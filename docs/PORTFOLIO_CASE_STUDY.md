@@ -1,79 +1,119 @@
-# Caso de estudio para portafolio
+# Caso de estudio — Carnívoras Tucumán
 
-> Borrador basado en el estado actual. Netlify publica el frontend estático más una función pequeña para el contador; la API MERN y OAuth se ejecutan en desarrollo local. Google OAuth ya se verificó en local. Facebook queda diferido mientras Meta no complete la verificación por SMS.
+> **Tipo de proyecto:** Sitio comercial en producción para un microemprendimiento real + proyecto de portafolio full-stack.  
+> **Producción:** [https://carnivorastucuman.com.ar](https://carnivorastucuman.com.ar) · **Rama de pulido auditada:** `integration/pulido`
 
-## Carnívoras Tucumán — tienda web full stack en evolución
+---
+
+## 1. Qué es el negocio y qué problema resuelve
+
+**Carnívoras Tucumán** cultiva y ofrece plantas carnívoras (*Dionaea muscipula*, *Drosera*, *Sarracenia*, *Nepenthes* y *Pinguicula*) en San Miguel de Tucumán.
 
 ### El problema
-
-El vivero vende plantas carnívoras con consultas directas por WhatsApp. Las publicaciones viven en redes, mezclan fotos, textos y precios, y el cliente necesita entender qué incluye cada producto y confirmar disponibilidad antes de pagar. La prioridad fue crear pronto un catálogo navegable que use fotografías reales y haga explícito que precio, stock y entrega se confirman.
+Las consultas llegaban sueltas por Instagram o WhatsApp a partir de publicaciones mezcladas con fotos y textos desactualizados. Quien recién empieza con carnívoras necesita:
+- ver fotos reales del vivero y precios de referencia en pesos argentinos,
+- filtrar rápido por especie o promo inicial,
+- entender cómo cuidar la planta antes de consultar, y
+- enviar su selección armada en un solo mensaje sin esperar un carrito con tarjeta ni promesas falsas de stock automático.
 
 ### La solución
+Una web multipágina rápida y pensada para móvil que funciona como **catálogo + armador de consulta por WhatsApp**:
+- **Sin cobro ni checkout automático:** la web aclara explícitamente en Home, Catálogo, Carrito y Legales que **no vende ni cobra en línea**; precio vigente, disponibilidad real y retiro/envío se confirman por WhatsApp con el dueño.
+- **Mensaje de WhatsApp listo para responder:** `src/utils/whatsapp.js` genera una URL `https://wa.me/...` con saludo cálido rioplatense, ítems y cantidades, precios de referencia, total estimado, nombre del cliente (precargado si inició sesión con Google), entrega, nota opcional y cierre `"Precio y stock a confirmar por WhatsApp."`, protegiendo emojis y respetando un tope seguro de `<= 1800` caracteres.
 
-Una tienda en español para explorar productos, buscar por especie, filtrar categorías, preparar un pedido local y enviarlo como consulta a WhatsApp. El API Express sirve el catálogo desde Atlas en el entorno local y reporta si usa MongoDB o el modo de demostración. Better Auth autentica con Google en desarrollo local; Facebook y la publicación full stack siguen pendientes. Netlify publica la interfaz estática y un contador compartido con persistencia de Blobs.
+---
 
-### Decisiones de ingeniería
+## 2. Arquitectura y stack técnico
 
-- **Entrega incremental:** el frontend funciona primero con catálogo local; después se agregó Express y una API de lectura. Si MongoDB no está configurado en desarrollo, el mismo API usa el catálogo demo.
-- **Fotos y confianza:** catálogo y álbum usan fotografías reales del vivero, sin sustituirlas por imágenes generadas. El álbum reúne 24 fotos propias con firmas intactas, textos alternativos descriptivos, selección inicial y visor de originales. Genera miniaturas JPEG adaptables sin tocar las fuentes. Stock y disponibilidad se confirman por WhatsApp. La navegación y el visor se revisaron visualmente en escritorio y a 390 px; la cobertura completa de accesibilidad sigue pendiente.
-- **Rendimiento sin perder trazabilidad:** los originales se conservan; Sharp genera variantes adaptables de 480 y 960 píxeles y `CatalogImage` entrega una por imagen con `<picture>` y `srcset`. PNG se sirve como WebP, JPEG permanece JPEG y los logos se optimizan sin pérdida. La suma de la variante mayor de cada asset bajó de 11.1 MiB a 2.1 MiB (80.7% menos); es una comparación agregada de archivos, no una medición del tiempo de carga real.
-- **Rendimiento del álbum:** Sharp genera JPEG de hasta 480 px; las tarjetas eligen entre esa miniatura y el original mediante `srcSet` y `sizes`, cargan de forma diferida y reservan su espacio con dimensiones explícitas. Las 24 miniaturas pesan en conjunto aproximadamente 1.4 MiB; el navegador solicita las necesarias para la pantalla, no el paquete completo de originales.
-- **Responsive con evidencia:** se revisaron portada y guía entre 240 y 1920 píxeles, incluyendo móvil angosto, pantallas horizontales, tablet y escritorio. No apareció desplazamiento horizontal ni encabezados fuera de sus cajas; las imágenes cargaron y, al abrir el carrito en anchos seleccionados, el enlace de WhatsApp siguió visible. La revisión encontró que las tarjetas se apretaban debajo de 316 px; el catálogo ahora usa una columna en ese rango. Es una muestra representativa, no una afirmación de prueba en cada dispositivo existente.
-- **Carga de código bajo demanda:** React `lazy` y `Suspense` separan el panel de Better Auth. Solo se solicita cuando hay un proveedor social habilitado y la persona abre el menú de cuenta. En el build local MERN del 25 de noviembre de 2026, el chunk inicial es 471.45 kB (139.86 kB gzip) y el panel pesa 34.24 kB (12.66 kB gzip); las cifras describen archivos compilados, no una medición del rendimiento en el navegador.
-- **Publicación por etapas:** la vista estática de revisión está disponible en [Netlify](https://carnivorastucuman.netlify.app/) sin secretos; Hostinger queda aplazado hasta contar con presupuesto. La aplicación MERN completa aún no está desplegada.
-- **Identidad secundaria:** el pie usa sellos SVG propios de origen argentino, desarrollo argentino y SMlich Soluciones IT, con diseño accesible y adaptable. La marca del vivero sigue siendo la principal.
-- **Contador compartido:** una Netlify Function lee o incrementa un total en Netlify Blobs con escritura condicional por ETag; el cliente incrementa una vez por sesión de pestaña. El valor aproxima sesiones, no personas únicas, y no se guardan identificadores. El contador no sustituye métricas analíticas.
-- **Carrito sin promesa de compra:** el navegador recuerda la selección y genera una consulta; no cobra, reserva stock ni crea pedidos en servidor. El precio debe recalcularse en el backend antes de incorporar pagos.
-- **Separación de secretos:** React no recibe credenciales OAuth ni la URI de Atlas. Express valida el entorno y Better Auth gestiona las sesiones cuando la base y los proveedores estén configurados.
-- **Datos verificables:** Zod valida filtros de API, Mongoose define restricciones del producto y el seed hace upsert por slug sin borrar otros documentos.
-- **SEO honesto:** hay título, descripción y secciones enlazables. No se afirma que Google ya indexó el sitio ni se agrega marcado de oferta mientras el stock, precios y páginas individuales no estén confirmados.
-- **Accesibilidad práctica:** el catálogo tiene controles etiquetados; el enlace de salto mueve el foco a `<main>` y el título visible en ambas páginas; el diálogo del carrito gestiona foco, teclado y retorno al control de apertura. Sigue pendiente una auditoría WCAG completa.
+| Capa | Tecnología | Rol en el sistema |
+|---|---|---|
+| **Frontend & Build** | Vite 8, React 19, Tailwind CSS 4, CSS modular | 15 rutas HTML públicas + panel `/admin.html` (`noindex`), código diferido para admin/OAuth y `<picture>` optimizado con Sharp (`WebP`/JPEG). |
+| **SEO y Prerender** | `scripts/prerender-seo.mjs` | Inyecta HTML inicial, Open Graph/Twitter cards, `sitemap.xml`, `robots.txt`, `llms.txt`, `merchant-feed.xml` y 33 bloques JSON-LD validados. |
+| **Producción (Netlify)** | `netlify/functions/api.mjs` + **Netlify Blobs** | API unificada (`/api/*`) sin costo fijo: catálogo editable, galería, contador de visitas, consultas, Google OAuth (PKCE), panel admin y asistente Gemini. |
+| **Backend local / MERN** | Express 5, MongoDB Atlas (Mongoose), Better Auth, Zod, Helmet | Paridad para desarrollo local y eventual migración a hosting Node dedicado sin reescribir el frontend. |
+| **Asistencia e interactividad** | Gemini API (`gemini-3.5-flash-lite`) + TypeScript Canvas | Recomendador en catálogo, Doctor de carnívoras en cuidados, copiloto admin y minijuego embebido *Dionaea Strike* con tests propios. |
+| **Calidad & CI** | Node test runner, `tsx --test`, Chrome CDP, Lighthouse, GitHub Actions, Dependabot | `180` tests automatizados, auditoría SEO (`995` checks), matriz responsive Chrome headless y `npm audit --omit=dev`. |
 
-### Stack actual
+---
 
-| Capa | Tecnología | Estado comprobable |
-| --- | --- | --- |
-| Interfaz | React, Vite, JSX y CSS | Funciona localmente; build de producción exitoso. |
-| API | Node.js, Express 5, Zod y Helmet | API de salud y catálogo responde en desarrollo. |
-| Datos | MongoDB Atlas, Mongoose | Clúster Free conectado en AWS São Paulo; ocho productos sembrados; la API confirma `meta.source: mongodb`. |
-| Autenticación | Better Auth, Google y Facebook | Google configurado en modo Testing y probado con una sesión real en `http://localhost:5173`; secretos en `.env`, ignorado por Git. Facebook pendiente. |
-| Pedido | localStorage y enlace WhatsApp | Genera una consulta; no registra una orden ni procesa pagos. |
-| Hosting de prueba | Netlify Functions y Blobs | Persisten el total del contador sin usar Atlas ni secretos; sujeto al límite gratuito del equipo. |
-| Calidad | documentación, ADR, plan de aprendizaje, Node test runner y CI en GitHub Actions | Suite automatizada para configuración, perfil de Facebook, estado OAuth y contratos de lectura del catálogo demo; CI ejecuta pruebas y build. Google se verificó manualmente; faltan prueba real de Facebook, más integración de consultas MongoDB, pruebas de compra y auditoría integral. |
+## 3. Decisiones de ingeniería y seguridad
 
-### Vista previa pública
+1. **Arquitectura dual sin costo fijo en producción:** correr producción sobre Netlify estático + una única Netlify Function con Netlify Blobs permite mantener costos en `$ 0` en el tier gratuito mientras se conserva un servidor Express + MongoDB listo para desarrollo o crecimiento futuro.
+2. **Endurecimiento de CSP (`public/_headers` y `server/src/app.js`):** se eliminaron los wildcards `img-src https:` y `frame-src https:` tras auditar el código fuente. Hoy solo se permiten orígenes propios (`'self'`), `data:`/`blob:` para previsualizaciones locales y dominios explícitos de avatares OAuth (`googleusercontent.com`, `fbcdn.net`, `fbsbx.com`, `graph.facebook.com`). Verificado en Chrome headless con **0 violaciones de CSP** en las 15 rutas públicas, `404` y `/admin.html`.
+3. **Límites defensivos en la API serverless (`netlify/functions/api.mjs`):**
+   - Tope explícito de payload JSON (`16 KB` / `128 KB` / `3 MB` -> `413 PAYLOAD_TOO_LARGE`).
+   - Rutas `/api/admin/*` protegidas por sesión firmada `HttpOnly; SameSite=Lax` (`Secure` en HTTPS/prod) + cabecera `X-Admin-Request` + validación Zod + respuestas `5xx` sin stack traces.
+   - Throttle de login admin por `ip` (máx. `20/15m`) e `ip:email`, más cuota diaria de Gemini persistente por IP hasheada con SHA-256 en Netlify Blobs para evitar que una sola IP agote la cuota gratuita ante cold starts.
+4. **Honestidad comercial y legal:** los términos, privacidad y política de devoluciones reflejan que la web solo genera una consulta, y los datos pendientes del titular (razón social, CUIT, domicilio legal, horarios/zonas exactas) se marcan explícitamente como `[[PENDIENTE: ...]]` en lugar de inventar placeholders engañosos.
 
-URL: [https://carnivorastucuman.netlify.app/](https://carnivorastucuman.netlify.app/). Permite revisar la interfaz estática, el catálogo, el carrito de consulta, WhatsApp, la guía, Instagram y el contador compartido. Antes de compartirla como catálogo vigente, confirma precios, stock y entrega. La autenticación Google/Facebook y la API MERN no forman parte de esta vista previa.
+---
 
-### Demostración local
+## 4. Proceso de pulido y capturas Antes / Después
 
-1. Ejecuta `npm install` y `npm run dev:all` desde la raíz.
-2. Abre `http://localhost:5173`.
-3. Muestra búsqueda, filtros, fotos de catálogo, cambio de cantidades y consulta por WhatsApp. No envíes el mensaje durante una entrevista.
-4. Abre `/api/health` y muestra `database: connected`; `/api/products` debe indicar `meta.source: mongodb`. En una instalación limpia sin URI, explica que desarrollo vuelve al modo demo.
-5. Explica que Google inició sesión en desarrollo local; la autenticación no está incluida en la vista previa estática de Netlify.
+El pulido final se ejecutó con auditoría previa sobre producción ([`docs/QA_REPORT.md`](QA_REPORT.md)), correcciones en paralelo (flujo WhatsApp, pulido visual móvil y revisión de seguridad en [`docs/SECURITY_REVIEW.md`](SECURITY_REVIEW.md)) y verificación integral sobre la rama integrada `integration/pulido`.
 
-### Guion oral de 60 segundos
+### Qué se corrigió
 
-> “Construí una tienda web para un vivero real de Tucumán. Empecé por un catálogo con fotos auténticas, búsqueda, filtros y un pedido que se consulta por WhatsApp porque el stock se confirma manualmente. Separé la interfaz de una API Express y conecté Mongoose con Atlas; el endpoint de salud confirma la base y el catálogo devuelve ocho productos persistidos. El servidor valida filtros y mantiene los secretos fuera de React. Integré Better Auth con Google y comprobé el inicio de sesión local; Facebook y el despliegue full stack siguen pendientes. Elegí entregarlo por etapas para tener una experiencia útil desde el inicio y evitar anunciar pagos o disponibilidad que el negocio aún no confirma.”
+- **Flujo WhatsApp (`src/utils/whatsapp.js`, `CartDrawer.jsx`, `CatalogLightbox.jsx`):**
+  - Saludo rioplatense, listado de plantas con subtotal de referencia, `Total estimado (referencia)`, estado de cuenta Google y cierre explícito `"Precio y stock a confirmar por WhatsApp."`.
+  - Truncado seguro por grafemas (`<= 1800` chars en la URL final) para no partir emojis (surrogate pairs) ni recortar la confirmación final en pedidos largos.
+  - Unificación de lenguaje de consulta (`"Consultar por WhatsApp"`, `"Consulta sin registro"`, `"Tu pedido se confirma por chat de WhatsApp"`).
+- **UI móvil (390 px) y catálogo:**
+  - Eliminado el doble scroll vertical y el recorte derecho de subtotales en `CartDrawer` con 3+ plantas.
+  - Corregida la nota rota `(tiempo sin aumentar nuestros precios.).` en catálogo mediante `formatPriceFreezeDurationText` y `formatCatalogPriceNote`.
+  - Removido `line-clamp: 2` del banner de catálogo móvil, movido el botón `Ampliar ↗` fuera de las fotos en móvil, compactado `.floating-whatsapp` sin solapar controles y agregado indicador fade de scroll horizontal en tiras de pills.
+  - Agregado el bloque **"Cómo comprar"** en 3 pasos visibles en Home y Catálogo (`HowToBuySection.jsx`), rediseñado `public/404.html` con la paleta del sitio y completados los metadatos/imágenes OG de `cuidados.html`, `juegos.html` y `jugar-dionaea.html`.
+  - Corregido 404 en `/admin.html` (`AdminProductsTab.jsx` apuntaba a `venus-small.png` en vez de `.jpg`) y placeholder `admin@carnivorastucuman.com.ar`.
 
-Adapta este guion con tus propias palabras después de recorrer [la lección del pedido](LESSON_01_ORDER_FLOW.md), [la lección de la API](LESSON_02_API.md), [Atlas](LESSON_04_MONGODB_ATLAS.md) y [OAuth](LESSON_03_OAUTH_AND_SECRETS.md). No afirmes que implementaste personalmente una parte que todavía no puedas explicar.
+### Comparativa visual (móvil 390 px y escritorio 1280 px)
 
-### Próximas evidencias para completar el caso
+#### Carrito en móvil (390 px) con varias plantas
+| Antes (`qa-cart-multi-390.png`) | Después (`after-cart-multi-390.png`) |
+|---|---|
+| ![Carrito antes en 390 px](screenshots/before-cart-multi-390.png) | ![Carrito después en 390 px](screenshots/after-cart-multi-390.png) |
+| *Doble scroll vertical, último dígito de subtotales recortado a la derecha y etiqueta "Compra sin registro".* | *Scroll único fluido, subtotales completos con `tabular-nums`, "Consulta sin registro" y aclaración de confirmación por chat.* |
 
-- Probar inicios de sesión reales en Google y Facebook y documentar callbacks correctos.
-- Confirmar precios, stock, entrega y derechos de uso de las fotos con el negocio.
-- Definir privacidad, condiciones de venta, dominio y alojamiento.
-- Comprobar que cada cambio en `main` genere un deploy exitoso en Netlify y documentar el historial reciente.
-- Añadir la cobertura automatizada prevista y un ciclo completo de pedido cuando se definan reglas de venta.
-- Extender las pruebas del catálogo demo a consultas MongoDB sin depender de un clúster externo.
+#### Catálogo en móvil (390 px) y escritorio (1280 px)
+| Antes (`qa-catalogo-390.png`) | Después (`after-catalogo-390.png`) |
+|---|---|
+| ![Catálogo móvil antes](screenshots/before-catalogo-390.png) | ![Catálogo móvil después](screenshots/after-catalogo-390.png) |
+| *Lead truncado en `...desde`, `Ampliar ↗` tapado por botón flotante de WhatsApp y superpuesto al texto de la foto.* | *Lead completo, botón flotante compacto sin tapar controles, `Ampliar ↗` en franja propia y fade de scroll en filtros.* |
 
-## Enlaces internos
+| Antes (`qa-catalogo-1280.png`) | Después (`after-catalogo-1280.png`) |
+|---|---|
+| ![Catálogo escritorio antes](screenshots/before-catalogo-1280.png) | ![Catálogo escritorio después](screenshots/after-catalogo-1280.png) |
+| *Nota literal rota `(tiempo sin aumentar nuestros precios.).` debajo del contador.* | *Nota formateada con duración real (`2 años, 4 meses y 13 días...`) y bloque "Cómo comprar" integrado.* |
 
-- [README y arranque](../README.md)
-- [Preparación de Netlify y Hostinger](LESSON_09_DEPLOYMENT_PATHS.md)
-- [Arquitectura](ARCHITECTURE.md)
-- [Decisiones técnicas](DECISIONS.md)
-- [Cronograma](ROADMAP.md)
-- [Lección del álbum fotográfico](LESSON_14_PHOTO_GALLERY.md)
-- [Contenido y SEO](CONTENT_PLAN.md)
+#### Home en móvil (390 px)
+| Antes (`qa-home-390.png`) | Después (`after-home-390.png`) |
+|---|---|
+| ![Home móvil antes](screenshots/before-home-390.png) | ![Home móvil después](screenshots/after-home-390.png) |
+
+---
+
+## 5. Resultados verificados en `integration/pulido`
+
+| Verificación | Resultado |
+|---|---|
+| `npm.cmd test` | **PASS** — `111/111` tests API/WhatsApp/utils + `69/69` tests *Dionaea Strike* |
+| `npm.cmd run build` | **PASS** — `vite build` + `prerender-seo.mjs` (`33` JSON-LD en `15` páginas públicas) |
+| `npm.cmd run verify:seo` | **PASS** — `995` comprobaciones aprobadas, `0` errores |
+| `npm.cmd run verify:responsive` | **PASS** — `14/14` páginas × 7 viewports, `4/4` vistas admin × 7 viewports, `5/5` flujos interactivos |
+| `npm.cmd audit --omit=dev` | **PASS** — `0` vulnerabilidades en dependencias de producción |
+| **Lighthouse móvil (dist/ local)** | **Home:** Performance `100` · Accessibility `100` · Best Practices `100` · SEO `100`<br>**Catálogo:** Performance `96` · Accessibility `100` · Best Practices `100` · SEO `100` |
+| **Consola / CSP (15 rutas + 404 + admin)** | `0` errores JS, `0` imágenes rotas y `0` violaciones de CSP |
+
+---
+
+## 6. Guion corto para demo técnica (60 segundos)
+
+> *"Carnívoras Tucumán es un microemprendimiento real de plantas carnívoras que necesitaba ordenar sus consultas sin montar un e-commerce complejo ni pagar infraestructura fija. Armé un catálogo multipágina con Vite y React, optimizado con Sharp y prerenderizado SEO en JSON-LD, conectado a un carrito que construye una consulta validada para WhatsApp con límite seguro de URL y confirmación humana de stock y precio. En producción corre sin costo con Netlify Functions, Netlify Blobs, Google OAuth y cuotas de Gemini persistentes por IP; además mantiene paridad con Express + MongoDB para desarrollo local, CSP estricta sin wildcards y 180 tests automatizados más auditoría Chrome headless y Lighthouse 96–100 en móvil."*
+
+---
+
+## 7. Enlaces internos
+
+- [README y arranque local](../README.md)
+- [Informe QA de producción](QA_REPORT.md)
+- [Revisión de seguridad](SECURITY_REVIEW.md)
+- [Arquitectura](ARCHITECTURE.md) · [Decisiones técnicas](DECISIONS.md) · [API](API.md)
