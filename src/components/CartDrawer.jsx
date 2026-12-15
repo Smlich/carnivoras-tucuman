@@ -188,7 +188,7 @@ export default function CartDrawer({
     }
     if (trimmedName.length < 2) {
       event.preventDefault();
-      setNameError('Ingresá tu nombre para enviar el pedido por WhatsApp.');
+      setNameError('Ingresá tu nombre para enviar la consulta por WhatsApp.');
       nameInputRef.current?.focus();
       return;
     }
@@ -322,7 +322,7 @@ export default function CartDrawer({
                         ? 'Cuenta con correo'
                         : isSignedIn
                           ? 'Registrado con Google'
-                          : 'Compra sin registro'}
+                          : 'Consulta sin registro'}
                   </strong>
                   <small>
                     {isSignedIn
@@ -345,9 +345,11 @@ export default function CartDrawer({
                 <input
                   ref={nameInputRef}
                   type="text"
+                  autoComplete="name"
                   maxLength={80}
                   required
                   aria-invalid={nameError ? 'true' : undefined}
+                  aria-describedby={nameError ? 'cart-name-error' : undefined}
                   value={customerName}
                   onChange={(event) => {
                     hasEditedNameRef.current = true;
@@ -356,7 +358,7 @@ export default function CartDrawer({
                   }}
                   placeholder="Ej. María González o Facundo"
                 />
-                {nameError && <small className="cart-field-error" role="alert">{nameError}</small>}
+                {nameError && <small id="cart-name-error" className="cart-field-error" role="alert">{nameError}</small>}
               </label>
               <label className="cart-customer-field cart-delivery-field">
                 <span>Preferencia de entrega</span>
@@ -377,14 +379,14 @@ export default function CartDrawer({
                   placeholder="Ej. Barrio Norte, prefiero entrega por la tarde"
                 />
               </label>
-              <div><span>Total de referencia</span><strong>{formatPrice(total)}</strong></div>
+              <div><span>Total estimado (referencia)</span><strong>{formatPrice(total)}</strong></div>
               <div className="cart-trust-badge">
                 {cartCopy.noOnlineChargeBadge || 'Sin cobro en la web · Pagás al coordinar entrega'}
               </div>
               <p className="cart-payment-note">
                 {cartCopy.paymentReassurance || 'Efectivo o transferencia al coordinar · Retiro o envío en Tucumán'}
               </p>
-              <p>{cartCopy.checkoutNote || 'Al enviar se abre WhatsApp con el detalle de tus plantas y tu nombre para confirmar stock y entrega.'}</p>
+              <p>{cartCopy.checkoutNote || 'Tu pedido se confirma por chat de WhatsApp: al enviar se abre la conversación con tus plantas para confirmar precio, stock y entrega.'}</p>
               <a
                 className="button button--dark button--full"
                 href={whatsappUrl}
@@ -392,7 +394,7 @@ export default function CartDrawer({
                 rel="noopener noreferrer"
                 onClick={handleWhatsAppCheckout}
               >
-                {cartCopy.checkoutCtaLabel || 'Enviar consulta por WhatsApp'} <span aria-hidden="true">↗</span>
+                {cartCopy.checkoutCtaLabel || 'Consultar por WhatsApp'} <span aria-hidden="true">↗</span>
               </a>
               <button
                 type="button"
