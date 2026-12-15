@@ -271,7 +271,7 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
             )}
           </div>
           <p className="site-footer__legal-note">
-            Retiro sin cargo en San Miguel de Tucumán · Envíos coordinados en Yerba Buena, Tafí Viejo y Gran Tucumán. Efectivo o transferencia al entregar.
+            Retiro en San Miguel de Tucumán · Envíos en Yerba Buena, Tafí Viejo y Gran Tucumán.
           </p>
         </nav>
       </div>
