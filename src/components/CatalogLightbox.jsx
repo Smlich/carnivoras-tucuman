@@ -170,7 +170,7 @@ export default function CatalogLightbox({
                   className="button button--outline-light catalog-viewer__go-cart"
                   onClick={handleGoToCart}
                 >
-                  Ver mi pedido / Enviar por WhatsApp <span aria-hidden="true">→</span>
+                  Ver mi pedido / Consultar por WhatsApp <span aria-hidden="true">→</span>
                 </button>
               )}
             </div>

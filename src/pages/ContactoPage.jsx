@@ -13,7 +13,7 @@ function ContactoPageContent() {
         currentLabel={settings.navLabels?.contacto || 'Contacto'}
         eyebrow={pageCopy.eyebrow || 'Atención personalizada'}
         title={<>{pageCopy.titlePrefix || 'Hablemos directo sobre'} <em>{pageCopy.titleEmphasis || 'tu planta.'}</em></>}
-        lead={pageCopy.lead || 'Coordinamos stock, entrega en Tucumán y asesoramiento post-compra para que tu carnívora crezca sana desde el primer día.'}
+        lead={pageCopy.lead || 'Coordinamos stock, entrega en Tucumán y asesoramiento de cuidados para que tu carnívora crezca sana desde el primer día.'}
       />
       <ContactSection showHeading={false} showShortcuts />
     </>

@@ -1,117 +1,106 @@
 # Carnívoras Tucumán
 
-Tienda web de plantas carnívoras de Tucumán. Este repositorio es también una ruta de aprendizaje para construir, documentar y evolucionar una aplicación MERN con prácticas profesionales.
+Catálogo web multipágina para **Carnívoras Tucumán**, un microemprendimiento de plantas carnívoras en San Miguel de Tucumán, Argentina — y, a la vez, proyecto de muestra full-stack de su desarrollador.
 
-Código fuente: [GitHub · Smlich/carnivoras-tucuman](https://github.com/Smlich/carnivoras-tucuman).
+> **Modelo real del negocio:** la web **no vende ni cobra en línea**. El cliente explora especies disponibles, revisa cuidados, arma su selección en el carrito y envía una **consulta estructurada por WhatsApp** (`https://wa.me/...`). El dueño confirma disponibilidad, precio vigente y modalidad de entrega personalmente por chat.
 
-## Estado actual del sitio
+- **Sitio en producción:** [https://carnivorastucuman.com.ar](https://carnivorastucuman.com.ar)
+- **Caso de estudio técnico:** [`docs/PORTFOLIO_CASE_STUDY.md`](docs/PORTFOLIO_CASE_STUDY.md)
+- **Auditoría QA y seguridad:** [`docs/QA_REPORT.md`](docs/QA_REPORT.md) · [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md)
 
-- Sitio multipágina en español con fotografías reales del vivero:
-  - `/` (portada con destacadas, contador de precios congelados y directorio)
-  - `/catalogo.html` (búsqueda, filtros por categoría y visor de fotos)
-  - `/vivero.html` (álbum de 24 fotografías reales con visor ampliado)
-  - `/cuidados.html` (guía ilustrada e indexable con fuentes botánicas)
-  - `/juegos.html` y `/jugar-dionaea.html` (zona de juegos gratis con **Dionaea Strike** editable en `src/games/dionaea-strike/`, protegido por Google OAuth y configuración exclusiva de Administrador)
-  - `/contacto.html` (WhatsApp directo e Instagram `@carnivoras_tucuman`)
-  - `/privacidad.html` y `/terminos.html` (política de privacidad y condiciones de consulta/entrega)
-  - `/admin.html` (panel de administración con `noindex` para catálogo, textos, álbum, juegos, pedidos, cuenta y copiloto IA)
-- Asistente con Gemini API (`GEMINI_API_KEY`, modelo por defecto `gemini-3.5-flash-lite` y cuotas diarias/IP): «Doctor de carnívoras» multimodal en `/cuidados.html`, recomendador inteligente en `/catalogo.html` y copiloto de fichas/redes en `/admin.html`.
-- Carrito local en `localStorage` con validación de stock y armado automático del pedido para WhatsApp (incluye nombre y estado de registro con Google).
-- Contador compartido de visitas por sesión de pestaña en `/api/visits`, persistido en Netlify Blobs o MongoDB sin guardar identificadores personales.
-- Backend doble compatible:
-  - **En Netlify**: función `netlify/functions/api.mjs` (`/api/*`) respaldada por Netlify Blobs, Google OAuth con PKCE, panel admin, registro de consultas con verificación de precios en servidor, cabeceras de seguridad (`public/_headers`) y `public/404.html`.
-  - **Local / MERN full stack**: servidor Express (`server/src`) + MongoDB Atlas + Better Auth (`npm start`).
-- Inicio de sesión con Google OAuth activo en desarrollo y Netlify; Facebook OAuth sigue pendiente.
+---
 
-Los productos y valores del catálogo se transcribieron de las publicaciones compartidas el 25 de noviembre de 2026. El stock se confirma por WhatsApp. Actualiza los datos antes de anunciar la web como catálogo vigente.
+## Qué resuelve la web
 
-## Ejecutar localmente
+1. **Catálogo consultable al instante (`/catalogo.html`)**: búsqueda normalizada sin tildes, filtros por especie/categoría (`Combos`, `Venus atrapamoscas`, `Otras especies`, `Cultivares`), bloque claro **Cómo comprar** en 3 pasos y visor ampliado (`CatalogLightbox`) con fotos reales del vivero.
+2. **Consulta lista para WhatsApp (`CartDrawer` + `src/utils/whatsapp.js`)**: arma un mensaje prolijo con saludo rioplatense, cada planta con cantidad y precio de referencia, total estimado, nombre del cliente (precargado si inició sesión con Google), modalidad de entrega, nota opcional y la aclaración `"Precio y stock a confirmar por WhatsApp."`, respetando un límite seguro de URL (`<= 1800` caracteres) sin romper emojis.
+3. **Guía botánica y especies indexables**: `/cuidados.html` y fichas por género (`/venus-atrapamoscas.html`, `/drosera.html`, `/sarracenia.html`, `/nepenthes.html`, `/pinguicula.html`) con prerenderizado estático y datos estructurados JSON-LD.
+4. **Vivero, contacto, juegos y panel admin**: álbum de 24 fotos reales (`/vivero.html`), contacto directo (`/contacto.html`), minijuego **Dionaea Strike** (`/juegos.html`, `/jugar-dionaea.html`), asistente botánico opcional con Gemini API y panel `/admin.html` (`noindex`) para gestionar catálogo, textos y consultas.
 
-Requisitos: Node.js 22.12+ en la serie 22, o las series 24.x y 26.x, con npm. Descarga una versión LTS desde [nodejs.org](https://nodejs.org/en/download). En Windows, deja activa la opción para agregar Node al `PATH`; después abre una terminal nueva y confirma con `node --version` y `npm --version`.
+---
 
-1. Abre una terminal en esta carpeta.
-2. Ejecuta `npm ci` para instalar las versiones bloqueadas en `package-lock.json`.
-3. Ejecuta `npm run dev:all` para iniciar web y API en dos procesos.
-4. Abre `http://localhost:5173`.
+## Stack técnico
 
-También puedes usar `npm run dev` para trabajar solo en el frontend.
+- **Frontend:** Vite 8 + React 19 (multipágina), Tailwind CSS 4 + CSS modular responsive, `<picture>` con variantes optimizadas por Sharp (`WebP`/JPEG).
+- **SEO & Prerender:** `scripts/prerender-seo.mjs` genera HTML inicial, Open Graph/Twitter cards, `sitemap.xml`, `robots.txt`, `llms.txt`, `merchant-feed.xml` y valida bloques JSON-LD.
+- **Backend dual compatible:**
+  - **Producción (Netlify):** `netlify/functions/api.mjs` (`/api/*`) sobre **Netlify Blobs**, con Google OAuth (PKCE), sesiones firmadas, panel admin y cuota de Gemini.
+  - **Local / MERN opcional:** servidor **Express 5** (`server/src`) + **MongoDB Atlas** (Mongoose) + Better Auth + Helmet + Zod (`npm start`).
+- **Calidad y CI:** Node test runner + `tsx --test` (`180` tests: `111` de API/utilidades + `69` de *Dionaea Strike*), verificación SEO (`verify:seo`), auditoría responsive con Chrome headless (`verify:responsive`), Dependabot y `npm audit --omit=dev` en GitHub Actions.
 
-## MongoDB Atlas
+---
 
-En este entorno local, Express está conectado a un clúster Free de Atlas en São Paulo y el catálogo de ocho productos ya fue cargado. `GET /api/health` informa `database: connected` y `catalogMode: mongodb`; `GET /api/products` informa `meta.source: mongodb`. La URI vive únicamente en el `.env` local, ignorado por Git.
+## Decisiones de seguridad y privacidad
 
-En una instalación nueva o en otro equipo, sigue [la guía de Atlas](docs/MONGODB_ATLAS_SETUP.md), copia `.env.example` a `.env`, configura una URI privada y ejecuta `npm run seed:products`. Si `MONGODB_URI` falta durante desarrollo, la API usa el catálogo demo y lo indica en `/api/health`; no persiste datos en ese modo.
+- **CSP estricta (`public/_headers` y `server/src/app.js`):** sin wildcards `https:` en `img-src` ni `frame-src` (solo `'self'` y orígenes explícitos de avatares OAuth).
+- **Protección de API y panel admin:** rutas `/api/admin/*` protegidas con sesión `HttpOnly; SameSite=Lax` (`Secure` en HTTPS/prod) y cabecera `X-Admin-Request`; validación con Zod; límites de tamaño de body (`413`); respuestas `5xx` sin detalles internos.
+- **Anti-abuso sin costo:** throttle de login admin por `ip` e `ip:email` y cuota diaria de Gemini persistente por IP hasheada con SHA-256 en Netlify Blobs.
+- **Secretos aislados:** `.env` ignorado por Git y ausente del historial; política de reporte en [`SECURITY.md`](SECURITY.md).
 
-En producción, el servidor no inicia sin `MONGODB_URI`. No incluyas el archivo `.env` ni secretos en Git ni los envíes por chat.
+---
 
-Para generar la versión de producción, ejecuta `npm run build`; la carpeta `dist` contiene el sitio estático.
+## Cómo correrlo localmente
 
-El workflow de GitHub Actions en `.github/workflows/ci.yml` ejecuta `npm ci`, `npm test` y `npm run build` al abrir o actualizar un pull request, y al subir cambios a `main`. Las pruebas cubren configuración, disponibilidad de OAuth y lectura del catálogo demo; no hacen un inicio de sesión real ni consultan MongoDB.
+Requisitos: **Node.js 22.12+, 24.x o 26.x** y **npm**. *(En Windows PowerShell, usar `npm.cmd` si la ejecución de `npm.ps1` está restringida).*
 
-Ejecuta `npm test` para correr la suite de la API con datos demo. Para comprobar manualmente las rutas contra el Atlas configurado en tu `.env`, ejecuta `npm run test:integration:mongo`; esa prueba consulta salud, catálogo y detalle, pero no modifica datos y no corre en GitHub Actions. Las [pruebas de configuración y OAuth](docs/LESSON_11_API_CONFIGURATION_TESTS.md) y las [pruebas del catálogo](docs/LESSON_12_CATALOG_API_TESTS.md) explican los alcances.
+```bash
+# 1. Instalar dependencias bloqueadas
+npm.cmd ci
 
-## Estructura
+# 2. (Opcional) Copiar variables de ejemplo si vas a usar MongoDB, OAuth o Gemini
+#    Sin .env funciona igual con datos demo locales para frontend y tests.
+cp .env.example .env
 
-- `src/components`: piezas reutilizables de interfaz.
-- `src/data/products.js`: catálogo de esta primera entrega.
-- `src/config/store.js`: nombre del negocio, moneda y contacto.
-- `src/hooks/use-cart.js`: estado y persistencia del carrito.
-- `src/utils`: formato de precios y construcción del pedido para WhatsApp.
-- `src/services`: comunicación entre React y la API.
-- `server/src`: API Express, configuración, esquema Mongo, lectura del catálogo y autenticación.
-- `netlify/functions`: API unificada (`api.mjs`) sobre Netlify Blobs para catálogo, visitas, pedidos, admin y Google OAuth.
-- `public/visit-counter.js`: conecta el pie a `/api/visits` y limita el incremento a una sesión por pestaña.
-- `public/_headers` y `public/404.html`: cabeceras de seguridad/caché y página 404 para Netlify.
-- `docs`: arquitectura, decisiones, sistema visual, cronograma, [álbum fotográfico](docs/GALLERY.md), [lección para entender su implementación](docs/LESSON_14_PHOTO_GALLERY.md) y registro de aprendizaje.
-- `public/images/catalog`: archivos originales compartidos por el negocio.
-- `public/images/catalog/optimized`: variantes optimizadas para la web; conserva intactos los originales.
-- `public/images/gallery`: las 24 fotografías originales del vivero y las miniaturas generadas para el álbum.
-- `cuidados.html` y `src/care-page.css`: página informativa independiente, generada junto con la portada por Vite.
+# 3. Levantar frontend + API Express local (http://localhost:5173)
+npm.cmd run dev:all
+#    O solo frontend:
+npm.cmd run dev
+```
 
-Para regenerar variantes después de agregar o actualizar fotos autorizadas, ejecuta `npm run images:optimize`. El script prepara versiones adaptables para móvil y escritorio; usa WebP para los PNG y JPEG para las fotos que ya venían en JPEG. Cada `<picture>` mantiene también la foto original como respaldo, sin alterar los archivos fuente. Aprende el flujo en [la lección de optimización](docs/LESSON_05_IMAGE_OPTIMIZATION.md).
+### Comandos de verificación
 
-## Ruta de aprendizaje
+```bash
+npm.cmd test                # 111 tests API/WhatsApp/utils + 69 tests Dionaea Strike
+npm.cmd run build           # Vite build + prerender SEO (dist/)
+npm.cmd run verify:seo      # 995 comprobaciones SEO / Schema / Open Graph
+npm.cmd run verify:responsive # Chrome headless en 14 páginas x 7 viewports + 4 vistas admin + 5 flujos
+npm.cmd audit --omit=dev    # Auditoría de dependencias productivas (0 vulnerabilidades)
+```
 
-Recorre [el flujo del pedido](docs/LESSON_01_ORDER_FLOW.md), [la API](docs/LESSON_02_API.md), [MongoDB Atlas](docs/LESSON_04_MONGODB_ATLAS.md), [OAuth y los secretos](docs/LESSON_03_OAUTH_AND_SECRETS.md), [configuración de Google y Facebook](docs/LESSON_07_OAUTH_PROVIDER_SETUP.md), [optimización de imágenes](docs/LESSON_05_IMAGE_OPTIMIZATION.md), [álbum y visor de fotos](docs/LESSON_14_PHOTO_GALLERY.md), [integración continua](docs/LESSON_06_GITHUB_ACTIONS.md), [pruebas de configuración y OAuth](docs/LESSON_11_API_CONFIGURATION_TESTS.md), [pruebas del catálogo](docs/LESSON_12_CATALOG_API_TESTS.md), [la guía de cuidados indexable](docs/LESSON_08_INDEXABLE_CARE_GUIDE.md), [navegación accesible por teclado](docs/LESSON_13_ACCESSIBLE_KEYBOARD_NAVIGATION.md), [el recorrido de Netlify a Hostinger](docs/LESSON_09_DEPLOYMENT_PATHS.md) y [el sistema visual](docs/LESSON_10_VISUAL_SYSTEM.md). Usa `docs/LEARNING_LOG_TEMPLATE.md` para anotar tus explicaciones, decisiones y preguntas de repaso.
+---
 
-## Portafolio
+## Antes y después del pulido (resumen)
 
-Usa [el caso de estudio](docs/PORTFOLIO_CASE_STUDY.md) para presentar la arquitectura, demostrar el estado actual y explicar con honestidad qué falta antes del despliegue.
+| Aspecto | Antes (producción inicial) | Después (rama `integration/pulido`) |
+|---|---|---|
+| **WhatsApp & CartDrawer móvil (390 px)** | Subtotales recortados a la derecha y doble scroll vertical con 3+ plantas; `"Compra sin registro"` | Sin doble scroll ni subtotales recortados; límite seguro `<= 1800` chars sin romper emojis; `"Consulta sin registro"` y nota visible de confirmación por WhatsApp |
+| **Catálogo** | Nota literal rota `(tiempo sin aumentar nuestros precios.).`; lead cortado con `line-clamp: 2`; `Ampliar ↗` sobre texto de fotos | Nota formateada con duración real; subtítulo completo; botón `Ampliar ↗` bajo la foto; bloque **Cómo comprar** (3 pasos) en Home y Catálogo |
+| **Botón flotante WhatsApp y `404`** | Botón tapaba tarjetas/CTAs en 390 px; sin indicador de scroll en pills | Botón compacto con holgura sin solapar controles; fade visual de scroll horizontal; `public/404.html` alineado a la paleta oficial |
+| **CSP y API** | `img-src https:` y `frame-src https:` permisivos; sin tope de payload en Netlify | Orígenes acotados (`0` violaciones CSP); límites de body, throttle de login por IP y cuota Gemini persistente por IP; `0` vulnerabilidades en `audit` |
+| **Lighthouse móvil** | Home `99/100/100/100` · Catálogo `99/100/100/100` (`label-content-name-mismatch` = 0) | Home `100/100/100/100` · Catálogo `96/100/100/100` (`label-content-name-mismatch` = 1) |
 
-## Publicación por etapas
+Más capturas comparativas en [`docs/screenshots/`](docs/screenshots) y el caso completo en [`docs/PORTFOLIO_CASE_STUDY.md`](docs/PORTFOLIO_CASE_STUDY.md).
 
-El sitio se publica en [https://carnivorastucuman.com.ar](https://carnivorastucuman.com.ar/) desde `main` mediante la integración de GitHub con Netlify, incluyendo las páginas públicas, `/admin.html`, Google OAuth y la función `netlify/functions/api.mjs` sobre Netlify Blobs. Hostinger queda aplazado hasta contar con presupuesto si en el futuro se migra el servidor Express + MongoDB Atlas. La guía [Netlify de prueba y Hostinger final](docs/LESSON_09_DEPLOYMENT_PATHS.md) explica el despliegue de cada etapa.
+---
 
-### Presupuesto de esta etapa
+## Estructura principal
 
-Por ahora, usa únicamente funciones y planes sin costo. No habilites facturación, agregues una tarjeta, contrates un dominio, inicies una prueba que pueda convertirse en pago ni actives complementos pagos para terminar el prototipo. Si un proveedor presenta un requisito de pago o se supera un límite gratuito, detente y revisamos una alternativa. La publicación full stack en Hostinger queda para una etapa futura con presupuesto.
+```text
+├── index.html, catalogo.html, vivero.html, cuidados.html, juegos.html, ...
+├── src/
+│   ├── components/         # Hero, ProductCatalog, CartDrawer, HowToBuySection, admin/
+│   ├── utils/whatsapp.js   # Armado y truncado seguro del mensaje y URL de WhatsApp
+│   ├── data/               # Catálogo base, galería, especies SEO y textos por defecto
+│   └── games/dionaea-strike/
+├── netlify/functions/api.mjs # API productiva serverless sobre Netlify Blobs
+├── server/                 # Servidor Express + MongoDB + tests unitarios/integración
+├── scripts/                # prerender-seo.mjs, verify-gsc-seo.mjs, verify-responsive-qa.mjs
+├── public/_headers         # Cabeceras de seguridad, CSP y caché
+└── docs/                   # QA_REPORT.md, SECURITY_REVIEW.md, PORTFOLIO_CASE_STUDY.md y guías
+```
 
-## Próximos hitos
+---
 
-Lee `docs/ROADMAP.md`, `docs/API.md`, [la guía de autenticación](docs/AUTHENTICATION.md), [la lección del contador en Netlify](docs/LESSON_15_NETLIFY_COUNTER.md) y el [plan de contenidos y SEO local](docs/CONTENT_PLAN.md). Facebook OAuth todavía no está configurado por verificación pendiente en Meta.
+## Revisión antes del merge final
 
-## Datos que faltan antes del lanzamiento
-
-- Confirmar precios y disponibilidad actual (`stockStatus`).
-- Definir zonas, costos y condiciones de entrega en `/terminos.html`.
-- Completar datos legales del titular en `/privacidad.html`.
-- Cuenta oficial de Instagram confirmada: `@carnivoras_tucuman`; compartir Facebook si se decide usarlo.
-
-### SEO y cambio a dominio propio
-
-- `npm run build` ejecuta Vite y luego [el prerenderizado SEO](scripts/prerender-seo.mjs), que inyecta el HTML inicial de `index.html`, `catalogo.html`, `vivero.html`, `contacto.html` y `juegos.html`, valida los bloques JSON-LD y genera `dist/sitemap.xml` y `dist/robots.txt`.
-- Con el dominio propio conectado en Netlify (`SITE_URL=https://carnivorastucuman.com.ar` en las variables de entorno del build y la redirección 301 opcional en `netlify.toml`), cada compilación actualiza automáticamente `canonical`, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt` y `llms.txt`.
-
-## Fuentes técnicas
-
-- [React: Quick Start](https://react.dev/learn)
-- [React: lazy](https://react.dev/reference/react/lazy)
-- [React: Suspense](https://react.dev/reference/react/Suspense)
-- [Vite: despliegue estático](https://vite.dev/guide/static-deploy.html)
-- [Vite: Getting Started](https://vite.dev/guide/)
-- [Express: Installing](https://expressjs.com/en/starter/installing/)
-- [MongoDB Node.js Driver](https://www.mongodb.com/docs/drivers/node/current/)
-- [Mongoose](https://mongoosejs.com/docs/)
-- [Better Auth: Express](https://better-auth.com/docs/integrations/express)
-- [Better Auth: MongoDB](https://better-auth.com/docs/adapters/mongo)
-- [Google Search Central: datos estructurados de productos](https://developers.google.com/search/docs/appearance/structured-data/product)
+Las condiciones legales, retiro, envíos por Uber, medios de pago y correo de seguridad ya quedaron actualizados en [`privacidad.html`](privacidad.html), [`terminos.html`](terminos.html), [`devoluciones.html`](devoluciones.html) y [`SECURITY.md`](SECURITY.md). Antes de pasar a `main`, solo resta confirmar desde `/admin.html` que los precios y el stock publicados coincidan con el stock actual del vivero.

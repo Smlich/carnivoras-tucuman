@@ -36,15 +36,16 @@ export default function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="page-shell site-footer__main">
-        <a className="footer-brand" href="/" aria-label={settings.storeName + ' — volver al inicio'}>
+        <a className="footer-brand" href="/">
           <CatalogImage src="/images/catalog/logo-dark.png" alt="" className="footer-brand__logo" width="50" height="50" sizes="49px" loading="lazy" decoding="async" />
           <span>
             {settings.storeName === 'Carnívoras Tucumán' ? (
-              <><strong>Carnívoras</strong><small>{settings.city}</small></>
+              <><strong>Carnívoras</strong>{' '}<small>{settings.city}</small></>
             ) : (
-              <><strong>{settings.storeName}</strong><small>{settings.city}</small></>
+              <><strong>{settings.storeName}</strong>{' '}<small>{settings.city}</small></>
             )}
           </span>
+          <span className="visually-hidden"> — volver al inicio</span>
         </a>
         <p className="site-footer__line">{footerCopy.tagline || 'Un rincón extraordinario de la naturaleza, cultivado en Tucumán con paciencia.'}</p>
         <div className="site-footer__links">

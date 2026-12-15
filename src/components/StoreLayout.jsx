@@ -118,10 +118,10 @@ function StorefrontShell({ currentPage, children }) {
           href={createContactUrl(settings.whatsappDefaultMessage, settings)}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Consultar por WhatsApp al vivero"
         >
           <span className="floating-whatsapp__dot" aria-hidden="true" />
           <span>{settings.floatingWhatsAppLabel || '¿Dudas? Escribinos'}</span>
+          <span className="visually-hidden"> — Consultar por WhatsApp al vivero</span>
           <span aria-hidden="true">↗</span>
         </a>
       )}

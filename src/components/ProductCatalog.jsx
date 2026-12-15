@@ -1,6 +1,7 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { normalizeSearchText } from '../utils/normalize-text';
+import { formatCatalogPriceNote } from '../utils/price-freeze-duration';
 import ProductCard from './ProductCard';
 
 const CatalogLightbox = lazy(() => import('./CatalogLightbox'));
@@ -112,8 +113,6 @@ export default function ProductCatalog({
       ? 'Se encontró 1 planta.'
       : `Se encontraron ${visibleProducts.length} plantas.`;
 
-  const catalogNotePrefix = settings.pages?.catalogo?.notePrefix || 'Precios de referencia en pesos argentinos. Tocá cualquier foto para ampliarla.';
-
   return (
     <section className="catalog-section section-pad" id="catalogo" aria-labelledby={showHeading ? 'catalog-title' : undefined} aria-label={showHeading ? undefined : 'Catálogo de plantas carnívoras'}>
       <div className="page-shell">
@@ -202,10 +201,8 @@ export default function ProductCatalog({
           )}
         </div>
 
-        <p className="catalog-note">
-          {settings.priceFreezeEnabled && settings.priceFreezeLabel
-            ? `${catalogNotePrefix} (${settings.priceFreezeLabel.toLowerCase()}).`
-            : catalogNotePrefix}
+        <p className="catalog-note" suppressHydrationWarning>
+          {formatCatalogPriceNote(settings)}
         </p>
 
         {visibleProducts.length > 0 ? (

@@ -7,51 +7,103 @@
     <meta name="theme-color" content="#051610" />
     <link rel="icon" type="image/png" sizes="64x64" href="/images/catalog/optimized/favicon-64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/catalog/optimized/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Página no encontrada | Carnívoras Tucumán</title>
     <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+        font-weight: 400 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+        font-weight: 400 800;
+        font-display: swap;
+      }
       :root { color-scheme: dark; }
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        min-height: 100vh;
+        min-height: 100dvh;
         display: grid;
         place-items: center;
-        padding: 24px;
+        padding: 20px;
         font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-        color: #f7f4e8;
-        background: radial-gradient(circle at top right, rgba(200, 244, 81, 0.12), transparent 45%), #0b2119;
+        color: #f6faee;
+        background-color: #051610;
+        background-image:
+          linear-gradient(to right, rgba(183, 244, 62, 0.045) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(183, 244, 62, 0.045) 1px, transparent 1px),
+          radial-gradient(ellipse at 82% 10%, rgba(183, 244, 62, 0.16), transparent 46%),
+          linear-gradient(155deg, #051610 0%, #0b261c 58%, #071e16 100%);
+        background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%;
       }
       main {
-        max-width: 520px;
+        max-width: 560px;
         width: 100%;
-        padding: 36px 28px;
+        padding: clamp(24px, 5vw, 40px);
         border-radius: 24px;
-        border: 1px solid rgba(200, 244, 81, 0.22);
-        background: rgba(5, 22, 16, 0.72);
+        border: 1.5px solid rgba(183, 244, 62, 0.28);
+        background: rgba(5, 22, 16, 0.84);
         text-align: center;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+      }
+      .brand-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        padding: 6px 14px 6px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(183, 244, 62, 0.25);
+        background: rgba(11, 38, 28, 0.9);
+        color: #f6faee;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .brand-chip img {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1.5px solid #b7f43e;
+        object-fit: cover;
       }
       .code {
         display: inline-block;
         margin-bottom: 12px;
         padding: 4px 12px;
         border-radius: 999px;
-        background: rgba(200, 244, 81, 0.14);
-        color: #c8f451;
+        background: rgba(183, 244, 62, 0.14);
+        border: 1px solid rgba(183, 244, 62, 0.3);
+        color: #b7f43e;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 13px;
-        font-weight: 600;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
       }
       h1 {
         margin: 0 0 12px;
-        font-size: clamp(1.65rem, 4vw, 2.2rem);
-        line-height: 1.15;
-        color: #c8f451;
+        font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: clamp(1.7rem, 4.5vw, 2.35rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
+        color: #f6faee;
+      }
+      h1 em {
+        color: #b7f43e;
+        font-style: italic;
       }
       p {
-        margin: 0 0 24px;
-        line-height: 1.6;
-        color: #d5e2d2;
+        margin: 0 0 26px;
+        font-size: 15px;
+        line-height: 1.62;
+        color: #cfe0d2;
       }
       nav {
         display: flex;
@@ -59,30 +111,55 @@
         flex-wrap: wrap;
         gap: 10px;
       }
-      a {
-        padding: 11px 18px;
-        border-radius: 12px;
+      nav a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
         text-decoration: none;
-        font-weight: 600;
-        font-size: 15px;
+        font-weight: 700;
+        font-size: 14px;
+        transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      }
+      nav a:focus-visible,
+      .brand-chip:focus-visible {
+        outline: 3px solid #b7f43e;
+        outline-offset: 3px;
       }
       .primary {
-        color: #0b2119;
-        background: #c8f451;
+        color: #051610;
+        background: #b7f43e;
+      }
+      .primary:hover {
+        background: #cff973;
+        transform: translateY(-1px);
       }
       .secondary {
-        color: #f7f4e8;
-        border: 1px solid rgba(247, 244, 232, 0.35);
+        color: #f6faee;
+        background: rgba(11, 38, 28, 0.72);
+        border: 1.5px solid rgba(246, 250, 238, 0.32);
+      }
+      .secondary:hover {
+        border-color: #b7f43e;
+        color: #b7f43e;
       }
     </style>
   </head>
   <body>
     <main>
+      <div>
+        <a class="brand-chip" href="/">
+          <img src="/images/catalog/optimized/logo-dark-64w.webp" alt="" width="30" height="30" />
+          <span>Carnívoras Tucumán</span>
+        </a>
+      </div>
       <span class="code">Error 404</span>
-      <h1>No encontramos esa página</h1>
-      <p>La dirección puede haber cambiado o estar mal escrita. Volvé al inicio o explorá nuestras plantas y guías.</p>
+      <h1>No encontramos <em>esa página.</em></h1>
+      <p>La dirección puede haber cambiado o estar mal escrita. Volvé al inicio o explorá nuestras plantas y guías del vivero.</p>
       <nav aria-label="Accesos principales">
-        <a class="primary" href="/">Ir al inicio</a>
+        <a class="primary" href="/">Ir al inicio →</a>
         <a class="secondary" href="/catalogo.html">Ver catálogo</a>
         <a class="secondary" href="/cuidados.html">Guía de cuidados</a>
         <a class="secondary" href="/contacto.html">Contacto</a>
