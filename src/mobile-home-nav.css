@@ -1,10 +1,61 @@
 /* Navegación rápida móvil, Hero compacto e Inicio optimizado para móvil (<=860px / <=640px) */
 
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.01px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.01px;
+}
+
+@keyframes nav-reveal-fade-start {
+  from {
+    --fade-start: 0.01px;
+  }
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes nav-hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+  to {
+    --fade-end: 0.01px;
+  }
+}
+
 .site-header .mobile-quick-nav {
   display: none;
 }
 
 @media (max-width: 860px) {
+  .page-banner.hero-stage {
+    padding-block: 16px 18px;
+  }
+
+  .page-banner.hero-stage .page-breadcrumb {
+    margin-bottom: 8px;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .page-banner.hero-stage h1 {
+    margin-bottom: 6px;
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    line-height: 1.08;
+  }
+
+  .page-banner.hero-stage .page-banner__lead {
+    font-size: 13.5px;
+    line-height: 1.48;
+  }
+
   .site-header .site-header__inner {
     min-height: 58px;
     padding-block: 6px;
@@ -23,10 +74,26 @@
     min-width: 0;
     max-width: 100%;
     padding-block: 7px;
+    padding-inline-end: 1.5rem;
+    scroll-padding-inline: 2.25rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    --fade-size: 2.25rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: nav-reveal-fade-start 1s linear both, nav-hide-fade-end 1s linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+
+  @supports not (animation-timeline: scroll(self inline)) {
+    .site-header .mobile-quick-nav__inner {
+      mask: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+    }
   }
 
   .site-header .mobile-quick-nav__inner::-webkit-scrollbar {
@@ -231,7 +298,7 @@
   }
 
   .hero-stage .hero__visual {
-    width: min(100%, 280px);
+    width: min(100%, 260px);
     margin-inline: auto;
     padding: 0;
   }
@@ -390,10 +457,26 @@
     min-width: 0;
     max-width: 100%;
     padding-bottom: 2px;
+    padding-inline-end: 1.5rem;
+    scroll-padding-inline: 2.25rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    --fade-size: 2.25rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: nav-reveal-fade-start 1s linear both, nav-hide-fade-end 1s linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+
+  @supports not (animation-timeline: scroll(self inline)) {
+    .species-quick-strip .species-quick-strip__links {
+      mask: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+    }
   }
 
   .species-quick-strip .species-quick-strip__links::-webkit-scrollbar {

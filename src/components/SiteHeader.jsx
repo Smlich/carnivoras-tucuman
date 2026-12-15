@@ -94,21 +94,22 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
   return (
     <header className="site-header" ref={headerRef}>
       <div className="site-header__inner page-shell">
-        <a className="brand" href="/" aria-label={settings.storeName + ' — inicio'}>
+        <a className="brand" href="/">
           <CatalogImage src="/images/catalog/logo-light.png" alt="" className="brand__logo" width="48" height="48" sizes="48px" decoding="async" />
           <span className="brand__text">
             {settings.storeName === 'Carnívoras Tucumán' ? (
               <>
-                <strong>Carnívoras</strong>
+                <strong>Carnívoras</strong>{' '}
                 <span>{settings.brandSubtitle || 'Tucumán'}</span>
               </>
             ) : (
               <>
-                <strong>{settings.storeName}</strong>
+                <strong>{settings.storeName}</strong>{' '}
                 <span>{settings.brandSubtitle || settings.city}</span>
               </>
             )}
           </span>
+          <span className="visually-hidden"> — inicio</span>
         </a>
 
         <nav

@@ -1,5 +1,35 @@
 /* Mobile UX para catálogo, tarjetas de producto, visor rápido, páginas de especies y carrito */
 
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.01px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.01px;
+}
+
+@keyframes catalog-reveal-fade-start {
+  from {
+    --fade-start: 0.01px;
+  }
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes catalog-hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+  to {
+    --fade-end: 0.01px;
+  }
+}
+
 @media (max-width: 860px) {
   /* 1. PageBanner compacto en móvil */
   .page-banner.hero-stage {
@@ -19,13 +49,8 @@
   }
 
   .page-banner.hero-stage .page-banner__lead {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: clip;
     font-size: 13.5px;
-    line-height: 1.45;
+    line-height: 1.48;
   }
 
   /* Franja de especies en 1 fila deslizable dentro de .page-shell */
@@ -50,6 +75,16 @@
     white-space: nowrap;
     -webkit-overflow-scrolling: touch;
     padding-block: 2px;
+    padding-inline-end: 1.5rem;
+    scroll-padding-inline: 2.25rem;
+    --fade-size: 2.25rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: catalog-reveal-fade-start 1s linear both, catalog-hide-fade-end 1s linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
   }
 
   .catalog-species-strip .catalog-species-strip__links::-webkit-scrollbar {
@@ -95,6 +130,23 @@
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     padding-block: 2px;
+    padding-inline-end: 1.5rem;
+    scroll-padding-inline: 2.25rem;
+    --fade-size: 2.25rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: catalog-reveal-fade-start 1s linear both, catalog-hide-fade-end 1s linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+
+  @supports not (animation-timeline: scroll(self inline)) {
+    .catalog-species-strip .catalog-species-strip__links,
+    .catalog-section .filter-list {
+      mask: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+    }
   }
 
   .catalog-section .filter-list::-webkit-scrollbar {
@@ -238,11 +290,48 @@
     text-overflow: ellipsis;
   }
 
+  .catalog-section .product-card__image-wrap {
+    aspect-ratio: auto;
+  }
+
+  .catalog-section .product-card__image-trigger {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .catalog-section .product-card__picture {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
   .catalog-section .product-card__zoom {
-    right: 7px;
-    bottom: 7px;
-    padding: 3px 7px;
-    font-size: 9.5px;
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 5px 10px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    color: var(--bog-canopy);
+    background: var(--mist);
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 1;
+    transform: none;
+  }
+
+  .catalog-section .product-card__image-trigger:hover .product-card__zoom,
+  .catalog-section .product-card__image-trigger:focus-visible .product-card__zoom {
+    color: var(--bog-abyss);
+    background: var(--lime);
+    transform: none;
   }
 
   .catalog-section .product-card__body {
@@ -411,7 +500,7 @@
   /* 3b. CartDrawer compacto en móvil */
   .cart-layer .cart-drawer {
     width: min(480px, 100dvw);
-    padding: 14px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
   }
 
   .cart-drawer .cart-drawer__header {
@@ -427,8 +516,10 @@
   }
 
   .cart-drawer .cart-items {
-    max-height: 32dvh;
-    min-height: 84px;
+    flex: 0 0 auto;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
   }
 
   .cart-drawer .cart-item {
