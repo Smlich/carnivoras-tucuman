@@ -1,5 +1,5 @@
 import { getStore } from '@netlify/blobs';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
 import {
   defaultAdminGames,
@@ -201,7 +201,14 @@ async function readJsonBlob(store, key, fallback) {
 
 const MAX_WRITE_ATTEMPTS = 16;
 
+const BODY_LIMITS = {
+  DEFAULT: 16 * 1024,
+  SETTINGS_OR_CONFIG: 128 * 1024,
+  MEDIA: 3 * 1024 * 1024,
+};
+
 class BlobConflictError extends Error {}
+class PayloadTooLargeError extends Error {}
 
 function cloneJson(value) {
   return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
@@ -259,14 +266,12 @@ function createMemoryLimiter({ windowMs, max }) {
   };
 }
 
-function pruneLoginThrottle(map, now) {
-  const next = {};
-  for (const [key, entry] of Object.entries(map || {})) {
-    if (entry && typeof entry.resetAt === 'number' && entry.resetAt > now) {
-      next[key] = entry;
-    }
-  }
-  return next;
+function pruneLoginThrottle(map, now, maxEntries = 500) {
+  const valid = Object.entries(map || {})
+    .filter(([, entry]) => entry && typeof entry.resetAt === 'number' && entry.resetAt > now)
+    .sort((left, right) => right[1].resetAt - left[1].resetAt)
+    .slice(0, maxEntries);
+  return Object.fromEntries(valid);
 }
 
 async function readVisitRecord(store, now = new Date()) {
@@ -492,9 +497,19 @@ async function loadOrders(store) {
   return Array.isArray(stored) ? stored : [];
 }
 
-async function parseJsonBody(request) {
+async function parseJsonBody(request, maxBytes = BODY_LIMITS.DEFAULT) {
+  const contentLengthHeader = request.headers.get('content-length');
+  if (contentLengthHeader) {
+    const declaredLength = Number(contentLengthHeader);
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+      throw new PayloadTooLargeError('El cuerpo de la solicitud supera el tamaño máximo permitido.');
+    }
+  }
   const text = await request.text();
   if (!text) return {};
+  if (Buffer.byteLength(text, 'utf8') > maxBytes) {
+    throw new PayloadTooLargeError('El cuerpo de la solicitud supera el tamaño máximo permitido.');
+  }
   return JSON.parse(text);
 }
 
@@ -513,19 +528,42 @@ function normalizeValidatedImage(image) {
   };
 }
 
-async function consumeDailyQuota(store, bucket, limit) {
+function hashClientIp(ip, salt = 'ct-assistant-ip') {
+  const cleanIp = String(ip || '').trim() || 'unknown';
+  return createHash('sha256').update(`${salt}|${cleanIp}`).digest('hex').slice(0, 16);
+}
+
+function normalizeQuotaIpMap(rawIps, maxEntries = 500) {
+  if (!rawIps || typeof rawIps !== 'object' || Array.isArray(rawIps)) return {};
+  const entries = Object.entries(rawIps)
+    .filter(([key, val]) => /^[a-f0-9]{16}$/i.test(key) && Number.isInteger(val) && val > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, maxEntries);
+  return Object.fromEntries(entries);
+}
+
+async function consumeDailyQuota(store, bucket, limit, { ipHash = null, perIpLimit = null } = {}) {
   const todayKey = getArgentinaDateKey();
   const outcome = await updateJsonBlob(store, KEYS.assistantQuota, {}, (current) => {
     const prevToday = current?.[todayKey] && typeof current[todayKey] === 'object'
       ? current[todayKey]
-      : { public: 0, admin: 0 };
+      : { public: 0, admin: 0, ips: {} };
     const used = Number.isInteger(prevToday[bucket]) ? prevToday[bucket] : 0;
     if (used >= limit) {
-      return { response: { allowed: false, used, limit } };
+      return { response: { allowed: false, used, limit, scope: 'global' } };
+    }
+    const prevIps = normalizeQuotaIpMap(prevToday.ips);
+    if (bucket === 'public' && ipHash && Number.isInteger(perIpLimit) && perIpLimit >= 1) {
+      const ipUsed = Number.isInteger(prevIps[ipHash]) ? prevIps[ipHash] : 0;
+      if (ipUsed >= perIpLimit) {
+        return { response: { allowed: false, used: ipUsed, limit: perIpLimit, scope: 'ip' } };
+      }
+      prevIps[ipHash] = ipUsed + 1;
     }
     const nextToday = {
       public: bucket === 'public' ? used + 1 : (Number.isInteger(prevToday.public) ? prevToday.public : 0),
       admin: bucket === 'admin' ? used + 1 : (Number.isInteger(prevToday.admin) ? prevToday.admin : 0),
+      ips: normalizeQuotaIpMap(prevIps),
     };
     return {
       value: { [todayKey]: nextToday },
@@ -545,7 +583,7 @@ async function readDailyQuota(store) {
   };
 }
 
-async function refundDailyQuota(store, bucket) {
+async function refundDailyQuota(store, bucket, { ipHash = null } = {}) {
   const todayKey = getArgentinaDateKey();
   await updateJsonBlob(store, KEYS.assistantQuota, {}, (current) => {
     const prevToday = current?.[todayKey] && typeof current[todayKey] === 'object'
@@ -554,9 +592,15 @@ async function refundDailyQuota(store, bucket) {
     if (!prevToday) return { response: true };
     const used = Number.isInteger(prevToday[bucket]) ? prevToday[bucket] : 0;
     if (used <= 0) return { response: true };
+    const nextIps = normalizeQuotaIpMap(prevToday.ips);
+    if (bucket === 'public' && ipHash && Number.isInteger(nextIps[ipHash])) {
+      if (nextIps[ipHash] <= 1) delete nextIps[ipHash];
+      else nextIps[ipHash] -= 1;
+    }
     const nextToday = {
       ...prevToday,
       [bucket]: used - 1,
+      ips: nextIps,
     };
     return {
       value: { [todayKey]: nextToday },
@@ -1243,7 +1287,7 @@ export function createApiHandler({
           );
         }
 
-        const input = careAssistantRequestSchema.parse(await parseJsonBody(request));
+        const input = careAssistantRequestSchema.parse(await parseJsonBody(request, BODY_LIMITS.MEDIA));
         let normalizedImage = null;
         if (input.image) {
           try {
@@ -1253,7 +1297,10 @@ export function createApiHandler({
           }
         }
 
-        const quota = await consumeDailyQuota(store, 'public', getGeminiDailyLimit(envConfig));
+        const dailyLimit = getGeminiDailyLimit(envConfig);
+        const perIpLimit = rateLimits.assistantDailyPerIp ?? (dailyLimit <= 20 ? dailyLimit : Math.min(dailyLimit, 25));
+        const ipHash = hashClientIp(getClientIp(request), envConfig.ADMIN_SESSION_SECRET || envConfig.USER_SESSION_SECRET || 'ct-assistant-ip');
+        const quota = await consumeDailyQuota(store, 'public', dailyLimit, { ipHash, perIpLimit });
         if (!quota.allowed) {
           return errorResponse(
             429,
@@ -1277,7 +1324,7 @@ export function createApiHandler({
           return jsonResponse({ data: result });
         } catch (assistantError) {
           if ((assistantError?.status ?? 500) >= 500) {
-            await refundDailyQuota(store, 'public').catch(() => {});
+            await refundDailyQuota(store, 'public', { ipHash }).catch(() => {});
           }
           throw assistantError;
         }
@@ -1305,7 +1352,10 @@ export function createApiHandler({
         }
 
         const input = catalogRecommendRequestSchema.parse(await parseJsonBody(request));
-        const quota = await consumeDailyQuota(store, 'public', getGeminiDailyLimit(envConfig));
+        const dailyLimit = getGeminiDailyLimit(envConfig);
+        const perIpLimit = rateLimits.assistantDailyPerIp ?? (dailyLimit <= 20 ? dailyLimit : Math.min(dailyLimit, 25));
+        const ipHash = hashClientIp(getClientIp(request), envConfig.ADMIN_SESSION_SECRET || envConfig.USER_SESSION_SECRET || 'ct-assistant-ip');
+        const quota = await consumeDailyQuota(store, 'public', dailyLimit, { ipHash, perIpLimit });
         if (!quota.allowed) {
           return errorResponse(
             429,
@@ -1329,7 +1379,7 @@ export function createApiHandler({
           return jsonResponse({ data: result });
         } catch (assistantError) {
           if ((assistantError?.status ?? 500) >= 500) {
-            await refundDailyQuota(store, 'public').catch(() => {});
+            await refundDailyQuota(store, 'public', { ipHash }).catch(() => {});
           }
           throw assistantError;
         }
@@ -1506,12 +1556,21 @@ export function createApiHandler({
         if (csrfCheck) return csrfCheck;
 
         const body = adminLoginSchema.parse(await parseJsonBody(request));
-        const throttleKey = `${getClientIp(request)}:${body.email.trim().toLowerCase()}`;
+        const clientIp = getClientIp(request);
+        const throttleKey = `${clientIp}:${body.email.trim().toLowerCase()}`;
+        const ipThrottleKey = `ip:${clientIp}`;
+        const ipLoginMax = Math.max(loginMax * 2, 20);
         const nowMs = Date.now();
         const throttleMap = pruneLoginThrottle(await readJsonBlob(store, KEYS.loginThrottle, {}), nowMs);
         const existingAttempt = throttleMap[throttleKey];
-        if (existingAttempt && existingAttempt.count >= loginMax) {
-          const retryAfter = Math.max(1, Math.ceil((existingAttempt.resetAt - nowMs) / 1000));
+        const existingIpAttempt = throttleMap[ipThrottleKey];
+        const blockedEntry = (existingAttempt && existingAttempt.count >= loginMax)
+          ? existingAttempt
+          : (existingIpAttempt && existingIpAttempt.count >= ipLoginMax)
+            ? existingIpAttempt
+            : null;
+        if (blockedEntry) {
+          const retryAfter = Math.max(1, Math.ceil((blockedEntry.resetAt - nowMs) / 1000));
           return jsonResponse(
             {
               error: {
@@ -1547,7 +1606,11 @@ export function createApiHandler({
             cleaned[throttleKey] = prev
               ? { count: prev.count + 1, resetAt: prev.resetAt }
               : { count: 1, resetAt: now + loginWindowMs };
-            return { value: cleaned };
+            const prevIp = cleaned[ipThrottleKey];
+            cleaned[ipThrottleKey] = prevIp
+              ? { count: prevIp.count + 1, resetAt: prevIp.resetAt }
+              : { count: 1, resetAt: now + loginWindowMs };
+            return { value: pruneLoginThrottle(cleaned, now) };
           });
           return errorResponse(401, 'INVALID_CREDENTIALS', 'Correo o contraseña incorrectos.');
         }
@@ -1707,7 +1770,7 @@ export function createApiHandler({
             return jsonResponse({ data: await loadMergedSettings(store) });
           }
           if (method === 'PUT') {
-            const updatedSettings = siteSettingsSchema.parse(await parseJsonBody(request));
+            const updatedSettings = siteSettingsSchema.parse(await parseJsonBody(request, BODY_LIMITS.SETTINGS_OR_CONFIG));
             await store.setJSON(KEYS.settings, updatedSettings);
             return jsonResponse({ data: updatedSettings });
           }
@@ -1748,6 +1811,9 @@ export function createApiHandler({
 
         if (path.startsWith('/api/admin/products/') && (method === 'PUT' || method === 'DELETE')) {
           const slug = decodeURIComponent(path.slice('/api/admin/products/'.length));
+          if (!/^[a-z0-9-]+$/.test(slug)) {
+            return errorResponse(400, 'VALIDATION_ERROR', 'Identificador de producto inválido.');
+          }
           const updated = method === 'PUT'
             ? productPayloadSchema.parse({ ...(await parseJsonBody(request)), id: slug })
             : null;
@@ -1786,6 +1852,9 @@ export function createApiHandler({
 
         if (path.startsWith('/api/admin/gallery/') && (method === 'PUT' || method === 'DELETE')) {
           const id = decodeURIComponent(path.slice('/api/admin/gallery/'.length));
+          if (!/^[a-z0-9-]+$/.test(id)) {
+            return errorResponse(400, 'VALIDATION_ERROR', 'Identificador de fotografía inválido.');
+          }
           const updated = method === 'PUT'
             ? galleryItemPayloadSchema.parse({ ...(await parseJsonBody(request)), id })
             : null;
@@ -1832,9 +1901,9 @@ export function createApiHandler({
           }
           let validConfig;
           try {
-            validConfig = validateGameRuntimeConfig(await parseJsonBody(request));
+            validConfig = validateGameRuntimeConfig(await parseJsonBody(request, BODY_LIMITS.SETTINGS_OR_CONFIG));
           } catch (configError) {
-            if (configError instanceof SyntaxError || configError instanceof ZodError) throw configError;
+            if (configError instanceof SyntaxError || configError instanceof ZodError || configError instanceof PayloadTooLargeError) throw configError;
             return errorResponse(400, 'VALIDATION_ERROR', configError.message);
           }
           await store.setJSON(`${KEYS.gameConfigPrefix}${slug}`, validConfig);
@@ -1851,6 +1920,9 @@ export function createApiHandler({
 
         if (path.startsWith('/api/admin/games/') && (method === 'PUT' || method === 'DELETE')) {
           const slug = decodeURIComponent(path.slice('/api/admin/games/'.length));
+          if (!/^[a-z0-9-]+$/.test(slug)) {
+            return errorResponse(400, 'VALIDATION_ERROR', 'Slug de juego inválido.');
+          }
           let updated = null;
           if (method === 'PUT') {
             const parsedGame = gamePayloadSchema.parse({ ...(await parseJsonBody(request)), slug });
@@ -1873,7 +1945,10 @@ export function createApiHandler({
         }
 
         if (path.startsWith('/api/admin/orders/') && (method === 'PATCH' || method === 'DELETE')) {
-          const id = decodeURIComponent(path.slice('/api/admin/orders/'.length));
+          const id = decodeURIComponent(path.slice('/api/admin/orders/'.length)).trim();
+          if (id.length < 2 || id.length > 80) {
+            return errorResponse(400, 'VALIDATION_ERROR', 'Identificador de pedido inválido.');
+          }
           const patch = method === 'PATCH'
             ? orderUpdateSchema.parse(await parseJsonBody(request))
             : null;
@@ -1917,7 +1992,7 @@ export function createApiHandler({
           if (!isGeminiConfigured(envConfig)) {
             return errorResponse(503, 'ASSISTANT_NOT_CONFIGURED', 'Configurá GEMINI_API_KEY en Netlify para activar el Copiloto IA.');
           }
-          const body = adminCopyRequestSchema.parse(await parseJsonBody(request));
+          const body = adminCopyRequestSchema.parse(await parseJsonBody(request, BODY_LIMITS.MEDIA));
           let resolvedImage = null;
           if (body.image) {
             try {
@@ -1968,7 +2043,7 @@ export function createApiHandler({
         }
 
         if (path === '/api/admin/media' && method === 'POST') {
-          const payload = mediaUploadSchema.parse(await parseJsonBody(request));
+          const payload = mediaUploadSchema.parse(await parseJsonBody(request, BODY_LIMITS.MEDIA));
           let buffer;
           try {
             buffer = validateAndDecodeImageBase64(payload.dataBase64, payload.contentType);
@@ -2012,6 +2087,10 @@ export function createApiHandler({
 
       if (error instanceof SyntaxError) {
         return errorResponse(400, 'INVALID_JSON', 'El formato JSON enviado es inválido.');
+      }
+
+      if (error instanceof PayloadTooLargeError) {
+        return errorResponse(413, 'PAYLOAD_TOO_LARGE', error.message);
       }
 
       if (error instanceof BlobConflictError) {
