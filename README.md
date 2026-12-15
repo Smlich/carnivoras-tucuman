@@ -101,6 +101,6 @@ Más capturas comparativas en [`docs/screenshots/`](docs/screenshots) y el caso 
 
 ---
 
-## Pendientes del negocio antes del merge final
+## Revisión antes del merge final
 
-Los datos comerciales/legales que no deben inventarse quedaron marcados explícitamente como `[[PENDIENTE: ...]]` en [`privacidad.html`](privacidad.html), [`terminos.html`](terminos.html), [`devoluciones.html`](devoluciones.html) y [`SECURITY.md`](SECURITY.md) (resumidos en [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md)).
+Las condiciones legales, retiro, envíos por Uber, medios de pago y correo de seguridad ya quedaron actualizados en [`privacidad.html`](privacidad.html), [`terminos.html`](terminos.html), [`devoluciones.html`](devoluciones.html) y [`SECURITY.md`](SECURITY.md). Antes de pasar a `main`, solo resta confirmar desde `/admin.html` que los precios y el stock publicados coincidan con el stock actual del vivero.

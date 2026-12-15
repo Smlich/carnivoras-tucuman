@@ -38,37 +38,20 @@ Revisión proporcional a un microemprendimiento sobre la arquitectura dual (siti
 ### 1.4 Higiene gratuita de repositorio y CI
 - Creado [`.github/dependabot.yml`](../.github/dependabot.yml) con actualizaciones semanales para `npm` y `github-actions`.
 - Actualizado [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) agregando `npm audit --omit=dev` en el flujo de CI sin costo adicional.
-- Creado [`SECURITY.md`](../SECURITY.md) en español rioplatense con alcance y canal de reporte (`[[PENDIENTE: email de seguridad]]` y reporte privado de GitHub).
+- Creado [`SECURITY.md`](../SECURITY.md) en español rioplatense con alcance y canal de reporte (`facudecano09@gmail.com` y reporte privado de GitHub).
 
 ### 1.5 Textos legales (`privacidad.html`, `terminos.html`, `devoluciones.html`)
 - Actualizadas las tres páginas para reflejar explícitamente el modelo real del negocio: **la web no vende ni cobra en línea; solo arma la consulta, y precio vigente, stock y entrega se confirman por WhatsApp**.
 - Actualizada en `privacidad.html` la descripción del contador de visitas (menciona `sessionStorage`, cookie técnica `ct_visit_v1` de 30 min y hash diario temporal sin IP en claro) y la mención al asistente botánico con Gemini.
-- Marcados todos los datos faltantes del negocio con `[[PENDIENTE: ...]]` sin inventar información.
+- Completados los datos reales del emprendimiento personal (Facundo Gomez, Asunción 1474, San Miguel de Tucumán, retiro toda la semana a confirmar, envíos por Uber a cargo del comprador, transferencia o efectivo al retirar, 24 hs para aviso por traslado y conservación mientras la cuenta siga activa o hasta solicitud de baja).
 
 ---
 
-## 2. Datos y tareas pendientes (`[[PENDIENTE: ...]]`)
+## 2. Notas operativas y seguimiento
 
-Antes de anunciar lanzamiento formal o completar la documentación legal/seguridad, el titular del negocio debe reemplazar los siguientes marcadores:
-
-1. **En `privacidad.html`, `terminos.html` y `devoluciones.html`:**
-   - `[[PENDIENTE: nombre completo o razón social del titular]]`
-   - `[[PENDIENTE: número de CUIT]]`
-   - `[[PENDIENTE: domicilio legal en Tucumán]]`
-2. **En `privacidad.html`:**
-   - `[[PENDIENTE: plazo de conservación de datos]]`
-3. **En `terminos.html`:**
-   - `[[PENDIENTE: medios de pago aceptados, ej. efectivo / transferencia]]`
-   - `[[PENDIENTE: zona o dirección de retiro]]`
-   - `[[PENDIENTE: días y horarios]]`
-   - `[[PENDIENTE: zonas y localidades cubiertas]]`
-   - `[[PENDIENTE: tarifas y plazo de entrega]]`
-4. **En `devoluciones.html`:**
-   - `[[PENDIENTE: zona de retiro y horarios]]`
-   - `[[PENDIENTE: plazo en horas tras la entrega]]`
-5. **En `SECURITY.md`:**
-   - `[[PENDIENTE: email de seguridad]]`
-6. **Futuros embeds externos de juegos:** si desde `/admin.html` se configurara en el futuro un `embedUrl` / `adminEmbedUrl` externo (por fuera de `'self'`), habrá que agregar su origen exacto a `frame-src` en `public/_headers` y `server/src/app.js`.
+1. **Datos comerciales y legales:** completados con la información confirmada por el responsable del emprendimiento (sin inventario ni exposición de CUIT).
+2. **Canal de seguridad:** configurado con `facudecano09@gmail.com` en [`SECURITY.md`](../SECURITY.md).
+3. **Futuros embeds externos de juegos:** si desde `/admin.html` se configurara en el futuro un `embedUrl` / `adminEmbedUrl` externo (por fuera de `'self'`), habrá que agregar su origen exacto a `frame-src` en `public/_headers` y `server/src/app.js`.
 
 ---
 

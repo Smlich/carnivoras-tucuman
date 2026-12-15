@@ -12,7 +12,7 @@ Este repositorio contiene el código de **Carnívoras Tucumán** (`https://carni
 
 Si encontrás un problema de seguridad, por favor **no abras un issue público** con los detalles explotables. Reportalo de forma privada a través de:
 
-- **Correo de seguridad:** `[[PENDIENTE: email de seguridad]]`
+- **Correo de seguridad:** `facudecano09@gmail.com`
 - **Canal alternativo en GitHub:** Si está habilitado en el repositorio, podés usar *Report a vulnerability* en la pestaña **Security** (*Private vulnerability reporting*).
 
 En lo posible, incluí:

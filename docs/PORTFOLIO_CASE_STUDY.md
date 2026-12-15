@@ -44,7 +44,7 @@ Una web multipágina rápida y pensada para móvil que funciona como **catálogo
    - Tope explícito de payload JSON (`16 KB` / `128 KB` / `3 MB` -> `413 PAYLOAD_TOO_LARGE`).
    - Rutas `/api/admin/*` protegidas por sesión firmada `HttpOnly; SameSite=Lax` (`Secure` en HTTPS/prod) + cabecera `X-Admin-Request` + validación Zod + respuestas `5xx` sin stack traces.
    - Throttle de login admin por `ip` (máx. `20/15m`) e `ip:email`, más cuota diaria de Gemini persistente por IP hasheada con SHA-256 en Netlify Blobs para evitar que una sola IP agote la cuota gratuita ante cold starts.
-4. **Honestidad comercial y legal:** los términos, privacidad y política de devoluciones reflejan que la web solo genera una consulta, y los datos pendientes del titular (razón social, CUIT, domicilio legal, horarios/zonas exactas) se marcan explícitamente como `[[PENDIENTE: ...]]` en lugar de inventar placeholders engañosos.
+4. **Honestidad comercial y legal:** los términos, privacidad y política de devoluciones reflejan que la web solo genera una consulta por WhatsApp; durante el pulido ningún dato comercial fue inventado (se usaron marcadores `[[PENDIENTE: ...]]` hasta recibir confirmación del titular para completar retiro en Asunción 1474, envíos por Uber a cargo del comprador, pagos en efectivo/transferencia y correo de seguridad).
 
 ---
 
