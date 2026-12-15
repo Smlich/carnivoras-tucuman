@@ -1,11 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <defs><clipPath id="flag-circle"><circle cx="32" cy="32" r="19" /></clipPath></defs>
-  <circle cx="32" cy="32" r="29" fill="#10281F" stroke="#C6F451" stroke-width="2" />
-  <circle cx="32" cy="32" r="19" fill="#F8F5E9" />
-  <g clip-path="url(#flag-circle)">
-    <path d="M13 25h38v7H13zM13 39h38v7H13z" fill="#7BC5E8" />
-    <path d="M13 32h38v7H13z" fill="#F8F5E9" />
-    <circle cx="32" cy="32" r="4.2" fill="#EBAE3E" />
-    <path d="m32 24 .9 5 3.8-3.3-2.6 4.3 5 .9-5 .9 2.5 4.4-3.7-3.4-.9 5.1-.9-5.1-3.7 3.4 2.5-4.4-5-.9 5-.9-2.6-4.3 3.8 3.3.9-5Z" fill="#EBAE3E" />
+  <defs>
+    <radialGradient id="hea-bg" cx="32" cy="24" r="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0F3124" />
+      <stop offset="1" stop-color="#071C14" />
+    </radialGradient>
+    <linearGradient id="hea-ring" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C9A14A" />
+      <stop offset="0.5" stop-color="#B7F43E" />
+      <stop offset="1" stop-color="#C9A14A" />
+    </linearGradient>
+    <linearGradient id="hea-leaf-l" x1="30" y1="53" x2="14" y2="43" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C9A14A" />
+      <stop offset="1" stop-color="#B7F43E" />
+    </linearGradient>
+    <linearGradient id="hea-leaf-r" x1="34" y1="53" x2="50" y2="43" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C9A14A" />
+      <stop offset="1" stop-color="#B7F43E" />
+    </linearGradient>
+    <clipPath id="hea-flag-clip">
+      <circle cx="32" cy="31.5" r="16.5" />
+    </clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#hea-bg)" stroke="url(#hea-ring)" stroke-width="2.2" />
+  <circle cx="32" cy="32" r="24.5" stroke="#B7F43E" stroke-opacity="0.24" stroke-width="0.9" />
+  <g clip-path="url(#hea-flag-clip)">
+    <rect x="15" y="14.5" width="34" height="11.5" fill="#75C8F0" />
+    <rect x="15" y="26" width="34" height="11" fill="#F8F7F0" />
+    <rect x="15" y="37" width="34" height="11.5" fill="#75C8F0" />
+    <path d="M32 26.5l.69 2.44L34.5 27.17l-.63 2.45L36.33 29l-1.78 1.81L37 31.5l-2.45.69L36.33 34l-2.46-.62.63 2.45-1.81-1.77L32 36.5l-.69-2.44-1.81 1.77.63-2.45-2.46.62 1.78-1.81L27 31.5l2.45-.69L27.67 29l2.46.62-.63-2.45 1.81 1.77Z" fill="#F5C842" />
+    <circle cx="32" cy="31.5" r="2.35" fill="#F5C842" />
   </g>
+  <circle cx="32" cy="31.5" r="16.5" stroke="#C9A14A" stroke-opacity="0.65" stroke-width="0.9" />
+  <path d="M29.6 52.3c-5.2.2-11-2.9-15.2-8.5 5.4 1.8 10.8 4.4 15.2 8.5Z" fill="url(#hea-leaf-l)" />
+  <path d="M34.4 52.3c5.2.2 11-2.9 15.2-8.5-5.4 1.8-10.8 4.4-15.2 8.5Z" fill="url(#hea-leaf-r)" />
+  <circle cx="32" cy="52.6" r="1.25" fill="#F5C842" />
 </svg>

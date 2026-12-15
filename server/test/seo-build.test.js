@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import test from 'node:test';
 import {
   DEFAULT_SITE_URL,
@@ -134,4 +136,55 @@ test('buildHomeFeaturedProductsJsonLd y buildMerchantFeedXml exponen los product
   assert.ok(feedXml.includes('<g:image_link>https://carnivorastucuman.com.ar/images/catalog/optimized/venus-small-960w.jpg</g:image_link>'));
   assert.ok(feedXml.includes('<g:price>6000 ARS</g:price>'));
   assert.ok(feedXml.includes('<g:identifier_exists>no</g:identifier_exists>'));
+});
+
+test('las 4 páginas HTML estáticas mantienen paridad de footer editorial, sellos y rutas SEO', () => {
+  const projectRoot = resolve(import.meta.dirname, '..', '..');
+  const staticPages = ['cuidados.html', 'devoluciones.html', 'privacidad.html', 'terminos.html'];
+
+  for (const fileName of staticPages) {
+    const html = readFileSync(resolve(projectRoot, fileName), 'utf8');
+    const footerMatch = /<footer\b[^>]*class=["'][^"']*\bsite-footer\b[^"']*["'][^>]*>([\s\S]*?)<\/footer>/i.exec(html);
+    assert.ok(footerMatch, `${fileName}: falta <footer class="site-footer">`);
+
+    const footerHtml = footerMatch[0];
+    assert.ok(footerHtml.includes('id="pie-pagina"'), `${fileName}: falta id="pie-pagina" en footer`);
+    assert.ok(
+      footerHtml.includes(`href="/${fileName}" aria-current="page"`),
+      `${fileName}: falta aria-current="page" en /${fileName} dentro del footer`,
+    );
+
+    for (const speciesRoute of SPECIES_SITEMAP_ROUTES) {
+      assert.ok(
+        footerHtml.includes(`href="${speciesRoute}"`),
+        `${fileName}: falta enlace de especie ${speciesRoute} en footer`,
+      );
+    }
+
+    assert.ok(footerHtml.includes('href="/devoluciones.html"'), `${fileName}: falta /devoluciones.html en footer`);
+    assert.ok(footerHtml.includes('data-footer-reviews'), `${fileName}: falta [data-footer-reviews] en footer`);
+    assert.ok(footerHtml.includes('Yerba Buena'), `${fileName}: falta zona Yerba Buena en footer`);
+    assert.ok(footerHtml.includes('Tafí Viejo'), `${fileName}: falta zona Tafí Viejo en footer`);
+    assert.ok(
+      footerHtml.includes('/images/brand/hecho-en-argentina.svg?v=2'),
+      `${fileName}: falta sello hecho-en-argentina.svg?v=2 en footer`,
+    );
+    assert.ok(
+      footerHtml.includes('/images/brand/codeado-en-argentina.svg?v=2'),
+      `${fileName}: falta sello codeado-en-argentina.svg?v=2 en footer`,
+    );
+    assert.ok(
+      footerHtml.includes('/images/brand/smlich-soluciones.svg?v=2'),
+      `${fileName}: falta sello smlich-soluciones.svg?v=2 en footer`,
+    );
+    assert.ok(footerHtml.includes('SMlich'), `${fileName}: falta mención a SMlich en footer`);
+    assert.ok(footerHtml.includes('href="/smlich.html"'), `${fileName}: falta href="/smlich.html" en firma SMlich`);
+    assert.ok(footerHtml.includes('data-visit-counter'), `${fileName}: falta [data-visit-counter] en footer`);
+    assert.ok(footerHtml.includes('data-scroll-top'), `${fileName}: falta [data-scroll-top] en footer`);
+    assert.ok(html.includes('/mobile-nav.js?v=3'), `${fileName}: falta script /mobile-nav.js?v=3`);
+  }
+
+  const terminosHtml = readFileSync(resolve(projectRoot, 'terminos.html'), 'utf8');
+  assert.ok(terminosHtml.includes('id="zonas-entrega"'), 'terminos.html: falta sección id="zonas-entrega"');
+  assert.ok(terminosHtml.includes('Yerba Buena y Tafí Viejo'), 'terminos.html: falta zona Yerba Buena y Tafí Viejo en #zonas-entrega');
 });

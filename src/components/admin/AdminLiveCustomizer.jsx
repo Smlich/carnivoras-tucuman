@@ -684,6 +684,18 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                     <span>Frase del pie de página</span>
                     <textarea rows="2" value={draft.footer.tagline} onChange={(e) => updateDraft((p) => ({ ...p, footer: { ...p.footer, tagline: e.target.value } }))} />
                   </label>
+                  <label className="live-customizer-field">
+                    <span>Título consulta en el pie (CTA)</span>
+                    <input type="text" maxLength={90} value={draft.footer.ctaTitle || ''} onChange={(e) => updateDraft((p) => ({ ...p, footer: { ...p.footer, ctaTitle: e.target.value } }))} />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Mensaje WhatsApp del pie</span>
+                    <textarea rows="2" maxLength={260} value={draft.footer.ctaMessage || ''} onChange={(e) => updateDraft((p) => ({ ...p, footer: { ...p.footer, ctaMessage: e.target.value } }))} />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>URL firma desarrollo (opcional)</span>
+                    <input type="text" placeholder="/smlich.html o https://... (opcional)" value={draft.footer.developerUrl || ''} onChange={(e) => updateDraft((p) => ({ ...p, footer: { ...p.footer, developerUrl: e.target.value } }))} />
+                  </label>
                 </div>
               </>
             )}

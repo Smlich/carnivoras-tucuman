@@ -775,18 +775,56 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
             <h2>Pie de página (Footer)</h2>
             <label className="admin-field">
               <span>Frase principal del pie</span>
-              <input type="text" required value={form.footer.tagline} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, tagline: e.target.value } }))} />
+              <input type="text" required maxLength={160} value={form.footer.tagline} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, tagline: e.target.value } }))} />
+            </label>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Título caja de consulta (CTA)</span>
+                <input type="text" required maxLength={90} value={form.footer.ctaTitle || ''} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, ctaTitle: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Etiqueta botón WhatsApp del pie</span>
+                <input type="text" required maxLength={48} value={form.footer.ctaLabel || ''} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, ctaLabel: e.target.value } }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>Mensaje WhatsApp al consultar desde el pie</span>
+              <textarea rows="2" required maxLength={260} value={form.footer.ctaMessage || ''} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, ctaMessage: e.target.value } }))} />
             </label>
             <div className="admin-grid-2">
               <label className="admin-field">
                 <span>Etiqueta de especies</span>
-                <input type="text" required value={form.footer.speciesLabel} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, speciesLabel: e.target.value } }))} />
+                <input type="text" required maxLength={50} value={form.footer.speciesLabel} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, speciesLabel: e.target.value } }))} />
               </label>
               <label className="admin-field">
                 <span>Nota inferior</span>
-                <input type="text" required value={form.footer.bottomNote} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, bottomNote: e.target.value } }))} />
+                <input type="text" required maxLength={120} value={form.footer.bottomNote} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, bottomNote: e.target.value } }))} />
               </label>
             </div>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Etiqueta reseñas / experiencias</span>
+                <input type="text" required maxLength={60} value={form.footer.reviewsLabel || ''} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, reviewsLabel: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>URL reseñas / experiencias (opcional)</span>
+                <input type="text" placeholder="https://... o /... (vacío usa Instagram)" value={form.footer.reviewsUrl || ''} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, reviewsUrl: e.target.value } }))} />
+              </label>
+            </div>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Rol de firma desarrollo</span>
+                <input type="text" required maxLength={60} value={form.footer.developerRole || ''} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, developerRole: e.target.value } }))} />
+              </label>
+              <label className="admin-field">
+                <span>Nombre firma desarrollo</span>
+                <input type="text" required maxLength={60} value={form.footer.developerName || ''} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, developerName: e.target.value } }))} />
+              </label>
+            </div>
+            <label className="admin-field">
+              <span>URL firma desarrollo (opcional)</span>
+              <input type="text" placeholder="/smlich.html o https://... (vacío para mostrar sin enlace)" value={form.footer.developerUrl || ''} onChange={(e) => setForm((c) => ({ ...c, footer: { ...c.footer, developerUrl: e.target.value } }))} />
+            </label>
           </section>
         </>
       )}

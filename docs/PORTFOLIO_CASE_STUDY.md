@@ -1,7 +1,7 @@
 # Caso de estudio — Carnívoras Tucumán
 
 > **Tipo de proyecto:** Sitio comercial en producción para un microemprendimiento real + proyecto de portafolio full-stack.  
-> **Producción:** [https://carnivorastucuman.com.ar](https://carnivorastucuman.com.ar) · **Rama de pulido auditada:** `integration/pulido`
+> **Producción:** [https://carnivorastucuman.com.ar](https://carnivorastucuman.com.ar) · **Rama integrada:** `main`
 
 ---
 
@@ -27,12 +27,12 @@ Una web multipágina rápida y pensada para móvil que funciona como **catálogo
 
 | Capa | Tecnología | Rol en el sistema |
 |---|---|---|
-| **Frontend & Build** | Vite 8, React 19, Tailwind CSS 4, CSS modular | 15 rutas HTML públicas + panel `/admin.html` (`noindex`), código diferido para admin/OAuth y `<picture>` optimizado con Sharp (`WebP`/JPEG). |
+| **Frontend & Build** | Vite 8, React 19, Tailwind CSS 4, CSS modular | 14 páginas públicas auditadas (`sitemap.xml`) + `404.html`, portal `/smlich.html` (`noindex`) y panel `/admin.html` (`noindex`), código diferido para admin/OAuth y `<picture>` optimizado con Sharp (`WebP`/JPEG). |
 | **SEO y Prerender** | `scripts/prerender-seo.mjs` | Inyecta HTML inicial, Open Graph/Twitter cards, `sitemap.xml`, `robots.txt`, `llms.txt`, `merchant-feed.xml` y 33 bloques JSON-LD validados. |
 | **Producción (Netlify)** | `netlify/functions/api.mjs` + **Netlify Blobs** | API unificada (`/api/*`) sin costo fijo: catálogo editable, galería, contador de visitas, consultas, Google OAuth (PKCE), panel admin y asistente Gemini. |
 | **Backend local / MERN** | Express 5, MongoDB Atlas (Mongoose), Better Auth, Zod, Helmet | Paridad para desarrollo local y eventual migración a hosting Node dedicado sin reescribir el frontend. |
 | **Asistencia e interactividad** | Gemini API (`gemini-3.5-flash-lite`) + TypeScript Canvas | Recomendador en catálogo, Doctor de carnívoras en cuidados, copiloto admin y minijuego embebido *Dionaea Strike* con tests propios. |
-| **Calidad & CI** | Node test runner, `tsx --test`, Chrome CDP, Lighthouse, GitHub Actions, Dependabot | `180` tests automatizados, auditoría SEO (`995` checks), matriz responsive Chrome headless y `npm audit --omit=dev`. |
+| **Calidad & CI** | Node test runner, `tsx --test`, Chrome CDP, Lighthouse, GitHub Actions, Dependabot | `181` tests automatizados (`112` API/SEO/utils + `69` juego), auditoría SEO (`995` checks), matriz responsive Chrome headless y `npm audit --omit=dev`. |
 
 ---
 
@@ -64,6 +64,10 @@ El pulido final se ejecutó con auditoría previa sobre producción ([`docs/QA_R
   - Removido `line-clamp: 2` del banner de catálogo móvil, movido el botón `Ampliar ↗` fuera de las fotos en móvil, compactado `.floating-whatsapp` sin solapar controles y agregado indicador fade de scroll horizontal en tiras de pills.
   - Agregado el bloque **"Cómo comprar"** en 3 pasos visibles en Home y Catálogo (`HowToBuySection.jsx`), rediseñado `public/404.html` con la paleta del sitio y completados los metadatos/imágenes OG de `cuidados.html`, `juegos.html` y `jugar-dionaea.html`.
   - Corregido 404 en `/admin.html` (`AdminProductsTab.jsx` apuntaba a `venus-small.png` en vez de `.jpg`) y placeholder `admin@carnivorastucuman.com.ar`.
+- **Pie editorial unificado, zonas en Tucumán y portal SMlich (`SiteFooter.jsx`, `styles.css`, `terminos.html`, `smlich.html`):**
+  - Pie *mobile-first* de 4 bandas unificado en las `14` páginas públicas y `public/404.html`, con sellos vectoriales SVG sin `<text>` (`hecho-en-argentina.svg`, `codeado-en-argentina.svg`, `smlich-soluciones.svg`), consulta WhatsApp sutil (`ctaMessage`), experiencias reales en Instagram (`reviewsUrl`) y edición en vivo desde Admin.
+  - Nueva sección `terminos.html#zonas-entrega` alineada con retiro en Asunción 1474 (San Miguel de Tucumán) y envíos coordinados por Uber en Yerba Buena, Tafí Viejo y Gran Tucumán.
+  - Portal en construcción `/smlich.html` (`noindex, nofollow`) para **SMlich Soluciones IT**.
 
 ### Comparativa visual (móvil 390 px y escritorio 1280 px)
 
@@ -91,23 +95,24 @@ El pulido final se ejecutó con auditoría previa sobre producción ([`docs/QA_R
 
 ---
 
-## 5. Resultados verificados en `integration/pulido`
+## 5. Resultados verificados en `main`
 
 | Verificación | Resultado |
 |---|---|
-| `npm.cmd test` | **PASS** — `111/111` tests API/WhatsApp/utils + `69/69` tests *Dionaea Strike* |
-| `npm.cmd run build` | **PASS** — `vite build` + `prerender-seo.mjs` (`33` JSON-LD en `15` páginas públicas) |
-| `npm.cmd run verify:seo` | **PASS** — `995` comprobaciones aprobadas, `0` errores |
-| `npm.cmd run verify:responsive` | **PASS** — `14/14` páginas × 7 viewports, `4/4` vistas admin × 7 viewports, `5/5` flujos interactivos |
-| `npm.cmd audit --omit=dev` | **PASS** — `0` vulnerabilidades en dependencias de producción |
-| **Lighthouse móvil (dist/ local)** | **Home:** Performance `100` · Accessibility `100` · Best Practices `100` · SEO `100`<br>**Catálogo:** Performance `96` · Accessibility `100` · Best Practices `100` · SEO `100` |
-| **Consola / CSP (15 rutas + 404 + admin)** | `0` errores JS, `0` imágenes rotas y `0` violaciones de CSP |
+| `npm test` | **PASS** — `112/112` tests servidor/API/WhatsApp/SEO + `69/69` tests *Dionaea Strike* (`181` totales) |
+| `npm run lint:game` | **PASS** — verificación estricta de tipos TypeScript (`0` errores) |
+| `npm run build` | **PASS** — `vite build` + `prerender-seo.mjs` (`33` JSON-LD en `15` páginas públicas) |
+| `npm run verify:seo` | **PASS** — `995` comprobaciones aprobadas sobre `14` páginas y `32` productos, `0` errores |
+| `npm run verify:responsive` | **PASS** — `14/14` páginas × 7 viewports, `4/4` vistas admin × 7 viewports, `5/5` flujos interactivos |
+| `npm audit --omit=dev` *(en `integration/pulido`)* | **PASS** — `0` vulnerabilidades en dependencias de producción |
+| **Lighthouse móvil *(dist/ local en `integration/pulido`)*** | **Home:** Performance `100` · Accessibility `100` · Best Practices `100` · SEO `100`<br>**Catálogo:** Performance `96` · Accessibility `100` · Best Practices `100` · SEO `100` |
+| **Consola / CSP** | `0` errores JS, `0` imágenes rotas y `0` violaciones de CSP |
 
 ---
 
 ## 6. Guion corto para demo técnica (60 segundos)
 
-> *"Carnívoras Tucumán es un microemprendimiento real de plantas carnívoras que necesitaba ordenar sus consultas sin montar un e-commerce complejo ni pagar infraestructura fija. Armé un catálogo multipágina con Vite y React, optimizado con Sharp y prerenderizado SEO en JSON-LD, conectado a un carrito que construye una consulta validada para WhatsApp con límite seguro de URL y confirmación humana de stock y precio. En producción corre sin costo con Netlify Functions, Netlify Blobs, Google OAuth y cuotas de Gemini persistentes por IP; además mantiene paridad con Express + MongoDB para desarrollo local, CSP estricta sin wildcards y 180 tests automatizados más auditoría Chrome headless y Lighthouse 96–100 en móvil."*
+> *"Carnívoras Tucumán es un microemprendimiento real de plantas carnívoras que necesitaba ordenar sus consultas sin montar un e-commerce complejo ni pagar infraestructura fija. Armé un catálogo multipágina con Vite y React, optimizado con Sharp y prerenderizado SEO en JSON-LD, conectado a un carrito que construye una consulta validada para WhatsApp con límite seguro de URL y confirmación humana de stock y precio. En producción corre sin costo con Netlify Functions, Netlify Blobs, Google OAuth y cuotas de Gemini persistentes por IP; además mantiene paridad con Express + MongoDB para desarrollo local, CSP estricta sin wildcards y 181 tests automatizados más auditoría Chrome headless y Lighthouse 96–100 en móvil."*
 
 ---
 

@@ -312,8 +312,22 @@ const cartSettingsSchema = z.object({
 
 const footerSettingsSchema = z.object({
   tagline: z.string().trim().min(4).max(160).default('Todo crece mejor con amor.'),
+  ctaTitle: z.string().trim().min(2).max(90).default('¿No sabés con cuál empezar?'),
+  ctaLabel: z.string().trim().min(2).max(48).default('Consultar por WhatsApp'),
+  ctaMessage: z.string().trim().min(4).max(260).default('Hola, estuve recorriendo la web de Carnívoras Tucumán y quería asesoramiento para elegir mi primera planta.'),
   speciesLabel: z.string().trim().min(2).max(50).default('Especies en Tucumán:'),
+  reviewsLabel: z.string().trim().min(2).max(60).default('Experiencias en Instagram'),
+  reviewsUrl: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? '' : value),
+    z.union([z.literal(''), safePathOrHttpsUrl]).default(''),
+  ),
   bottomNote: z.string().trim().min(2).max(120).default('Fotografías originales de nuestro vivero.'),
+  developerName: z.string().trim().min(2).max(60).default('SMlich Soluciones IT'),
+  developerRole: z.string().trim().min(2).max(60).default('Diseño & Ingeniería Web'),
+  developerUrl: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? '' : value),
+    z.union([z.literal(''), safePathOrHttpsUrl]).default('/smlich.html'),
+  ),
 });
 
 export const siteSettingsSchema = z.object({
