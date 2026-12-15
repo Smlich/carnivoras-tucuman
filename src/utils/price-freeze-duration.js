@@ -77,3 +77,37 @@ export function getPriceFreezeDuration(now = new Date(), startDate = PRICE_FREEZ
 export function formatFreezeUnit(value, singular, plural) {
   return value === 1 ? singular : plural;
 }
+
+export function formatPriceFreezeDurationText(duration = { years: 0, months: 0, days: 0 }) {
+  const years = Number(duration?.years) || 0;
+  const months = Number(duration?.months) || 0;
+  const days = Number(duration?.days) || 0;
+
+  const parts = [];
+  if (years > 0) parts.push(`${years} ${formatFreezeUnit(years, 'año', 'años')}`);
+  if (months > 0) parts.push(`${months} ${formatFreezeUnit(months, 'mes', 'meses')}`);
+  if (days > 0) parts.push(`${days} ${formatFreezeUnit(days, 'día', 'días')}`);
+
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return parts[0];
+  if (parts.length === 2) return `${parts[0]} y ${parts[1]}`;
+  return `${parts[0]}, ${parts[1]} y ${parts[2]}`;
+}
+
+export function formatCatalogPriceNote(settings = {}, now = new Date()) {
+  const rawPrefix = settings?.pages?.catalogo?.notePrefix
+    || 'Precios de referencia en pesos argentinos. Tocá cualquier foto para ampliarla.';
+  const cleanPrefix = String(rawPrefix).trim().replace(/\.+$/, '');
+  const baseNote = `${cleanPrefix}.`;
+
+  if (!settings?.priceFreezeEnabled) {
+    return baseNote;
+  }
+
+  const duration = getPriceFreezeDuration(now, settings?.priceFreezeStartDate);
+  const durationText = formatPriceFreezeDurationText(duration);
+  if (!durationText) {
+    return `${baseNote} Precios congelados sin aumentar.`;
+  }
+  return `${baseNote} Llevamos ${durationText} sin aumentar nuestros precios.`;
+}

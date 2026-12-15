@@ -83,10 +83,13 @@ export default function AdminLogin() {
               type="email"
               name="email"
               autoComplete="username"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="admin@carnivorastucuman.com"
+              placeholder="admin@carnivorastucuman.com.ar"
             />
           </label>
 
@@ -105,6 +108,7 @@ export default function AdminLogin() {
               <button
                 type="button"
                 className="admin-btn-secondary"
+                aria-pressed={showPassword}
                 onClick={() => setShowPassword((value) => !value)}
               >
                 {showPassword ? 'Ocultar' : 'Ver'}
