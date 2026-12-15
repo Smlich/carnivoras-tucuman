@@ -20,9 +20,11 @@
     "seed:admin": "node server/src/scripts/seed-admin.js",
     "images:optimize": "node scripts/optimize-catalog-images.mjs",
     "images:optimize:gallery": "node scripts/optimize-gallery-images.mjs",
+    "images:process:gallery": "node scripts/process-gallery-photo.mjs",
     "build": "vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "verify:e2e": "node scripts/verify-dionaea-e2e.mjs",
+    "verify:gallery": "node scripts/verify-gallery.mjs",
     "verify:responsive": "node scripts/verify-responsive-qa.mjs",
     "verify:seo": "node scripts/verify-gsc-seo.mjs"
   },
