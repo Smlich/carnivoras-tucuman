@@ -97,7 +97,15 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
     <header className="site-header" ref={headerRef}>
       <div className="site-header__inner page-shell">
         <a className="brand" href="/">
-          <CatalogImage src="/images/catalog/logo-light.png" alt="" className="brand__logo" width="48" height="48" sizes="48px" decoding="async" />
+          <span className="brand__logo-wrap">
+            <CatalogImage src="/images/catalog/logo-light.png" alt="" className="brand__logo" width="48" height="48" sizes="48px" decoding="async" />
+            {isHoliday && (
+              <picture className="brand__santa-hat" aria-hidden="true">
+                <source type="image/webp" srcSet="/images/holiday/santa-hat.webp" />
+                <img src="/images/holiday/santa-hat.png" alt="" width="34" height="27" decoding="async" />
+              </picture>
+            )}
+          </span>
           <span className="brand__text">
             {settings.storeName === 'Carnívoras Tucumán' ? (
               <>
@@ -111,15 +119,6 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
               </>
             )}
           </span>
-          {isHoliday && (
-            <span className="brand__seasonal-badge" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M8 2.2c1.6 1.8 3.9 2.6 5.5 2.4-.3 2.1-1.6 3.9-3.6 4.7.9 1.3 1.2 2.9.8 4.4-1.6-.6-2.7-1.6-2.7-3.1 0 1.5-1.1 2.5-2.7 3.1-.4-1.5-.1-3.1.8-4.4-2-.8-3.3-2.6-3.6-4.7 1.6.2 3.9-.6 5.5-2.4Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-                <circle cx="8" cy="9.2" r="1.5" fill="currentColor" />
-              </svg>
-              <span className="brand__seasonal-text">{seasonal.badge || 'Fiestas'}</span>
-            </span>
-          )}
           <span className="visually-hidden"> — inicio</span>
         </a>
 

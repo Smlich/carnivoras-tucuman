@@ -20,9 +20,10 @@ export default function AnnouncementBar() {
       <div className="announcement-bar announcement-bar--holiday" role="region" aria-label="Avisos de Fiestas del vivero">
         <div className="page-shell announcement-bar__inner">
           <span className="announcement-bar__badge">
-            <svg className="announcement-bar__spark" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M8 1.2 9.7 6.3 14.8 8 9.7 9.7 8 14.8 6.3 9.7 1.2 8 6.3 6.3 8 1.2Z" fill="currentColor" />
-            </svg>
+            <picture className="announcement-bar__ornament" aria-hidden="true">
+              <source type="image/webp" srcSet="/images/holiday/ornament-bauble.webp" />
+              <img src="/images/holiday/ornament-bauble.png" alt="" width="13" height="16" decoding="async" />
+            </picture>
             <span>{seasonal.badge || 'Especial Fiestas'}</span>
           </span>
           {displayItems.map((item, idx) => (

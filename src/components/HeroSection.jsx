@@ -78,6 +78,8 @@ export default function HeroSection() {
   const heroSecondaryCtaLabel = settings.heroSecondaryCtaLabel || defaultSiteSettings.heroSecondaryCtaLabel;
   const heroProofTitle = settings.heroProofTitle || defaultSiteSettings.heroProofTitle;
   const heroProofSubtitle = settings.heroProofSubtitle || defaultSiteSettings.heroProofSubtitle;
+  const seasonal = settings.seasonal || {};
+  const isHoliday = seasonal.enabled !== false && seasonal.themeId !== 'none';
 
   return (
     <section className="hero-stage" id="inicio" aria-labelledby="hero-title">
@@ -157,6 +159,12 @@ export default function HeroSection() {
 
         <div className="hero__visual">
           <figure className="hero__plate">
+            {isHoliday && (
+              <picture className="hero__santa-hat" aria-hidden="true">
+                <source type="image/webp" srcSet="/images/holiday/santa-hat.webp" />
+                <img src="/images/holiday/santa-hat.png" alt="" width="84" height="66" decoding="async" />
+              </picture>
+            )}
             <div className="hero__photo-frame">
               <picture className="hero__picture">
                 {heroWebpSrcSet && (

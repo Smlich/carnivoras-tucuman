@@ -13,105 +13,6 @@ function getSafeHref(value, fallback) {
   }
 }
 
-function HolidayEmblem() {
-  return (
-    <svg viewBox="0 0 180 140" fill="none" aria-hidden="true">
-      <circle cx="90" cy="70" r="56" stroke="#e6bc53" strokeOpacity="0.28" strokeWidth="1.2" strokeDasharray="3 5" />
-      <circle cx="90" cy="70" r="42" fill="#0d3524" fillOpacity="0.72" stroke="#e6bc53" strokeOpacity="0.45" strokeWidth="1.2" />
-
-      {/* Hojas de acebo / roseta inferior */}
-      <path
-        d="M88 86C67 84 49 71 39 54c11-2 22 0 29-7 5 9 13 17 22 25-1 5-1 10-2 14Z"
-        fill="#1e6b3d"
-        stroke="#7bc986"
-        strokeOpacity="0.55"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M92 86c21-2 39-15 49-32-11-2-22 0-29-7-5 9-13 17-22 25 1 5 1 10 2 14Z"
-        fill="#195c34"
-        stroke="#7bc986"
-        strokeOpacity="0.55"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path d="M87 82C69 75 55 66 44 56M93 82c18-7 32-16 43-26" stroke="#c5f542" strokeOpacity="0.4" strokeWidth="1" strokeLinecap="round" />
-
-      {/* Hojas de roseta Dionaea */}
-      <path
-        d="M90 88C75 68 62 56 54 34c16 6 29 20 36 39V88Z"
-        fill="#2c844a"
-        stroke="#c5f542"
-        strokeOpacity="0.6"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M90 88c15-20 28-32 36-54-16 6-29 20-36 39V88Z"
-        fill="#236d3c"
-        stroke="#c5f542"
-        strokeOpacity="0.6"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-
-      {/* Trampa central Dionaea estilizada */}
-      <path
-        d="M66 56c3-14 14-24 24-24s21 10 24 24c-6 10-15 16-24 16s-18-6-24-16Z"
-        fill="#8f1d2c"
-        stroke="#f3cb68"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M66 56c10-6 38-6 48 0-8 10-16 15-24 15S74 66 66 56Z"
-        fill="#c92a2a"
-        fillOpacity="0.88"
-      />
-      {/* Cilios / dientes botánicos */}
-      <path
-        d="M72 47l-4-6M79 42l-2-7M86 39v-7M94 39v-7M101 42l2-7M108 47l4-6"
-        stroke="#e6bc53"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-
-      {/* Tallo y base */}
-      <path
-        d="M90 86v18M76 102c5 2 10 3 14 3s9-1 14-3"
-        stroke="#e6bc53"
-        strokeOpacity="0.65"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-
-      {/* Bayas de acebo */}
-      <circle cx="90" cy="84" r="5.4" fill="#c92a2a" stroke="#f6d889" strokeWidth="1" />
-      <circle cx="81" cy="89" r="4.6" fill="#a82028" stroke="#f6d889" strokeOpacity="0.7" strokeWidth="0.9" />
-      <circle cx="99" cy="89" r="4.6" fill="#df3d38" stroke="#f6d889" strokeOpacity="0.7" strokeWidth="0.9" />
-      <circle cx="88.5" cy="82.2" r="1.4" fill="#ffd9d4" fillOpacity="0.75" />
-
-      {/* Gotas doradas de rocío Drosera */}
-      <path
-        d="M52 72 34 65M128 72l18-7M61 36 47 26M119 36l14-10M90 28V16"
-        stroke="#e6bc53"
-        strokeOpacity="0.55"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-      />
-      <circle cx="32" cy="64" r="3.4" fill="#f3cb68" />
-      <circle cx="148" cy="64" r="3.4" fill="#f3cb68" />
-      <circle cx="45" cy="25" r="2.8" fill="#f6d889" />
-      <circle cx="135" cy="25" r="2.8" fill="#f6d889" />
-      <circle cx="90" cy="14" r="3.1" fill="#f6d889" />
-      <circle cx="56" cy="94" r="2.1" fill="#f3cb68" fillOpacity="0.85" />
-      <circle cx="124" cy="94" r="2.1" fill="#f3cb68" fillOpacity="0.85" />
-      <circle cx="90" cy="116" r="2.2" fill="#e6bc53" fillOpacity="0.7" />
-    </svg>
-  );
-}
-
 export default function HolidayGiftBanner({
   variant = 'full',
   headingId = 'holiday-gift-title',
@@ -184,9 +85,49 @@ export default function HolidayGiftBanner({
           </div>
 
           <div className="holiday-banner__side">
-            <div className="holiday-banner__emblem" aria-hidden="true">
-              <HolidayEmblem />
-            </div>
+            {isCompact ? (
+              <div className="holiday-banner__visual holiday-banner__visual--compact">
+                <picture>
+                  <source
+                    type="image/webp"
+                    srcSet="/images/holiday/navidad-regalo-ornamentos-360w.webp 360w, /images/holiday/navidad-regalo-ornamentos-480w.webp 480w"
+                    sizes="(max-width: 767px) 112px, 148px"
+                  />
+                  <img
+                    src="/images/holiday/navidad-regalo-ornamentos-480w.jpg"
+                    alt="Caja de regalo navideña con adornos rojos y dorados y ramas de pino"
+                    width="480"
+                    height="480"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              </div>
+            ) : (
+              <div className="holiday-banner__visual-wrap">
+                <figure className="holiday-banner__visual">
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcSet="/images/holiday/navidad-venus-regalo-480w.webp 480w, /images/holiday/navidad-venus-regalo-720w.webp 720w"
+                      sizes="(max-width: 1023px) calc(100vw - 68px), 340px"
+                    />
+                    <img
+                      src="/images/holiday/navidad-venus-regalo-720w.jpg"
+                      alt="Venus atrapamoscas en maceta verde con moño rojo, gorro de Navidad y adornos navideños"
+                      width="720"
+                      height="540"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                </figure>
+                <picture className="holiday-banner__bauble" aria-hidden="true">
+                  <source type="image/webp" srcSet="/images/holiday/ornament-bauble.webp" />
+                  <img src="/images/holiday/ornament-bauble.png" alt="" width="46" height="58" loading="lazy" decoding="async" />
+                </picture>
+              </div>
+            )}
             <div className="holiday-banner__actions">
               <a
                 className="holiday-banner__btn holiday-banner__btn--primary"

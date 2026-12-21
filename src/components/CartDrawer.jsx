@@ -475,11 +475,10 @@ export default function CartDrawer({
                   onClick={() => setIsGiftOrder((value) => !value)}
                 >
                   <span className="cart-gift-toggle__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" width="20" height="20">
-                      <rect x="3.5" y="10" width="17" height="10.5" rx="2" stroke="currentColor" strokeWidth="1.7" />
-                      <path d="M2.5 7.5h19v3h-19v-3ZM12 7.5v13" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                      <path d="M12 7.5H8.8a2.2 2.2 0 1 1 0-4.4c2.1 0 3.2 4.4 3.2 4.4Zm0 0h3.2a2.2 2.2 0 1 0 0-4.4c-2.1 0-3.2 4.4-3.2 4.4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                    </svg>
+                    <picture className="cart-gift-toggle__render">
+                      <source type="image/webp" srcSet="/images/holiday/ornament-bauble.webp" />
+                      <img src="/images/holiday/ornament-bauble.png" alt="" width="22" height="28" loading="lazy" decoding="async" />
+                    </picture>
                   </span>
                   <span className="cart-gift-toggle__copy">
                     <strong>Es para regalar en estas Fiestas</strong>

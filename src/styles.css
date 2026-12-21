@@ -334,7 +334,14 @@ img { display: block; max-width: 100%; height: auto; }
 .brand {
   gap: 11px;
   min-width: 0;
-  flex-shrink: 1;
+  flex-shrink: 0;
+}
+
+.brand__logo-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 .brand picture { display: block; flex: 0 0 auto; }
@@ -351,10 +358,10 @@ img { display: block; max-width: 100%; height: auto; }
 
 .brand__text {
   display: grid;
+  flex-shrink: 0;
   gap: 2px;
   min-width: 0;
   line-height: 1.05;
-  overflow-wrap: break-word;
 }
 
 .brand__text strong,
@@ -363,6 +370,11 @@ img { display: block; max-width: 100%; height: auto; }
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -.02em;
+}
+
+.brand__text strong,
+.brand__text span {
+  white-space: nowrap;
 }
 
 .brand__text span {
@@ -4113,6 +4125,26 @@ h2 em {
   .gallery-grid { columns: 3 190px; }
 }
 
+@media (min-width: 861px) and (max-width: 1220px) {
+  .site-header__inner { gap: 10px; }
+  .brand { gap: 8px; }
+  .brand__logo { width: 40px; height: 40px; }
+  .brand__text strong { font-size: 17px; }
+  .brand__text span { font-size: 10px; letter-spacing: .1em; }
+  .main-nav { gap: clamp(8px, 1vw, 14px); }
+  .main-nav a { font-size: 13px; }
+  .site-header__actions { gap: 6px; }
+  .admin-mode-toggle,
+  .admin-pill-link { padding-inline: 9px; font-size: 11.5px; }
+}
+
+@media (min-width: 861px) and (max-width: 1140px) {
+  .cart-trigger__label,
+  .account-menu__label { display: none; }
+  .cart-trigger,
+  .account-menu__trigger { padding-inline: 10px; }
+}
+
 @media (max-width: 860px) {
   :root { --shell: calc(100% - 28px); }
 
@@ -5508,10 +5540,20 @@ h2 em {
   white-space: nowrap;
 }
 
-.announcement-bar__spark {
-  width: 11px;
-  height: 11px;
+.announcement-bar__ornament {
+  display: inline-flex;
+  width: 14px;
+  height: 17px;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.announcement-bar__ornament img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 :root[data-seasonal="off"] [data-seasonal-bar] {
@@ -5539,86 +5581,136 @@ h2 em {
   }
 }
 
-/* Insignia estacional en marca del header */
-.brand__seasonal-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  padding: 2px 8px;
-  border: 1px solid rgba(201, 42, 42, .32);
-  border-radius: 999px;
-  color: #8f1d2c;
-  background: linear-gradient(135deg, rgba(201, 42, 42, .1), rgba(230, 188, 83, .16));
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .05em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  white-space: nowrap;
+/* Gorro de Navidad renderizado sobre el logo circular (0 px de ancho extra) */
+.brand__santa-hat {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  left: -6px;
+  display: block;
+  width: 34px;
+  height: auto;
+  pointer-events: none;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .34));
 }
 
-.brand__seasonal-badge svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
+.brand__santa-hat img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-:root[data-seasonal="off"] .brand__seasonal-badge {
+:root[data-seasonal="off"] .brand__santa-hat {
   display: none;
 }
 
-@media (max-width: 420px) {
-  .brand__seasonal-badge {
-    padding: 4px;
-  }
-
-  .brand__seasonal-text {
-    display: none;
+@media (min-width: 861px) and (max-width: 1220px) {
+  .brand__santa-hat {
+    top: -8px;
+    left: -5px;
+    width: 29px;
   }
 }
 
-@media (max-width: 350px) {
-  .brand__seasonal-badge {
-    display: none;
+@media (max-width: 860px) {
+  .brand__santa-hat {
+    top: -8px;
+    left: -5px;
+    width: 28px;
   }
 }
 
-/* Guirnalda botánica minimalista bajo la cabecera */
+@media (max-width: 520px) {
+  .brand__santa-hat {
+    top: -6px;
+    left: -4px;
+    width: 24px;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand__santa-hat {
+    top: -5px;
+    left: -3px;
+    width: 21px;
+  }
+}
+
+/* Guirnalda botánica de micro-luces cálidas bajo la cabecera */
 @keyframes holiday-garland-shimmer {
-  0%, 100% { opacity: .82; }
+  0%, 100% { opacity: .88; }
   50% { opacity: 1; }
 }
 
 .holiday-garland {
-  height: 3px;
+  height: 7px;
   width: 100%;
   pointer-events: none;
+  background-color: #071c13;
   background-image:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 12px,
-      #f3cb68 12px 22px,
-      transparent 22px 44px,
-      #e0483e 44px 54px,
-      transparent 54px 76px,
-      #b7f43e 76px 86px,
-      transparent 86px 108px
-    ),
+    radial-gradient(circle at 18px 4px, #fff2bf 0 1.4px, rgba(247, 216, 124, .88) 1.5px 2.8px, rgba(247, 216, 124, 0) 4.4px),
+    radial-gradient(circle at 60px 3.5px, #ffd3ce 0 1.3px, rgba(228, 78, 68, .88) 1.4px 2.7px, rgba(228, 78, 68, 0) 4.3px),
+    radial-gradient(circle at 102px 4px, #effcb8 0 1.3px, rgba(198, 245, 97, .82) 1.4px 2.6px, rgba(198, 245, 97, 0) 4.2px),
     linear-gradient(90deg, #061911 0%, #0e2e20 52%, #2b1216 100%);
-  opacity: .92;
+  background-size: 126px 7px, 126px 7px, 126px 7px, 100% 100%;
+  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
+  border-bottom: 1px solid rgba(230, 188, 83, .22);
+  opacity: .96;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .holiday-garland {
-    animation: holiday-garland-shimmer 4.8s ease-in-out infinite;
+    animation: holiday-garland-shimmer 4.6s ease-in-out infinite;
   }
 }
 
 :root[data-garland="off"] .holiday-garland,
 :root[data-seasonal="off"] .holiday-garland {
   display: none;
+}
+
+/* Gorro de Navidad sobre la corona del arco del hero */
+:root[data-seasonal="christmas"] .hero-stage .hero__visual {
+  padding-top: 26px;
+}
+
+.hero__plate {
+  overflow: visible;
+}
+
+.hero__santa-hat {
+  position: absolute;
+  z-index: 4;
+  top: -30px;
+  left: 50%;
+  display: block;
+  width: 84px;
+  height: auto;
+  pointer-events: none;
+  transform: translateX(-52%) rotate(-10deg);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .42));
+}
+
+.hero__santa-hat img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+:root[data-seasonal="off"] .hero__santa-hat {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  :root[data-seasonal="christmas"] .hero-stage .hero__visual {
+    padding-top: 22px;
+  }
+
+  .hero__santa-hat {
+    top: -22px;
+    width: 60px;
+  }
 }
 
 /* Destellos cálidos sutiles en Hero y PageBanner durante Fiestas */
@@ -5782,25 +5874,67 @@ h2 em {
   justify-content: center;
   gap: 16px;
   min-width: 0;
+  overflow: visible;
 }
 
-.holiday-banner__emblem {
-  display: none;
-  width: 118px;
-  height: 118px;
+.holiday-banner__visual-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
   margin-inline: auto;
-  padding: 14px;
-  border: 1px solid rgba(230, 188, 83, .3);
-  border-radius: 26px;
-  background: rgba(6, 24, 17, .62);
-  color: #f3cb68;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 12px 26px rgba(0, 0, 0, .28);
+  overflow: visible;
 }
 
-.holiday-banner__emblem svg {
+.holiday-banner__visual {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(230, 188, 83, .38);
+  border-radius: 18px;
+  background: #071d14;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+.holiday-banner__visual picture,
+.holiday-banner__visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.holiday-banner__visual--compact {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  margin-inline: auto;
+  border-radius: 16px;
+}
+
+.holiday-banner__visual--compact picture,
+.holiday-banner__visual--compact img {
   width: 100%;
   height: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.holiday-banner__bauble {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  top: -18px;
+  right: -14px;
+  width: 46px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .44));
+}
+
+.holiday-banner__bauble img {
   display: block;
+  width: 100%;
+  height: auto;
 }
 
 .holiday-banner__actions {
@@ -5862,6 +5996,21 @@ h2 em {
   outline-offset: 3px;
 }
 
+@media (min-width: 521px) and (max-width: 1023px) {
+  .holiday-banner--compact .holiday-banner__side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  .holiday-banner__visual--compact {
+    width: 124px;
+    height: 124px;
+    margin-inline: 0;
+  }
+}
+
 @media (min-width: 768px) {
   .holiday-banner__pillars {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5870,6 +6019,11 @@ h2 em {
   .holiday-banner__actions {
     flex-direction: row;
     flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .holiday-banner--compact .holiday-banner__actions {
+    justify-content: flex-start;
   }
 
   .holiday-banner__btn {
@@ -5879,20 +6033,32 @@ h2 em {
 
 @media (min-width: 1024px) {
   .holiday-banner__card {
-    grid-template-columns: minmax(0, 1.45fr) minmax(260px, .72fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(290px, .82fr);
     align-items: center;
   }
 
-  .holiday-banner__emblem {
-    display: grid;
-    place-items: center;
+  .holiday-banner--compact .holiday-banner__card {
+    grid-template-columns: minmax(0, 1.25fr) minmax(360px, .92fr);
   }
 
-  .holiday-banner--compact .holiday-banner__emblem {
-    display: none;
+  .holiday-banner__bauble {
+    display: block;
+  }
+
+  .holiday-banner--compact .holiday-banner__side {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .holiday-banner__visual--compact {
+    width: 132px;
+    height: 132px;
+    margin-inline: 0;
   }
 
   .holiday-banner__actions {
+    flex: 1 1 auto;
     flex-direction: column;
     align-items: stretch;
   }
@@ -5980,19 +6146,25 @@ h2 em {
 
 .cart-gift-toggle__icon {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   place-items: center;
   border-radius: 8px;
-  color: #7a1824;
-  background: rgba(230, 188, 83, .28);
+  background: rgba(230, 188, 83, .22);
 }
 
-.cart-gift-toggle__icon svg {
-  width: 17px;
-  height: 17px;
+.cart-gift-toggle__render {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-gift-toggle__render img {
   display: block;
+  width: 22px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .cart-gift-toggle__copy {
