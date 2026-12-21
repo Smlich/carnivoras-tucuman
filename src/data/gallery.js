@@ -225,15 +225,6 @@ export const galleryItems = [
     alt: 'Drosera adelae de hojas largas y verdes sostenida con una mano, con una vara floral alta en el vivero.',
   },
   {
-    src: '/images/gallery/drosera-adelae-roseta-hojas.jpeg',
-    width: 768,
-    height: 1024,
-    label: 'Drosera adelae',
-    title: 'Roseta de hojas anchas y brote floral',
-    description: 'Detalle cercano de sus hojas cubiertas de tentáculos pegajosos y un nuevo escapo floral desplegándose.',
-    alt: 'Primer plano de una roseta de Drosera adelae con hojas lanceoladas verdes y brotes florales en el vivero.',
-  },
-  {
     src: '/images/gallery/nepenthes-jarro-verde-maceta.jpeg',
     width: 1024,
     height: 768,
