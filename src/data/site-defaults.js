@@ -133,6 +133,7 @@ export const defaultSiteSettings = {
     showHowToBuy: true,
     showSpeciesStrip: true,
     showDirectory: true,
+    showGoogleReviews: true,
     showHomeFaq: true,
     showCatalogRecommender: true,
     showVisitCounter: true,
@@ -261,6 +262,26 @@ export const defaultSiteSettings = {
         cta: 'Explorar juegos',
       },
     ],
+    googleReviews: {
+      eyebrow: 'Opiniones en Google',
+      titlePrefix: 'Quienes ya cultivan en',
+      titleEmphasis: 'Tucumán.',
+      aside: 'Centralizamos todas las experiencias en Google Maps para que siempre veas opiniones reales en un solo lugar.',
+      ratingScore: '5,0',
+      reviewCount: 6,
+      reviewUrl: 'https://g.page/r/CfQddowOHthdEBM/review',
+      mapsUrl: 'https://www.google.com/maps/place/Carn%C3%ADvoras+Tucum%C3%A1n/@-26.807146,-65.220969,17z/data=!4m8!3m7!1s0x94225d002ef550ab:0x5dd81e0e8c761df4!8m2!3d-26.807146!4d-65.2183941!9m1!1b1!16s%2Fg%2F11zy2qbc1d',
+      ctaLabel: 'Dejar mi reseña en Google',
+      secondaryLabel: 'Ver todas en Google Maps',
+      items: [
+        {
+          author: 'Natalia Noemí Romero',
+          rating: 5,
+          quote: 'Ella muy amable! Y las plantas hermosas, y si necesitas te hace un seguimiento para ayudarte a criarla 👌🏻❤️',
+          meta: 'Opinión en Google Maps',
+        },
+      ],
+    },
   },
   pages: {
     catalogo: {
@@ -338,8 +359,8 @@ export const defaultSiteSettings = {
     ctaLabel: 'Consultar por WhatsApp',
     ctaMessage: 'Hola, estuve recorriendo la web de Carnívoras Tucumán y quería asesoramiento para elegir mi primera planta.',
     speciesLabel: 'Especies en Tucumán:',
-    reviewsLabel: 'Experiencias en Instagram',
-    reviewsUrl: '',
+    reviewsLabel: 'Reseñas en Google',
+    reviewsUrl: 'https://g.page/r/CfQddowOHthdEBM/review',
     bottomNote: 'Fotografías originales de nuestro vivero.',
     developerName: 'SMlich Soluciones IT',
     developerRole: 'Diseño & Ingeniería Web',
@@ -402,6 +423,13 @@ export function mergeSiteSettings(stored) {
       faqItems: Array.isArray(storedHome.faqItems) && storedHome.faqItems.length > 0
         ? storedHome.faqItems
         : defaultSiteSettings.home.faqItems,
+      googleReviews: (() => {
+        const mergedReviews = mergePlainObject(defaultSiteSettings.home.googleReviews, storedHome.googleReviews);
+        mergedReviews.items = Array.isArray(storedHome.googleReviews?.items) && storedHome.googleReviews.items.length > 0
+          ? storedHome.googleReviews.items
+          : defaultSiteSettings.home.googleReviews.items;
+        return mergedReviews;
+      })(),
     },
     pages: {
       catalogo: mergePlainObject(defaultSiteSettings.pages.catalogo, storedPages.catalogo),

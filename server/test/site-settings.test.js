@@ -69,7 +69,13 @@ test('mergeSiteSettings conserva valores heredados parciales y completa los defa
   assert.equal(merged.home.faqTitlePrefix, defaultSiteSettings.home.faqTitlePrefix);
   assert.equal(merged.home.faqTitleEmphasis, defaultSiteSettings.home.faqTitleEmphasis);
   assert.equal(merged.sections.showTrustStrip, true);
+  assert.equal(merged.sections.showGoogleReviews, true);
   assert.equal(merged.sections.showHomeFaq, true);
+  assert.equal(merged.home.googleReviews.reviewUrl, 'https://g.page/r/CfQddowOHthdEBM/review');
+  assert.equal(merged.home.googleReviews.reviewCount, 6);
+  assert.equal(merged.home.googleReviews.items.length, 1);
+  assert.equal(merged.footer.reviewsLabel, 'Reseñas en Google');
+  assert.equal(merged.footer.reviewsUrl, 'https://g.page/r/CfQddowOHthdEBM/review');
   assert.equal(merged.cart.title, defaultSiteSettings.cart.title);
   assert.equal(merged.cart.paymentReassurance, defaultSiteSettings.cart.paymentReassurance);
 
@@ -387,10 +393,13 @@ test('siteSettingsSchema hidrata defaults anidados cuando un payload heredado om
     'Hola, estuve recorriendo la web de Carnívoras Tucumán y quería asesoramiento para elegir mi primera planta.',
   );
   assert.equal(parsedOmitted.footer.ctaMessage, defaultSiteSettings.footer.ctaMessage);
-  assert.equal(parsedOmitted.footer.reviewsLabel, 'Experiencias en Instagram');
+  assert.equal(parsedOmitted.footer.reviewsLabel, 'Reseñas en Google');
   assert.equal(parsedOmitted.footer.reviewsLabel, defaultSiteSettings.footer.reviewsLabel);
-  assert.equal(parsedOmitted.footer.reviewsUrl, '');
+  assert.equal(parsedOmitted.footer.reviewsUrl, 'https://g.page/r/CfQddowOHthdEBM/review');
   assert.equal(parsedOmitted.footer.reviewsUrl, defaultSiteSettings.footer.reviewsUrl);
+  assert.equal(parsedOmitted.sections.showGoogleReviews, true);
+  assert.equal(parsedOmitted.home.googleReviews.reviewCount, 6);
+  assert.equal(parsedOmitted.home.googleReviews.items.length, 1);
   assert.equal(parsedOmitted.footer.developerName, 'SMlich Soluciones IT');
   assert.equal(parsedOmitted.footer.developerName, defaultSiteSettings.footer.developerName);
   assert.equal(parsedOmitted.footer.developerRole, 'Diseño & Ingeniería Web');

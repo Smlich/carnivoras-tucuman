@@ -93,6 +93,7 @@ const sectionsVisibilitySchema = z.object({
   showHowToBuy: z.boolean().default(true),
   showSpeciesStrip: z.boolean().default(true),
   showDirectory: z.boolean().default(true),
+  showGoogleReviews: z.boolean().default(true),
   showHomeFaq: z.boolean().default(true),
   showCatalogRecommender: z.boolean().default(true),
   showVisitCounter: z.boolean().default(true),
@@ -141,6 +142,37 @@ const directoryCardSchema = z.object({
   href: safePathOrHttpsUrl,
   cta: z.string().trim().min(2).max(40),
 });
+
+const googleReviewItemSchema = z.object({
+  author: z.string().trim().min(2).max(80),
+  rating: z.coerce.number().int().min(1).max(5).default(5),
+  quote: z.string().trim().min(6).max(360),
+  meta: z.string().trim().min(2).max(80).default('Opinión en Google Maps'),
+});
+
+const DEFAULT_GOOGLE_REVIEW_URL = 'https://g.page/r/CfQddowOHthdEBM/review';
+const DEFAULT_GOOGLE_MAPS_URL = 'https://www.google.com/maps/place/Carn%C3%ADvoras+Tucum%C3%A1n/@-26.807146,-65.220969,17z/data=!4m8!3m7!1s0x94225d002ef550ab:0x5dd81e0e8c761df4!8m2!3d-26.807146!4d-65.2183941!9m1!1b1!16s%2Fg%2F11zy2qbc1d';
+
+const googleReviewsSchema = z.object({
+  eyebrow: z.string().trim().min(2).max(60).default('Opiniones en Google'),
+  titlePrefix: z.string().trim().min(2).max(80).default('Quienes ya cultivan en'),
+  titleEmphasis: z.string().trim().min(1).max(50).default('Tucumán.'),
+  aside: z.string().trim().min(4).max(280).default('Centralizamos todas las experiencias en Google Maps para que siempre veas opiniones reales en un solo lugar.'),
+  ratingScore: z.string().trim().min(1).max(10).default('5,0'),
+  reviewCount: z.coerce.number().int().min(0).max(100000).default(6),
+  reviewUrl: safePathOrHttpsUrl.default(DEFAULT_GOOGLE_REVIEW_URL),
+  mapsUrl: safePathOrHttpsUrl.default(DEFAULT_GOOGLE_MAPS_URL),
+  ctaLabel: z.string().trim().min(2).max(60).default('Dejar mi reseña en Google'),
+  secondaryLabel: z.string().trim().min(2).max(60).default('Ver todas en Google Maps'),
+  items: z.array(googleReviewItemSchema).min(0).max(6).default([
+    {
+      author: 'Natalia Noemí Romero',
+      rating: 5,
+      quote: 'Ella muy amable! Y las plantas hermosas, y si necesitas te hace un seguimiento para ayudarte a criarla 👌🏻❤️',
+      meta: 'Opinión en Google Maps',
+    },
+  ]),
+}).prefault({});
 
 const homeSettingsSchema = z.object({
   featuredEyebrow: z.string().trim().min(2).max(60).default('Destacadas del vivero'),
@@ -247,6 +279,7 @@ const homeSettingsSchema = z.object({
       cta: 'Explorar juegos',
     },
   ]),
+  googleReviews: googleReviewsSchema,
 });
 
 const contactShortcutSchema = z.object({
@@ -335,10 +368,10 @@ const footerSettingsSchema = z.object({
   ctaLabel: z.string().trim().min(2).max(48).default('Consultar por WhatsApp'),
   ctaMessage: z.string().trim().min(4).max(260).default('Hola, estuve recorriendo la web de Carnívoras Tucumán y quería asesoramiento para elegir mi primera planta.'),
   speciesLabel: z.string().trim().min(2).max(50).default('Especies en Tucumán:'),
-  reviewsLabel: z.string().trim().min(2).max(60).default('Experiencias en Instagram'),
+  reviewsLabel: z.string().trim().min(2).max(60).default('Reseñas en Google'),
   reviewsUrl: z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? '' : value),
-    z.union([z.literal(''), safePathOrHttpsUrl]).default(''),
+    z.union([z.literal(''), safePathOrHttpsUrl]).default(DEFAULT_GOOGLE_REVIEW_URL),
   ),
   bottomNote: z.string().trim().min(2).max(120).default('Fotografías originales de nuestro vivero.'),
   developerName: z.string().trim().min(2).max(60).default('SMlich Soluciones IT'),

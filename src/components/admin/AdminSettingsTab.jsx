@@ -818,6 +818,160 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
               ))}
             </div>
           </section>
+
+          <section className="admin-panel">
+            <div className="admin-panel__head">
+              <h2>Opiniones en Google (Portada)</h2>
+              {(form.home.googleReviews?.items || []).length < 6 && (
+                <button
+                  type="button"
+                  className="admin-btn-secondary"
+                  onClick={() => setForm((c) => {
+                    const current = c.home.googleReviews || {};
+                    const items = Array.isArray(current.items) ? current.items : [];
+                    return {
+                      ...c,
+                      home: {
+                        ...c.home,
+                        googleReviews: {
+                          ...current,
+                          items: [
+                            ...items,
+                            { author: 'Cliente de Google', rating: 5, quote: '', meta: 'Opinión en Google Maps' },
+                          ],
+                        },
+                      },
+                    };
+                  })}
+                >
+                  + Agregar reseña
+                </button>
+              )}
+            </div>
+            <p className="admin-hint">
+              Solo visual (no emite JSON-LD Review/AggregateRating en productos para cumplir las políticas de Google).
+            </p>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Puntuación (ej. 5,0)</span>
+                <input
+                  type="text"
+                  maxLength={10}
+                  value={form.home.googleReviews?.ratingScore || '5,0'}
+                  onChange={(e) => setForm((c) => ({
+                    ...c,
+                    home: { ...c.home, googleReviews: { ...c.home.googleReviews, ratingScore: e.target.value } },
+                  }))}
+                />
+              </label>
+              <label className="admin-field">
+                <span>Cantidad total de opiniones</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100000}
+                  value={form.home.googleReviews?.reviewCount ?? 0}
+                  onChange={(e) => setForm((c) => ({
+                    ...c,
+                    home: { ...c.home, googleReviews: { ...c.home.googleReviews, reviewCount: Number(e.target.value) || 0 } },
+                  }))}
+                />
+              </label>
+            </div>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>URL para dejar reseña en Google</span>
+                <input
+                  type="url"
+                  value={form.home.googleReviews?.reviewUrl || ''}
+                  onChange={(e) => setForm((c) => ({
+                    ...c,
+                    home: { ...c.home, googleReviews: { ...c.home.googleReviews, reviewUrl: e.target.value } },
+                  }))}
+                />
+              </label>
+              <label className="admin-field">
+                <span>URL de ficha / opiniones en Google Maps</span>
+                <input
+                  type="url"
+                  value={form.home.googleReviews?.mapsUrl || ''}
+                  onChange={(e) => setForm((c) => ({
+                    ...c,
+                    home: { ...c.home, googleReviews: { ...c.home.googleReviews, mapsUrl: e.target.value } },
+                  }))}
+                />
+              </label>
+            </div>
+            <div className="admin-stack-sm">
+              {(form.home.googleReviews?.items || []).map((review, idx) => (
+                <div className="admin-repeat-row" key={idx}>
+                  <div className="admin-grid-2">
+                    <label className="admin-field">
+                      <span>Autor #{idx + 1}</span>
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={80}
+                        value={review.author}
+                        onChange={(e) => setForm((c) => {
+                          const items = [...(c.home.googleReviews?.items || [])];
+                          items[idx] = { ...items[idx], author: e.target.value };
+                          return { ...c, home: { ...c.home, googleReviews: { ...c.home.googleReviews, items } } };
+                        })}
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Etiqueta / fecha</span>
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={80}
+                        value={review.meta || ''}
+                        onChange={(e) => setForm((c) => {
+                          const items = [...(c.home.googleReviews?.items || [])];
+                          items[idx] = { ...items[idx], meta: e.target.value };
+                          return { ...c, home: { ...c.home, googleReviews: { ...c.home.googleReviews, items } } };
+                        })}
+                      />
+                    </label>
+                  </div>
+                  <label className="admin-field">
+                    <span>Texto real de la reseña en Google</span>
+                    <textarea
+                      rows={2}
+                      required
+                      minLength={6}
+                      maxLength={360}
+                      value={review.quote}
+                      onChange={(e) => setForm((c) => {
+                        const items = [...(c.home.googleReviews?.items || [])];
+                        items[idx] = { ...items[idx], quote: e.target.value };
+                        return { ...c, home: { ...c.home, googleReviews: { ...c.home.googleReviews, items } } };
+                      })}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="admin-btn-danger"
+                    onClick={() => setForm((c) => ({
+                      ...c,
+                      home: {
+                        ...c.home,
+                        googleReviews: {
+                          ...c.home.googleReviews,
+                          items: (c.home.googleReviews?.items || []).filter((_, i) => i !== idx),
+                        },
+                      },
+                    }))}
+                  >
+                    Quitar reseña
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
         </>
       )}
 
@@ -1038,6 +1192,10 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
               <label className="admin-checkbox">
                 <input type="checkbox" checked={Boolean(form.sections.showDirectory)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showDirectory: e.target.checked } }))} />
                 <span>Tarjetas «Recorré el vivero»</span>
+              </label>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={Boolean(form.sections.showGoogleReviews)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showGoogleReviews: e.target.checked } }))} />
+                <span>Opiniones en Google en portada</span>
               </label>
               <label className="admin-checkbox">
                 <input type="checkbox" checked={Boolean(form.sections.showHomeFaq)} onChange={(e) => setForm((c) => ({ ...c, sections: { ...c.sections, showHomeFaq: e.target.checked } }))} />

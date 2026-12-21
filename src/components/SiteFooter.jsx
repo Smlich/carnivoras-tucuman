@@ -268,7 +268,7 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
                 target={isExternalReviews ? '_blank' : undefined}
                 rel={isExternalReviews ? 'noopener noreferrer' : undefined}
               >
-                {footerCopy.reviewsLabel || 'Experiencias en Instagram'} <span aria-hidden="true">↗</span>
+                {footerCopy.reviewsLabel || 'Reseñas en Google'} <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>
