@@ -27,7 +27,7 @@ export default function ContactSection({ showHeading = true, showShortcuts = fal
           <p>{contactCopy.cardBody || `Te ayudamos a elegir según tu sol y espacio, respondemos dudas de cuidado y coordinamos entrega en ${settings.city}.`}</p>
         </div>
         <div className="contact-card__action">
-          <a className="button button--dark" href={createContactUrl(settings.whatsappDefaultMessage, settings)} target="_blank" rel="noreferrer">
+          <a className="button button--dark" href={createContactUrl(settings.whatsappDefaultMessage, settings)} target="_blank" rel="noopener noreferrer">
             {contactCopy.cardCtaLabel || 'Escribir por WhatsApp'} <span aria-hidden="true">↗</span>
           </a>
           <span>{settings.whatsappDisplay}</span>
@@ -51,7 +51,7 @@ export default function ContactSection({ showHeading = true, showShortcuts = fal
               <span className="contact-shortcut__badge">{topic.badge}</span>
               <h3>{topic.title}</h3>
               <p>{topic.description}</p>
-              <a className="text-link" href={createContactUrl(topic.message, settings)} target="_blank" rel="noreferrer">
+              <a className="text-link" href={createContactUrl(topic.message, settings)} target="_blank" rel="noopener noreferrer">
                 {topic.cta} <span aria-hidden="true">↗</span>
               </a>
             </article>

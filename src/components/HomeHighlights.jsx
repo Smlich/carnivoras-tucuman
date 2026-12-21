@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { SPECIES_SEO_PAGES } from '../data/species-seo';
+import HolidayGiftBanner from './HolidayGiftBanner';
 import HowToBuySection from './HowToBuySection';
 import ProductCard from './ProductCard';
 
@@ -142,6 +143,8 @@ export default function HomeHighlights({
           </div>
         </section>
       )}
+
+      <HolidayGiftBanner variant="full" headingId="holiday-gift-title" />
 
       <section className="catalog-section home-highlights section-pad" aria-labelledby="featured-title">
         <div className="page-shell">

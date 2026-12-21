@@ -237,6 +237,31 @@
     white-space: nowrap;
   }
 
+  .announcement-bar.announcement-bar--holiday .announcement-bar__inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
+  }
+
+  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(n+3) {
+    display: none;
+  }
+
+  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(2) {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(2) .announcement-bar__sep {
+    display: none;
+  }
+
+  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(2) > span {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
   .hero-stage .price-freeze {
     display: flex;
     align-items: center;

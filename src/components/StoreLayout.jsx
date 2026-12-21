@@ -38,6 +38,51 @@ function StorefrontShell({ currentPage, currentSpeciesSlug = '', children }) {
     };
   }, []);
 
+  useEffect(() => {
+    const MAX_PREFETCH = 6;
+    const prefetched = new Set();
+
+    function handleLinkPrefetch(event) {
+      if (navigator.connection?.saveData) return;
+      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!anchor) return;
+
+      let parsed;
+      try {
+        parsed = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
+      }
+
+      if (parsed.origin !== window.location.origin) return;
+      const { pathname } = parsed;
+      if (pathname !== '/' && !pathname.endsWith('.html')) return;
+      if (pathname === '/admin.html' || pathname.startsWith('/api/')) return;
+      if (pathname === window.location.pathname) return;
+      if (prefetched.has(pathname)) return;
+      if (prefetched.size >= MAX_PREFETCH) return;
+      if (document.head.querySelectorAll('link[rel="prefetch"]').length >= MAX_PREFETCH) return;
+      if (document.head.querySelector(`link[rel="prefetch"][href="${pathname}"]`)) {
+        prefetched.add(pathname);
+        return;
+      }
+
+      prefetched.add(pathname);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'document';
+      link.href = pathname;
+      document.head.appendChild(link);
+    }
+
+    document.addEventListener('pointerover', handleLinkPrefetch, { passive: true });
+    document.addEventListener('focusin', handleLinkPrefetch, { passive: true });
+    return () => {
+      document.removeEventListener('pointerover', handleLinkPrefetch);
+      document.removeEventListener('focusin', handleLinkPrefetch);
+    };
+  }, []);
+
   const cartQuantities = useMemo(() => {
     const map = {};
     for (const item of cart.items) {

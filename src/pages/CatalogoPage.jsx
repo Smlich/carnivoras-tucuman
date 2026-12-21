@@ -1,4 +1,5 @@
 import CatalogRecommender from '../components/CatalogRecommender';
+import HolidayGiftBanner from '../components/HolidayGiftBanner';
 import HowToBuySection from '../components/HowToBuySection';
 import PageBanner from '../components/PageBanner';
 import ProductCatalog from '../components/ProductCatalog';
@@ -10,8 +11,13 @@ import '../mobile-catalog.css';
 function CatalogoPageContent({ products, cartQuantities, onAdd, onQuantityChange, onOpenCart }) {
   const { settings } = useSiteContent();
   const pageCopy = settings.pages?.catalogo || {};
+  const freezeYearMatch = /^(\d{4})/.exec(String(settings.priceFreezeStartDate || '').trim());
+  const freezeStartYear = freezeYearMatch ? freezeYearMatch[1] : '2024';
+  const defaultLeadFrozen = `Filtrá por especie, ampliá cada foto en alta calidad y armá tu pedido por WhatsApp con precios congelados desde ${freezeStartYear}.`;
   const lead = settings.priceFreezeEnabled
-    ? (pageCopy.leadFrozen || 'Filtrá por especie, ampliá cada foto en alta calidad y armá tu pedido por WhatsApp con precios congelados desde 2024.')
+    ? (pageCopy.leadFrozen
+      ? String(pageCopy.leadFrozen).replace(/\b2024\b/, freezeStartYear)
+      : defaultLeadFrozen)
     : (pageCopy.lead || 'Filtrá por especie, ampliá cada foto en alta calidad y armá tu pedido directo por WhatsApp.');
 
   return (
@@ -39,6 +45,14 @@ function CatalogoPageContent({ products, cartQuantities, onAdd, onQuantityChange
           )}
         </div>
       </div>
+      <HolidayGiftBanner
+        variant="compact"
+        headingId="holiday-gift-catalog-title"
+        onSelectCombos={() => {
+          window.dispatchEvent(new CustomEvent('ct:filter-category', { detail: 'combos' }));
+          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
       <ProductCatalog
         products={products}
         cartQuantities={cartQuantities}

@@ -18,6 +18,12 @@ function getResponsiveSrcSet(item) {
   return `/images/gallery/optimized/${match[1]}-480w.jpg 480w, ${item.src} ${item.width || 960}w`;
 }
 
+function getOptimizedGallery960Url(item) {
+  const match = /^\/images\/gallery\/([^/]+)\.jpe?g$/i.exec(item?.src ?? '');
+  if (!match) return null;
+  return `/images/gallery/optimized/${match[1]}-960w.webp`;
+}
+
 function getGenusKey(label) {
   const text = String(label ?? '').toLowerCase();
   if (text.includes('venus')) return 'venus';
@@ -35,6 +41,7 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const activeItem = activeIndex === null ? null : galleryItems[activeIndex] ?? null;
+  const activeWebpSrcSet = activeItem ? getGalleryWebpSrcSet(activeItem) : undefined;
   const visibleItems = isExpanded ? galleryItems : galleryItems.slice(0, initialVisibleCount);
 
   useEffect(() => {
@@ -51,6 +58,19 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
       closeButtonRef.current?.focus();
     }
   }, [activeItem]);
+
+  useEffect(() => {
+    if (activeIndex === null || galleryItems.length < 2 || typeof Image === 'undefined') return;
+    const prevItem = galleryItems[(activeIndex - 1 + galleryItems.length) % galleryItems.length];
+    const nextItem = galleryItems[(activeIndex + 1) % galleryItems.length];
+    for (const candidate of [prevItem, nextItem]) {
+      const preloadUrl = getOptimizedGallery960Url(candidate);
+      if (preloadUrl) {
+        const img = new Image();
+        img.src = preloadUrl;
+      }
+    }
+  }, [activeIndex, galleryItems]);
 
   function handleViewerKeyDown(event) {
     if (activeIndex === null || galleryItems.length === 0) return;
@@ -92,7 +112,7 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
                   aria-label={`Ampliar foto: ${item.title}`}
                   onClick={() => setActiveIndex(index)}
                 >
-                  <picture style={{ display: 'block', width: '100%' }}>
+                  <picture className="gallery-card__picture">
                     {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={gallerySizes} />}
                     <img
                       src={item.src}
@@ -164,7 +184,25 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
               >
                 <span aria-hidden="true">←</span>
               </button>
-              <img className="gallery-viewer__image" src={activeItem.src} alt={activeItem.alt} />
+              <picture className="gallery-viewer__picture">
+                {activeWebpSrcSet && (
+                  <source
+                    type="image/webp"
+                    srcSet={activeWebpSrcSet}
+                    sizes="(max-width: 900px) 92vw, 860px"
+                  />
+                )}
+                <img
+                  className="gallery-viewer__image"
+                  src={activeItem.src}
+                  srcSet={getResponsiveSrcSet(activeItem)}
+                  sizes="(max-width: 900px) 92vw, 860px"
+                  alt={activeItem.alt}
+                  width={activeItem.width || 960}
+                  height={activeItem.height || 1280}
+                  decoding="async"
+                />
+              </picture>
               <button
                 className="gallery-viewer__arrow"
                 type="button"

@@ -99,6 +99,25 @@ const sectionsVisibilitySchema = z.object({
   floatingWhatsAppEnabled: z.boolean().default(true),
 });
 
+const seasonalSettingsSchema = z.object({
+  enabled: z.boolean().default(true),
+  themeId: z.enum(['christmas', 'none']).default('christmas'),
+  badge: z.string().trim().min(2).max(40).default('Especial Fiestas'),
+  announcementText: z.string().trim().min(4).max(160).default('Regalá una carnívora viva estas Fiestas · Retiro en San Miguel y envíos por Uber'),
+  eyebrow: z.string().trim().min(2).max(60).default('Especial Fiestas · Tucumán'),
+  titlePrefix: z.string().trim().min(2).max(80).default('Regalá una planta carnívora'),
+  titleEmphasis: z.string().trim().min(1).max(50).default('viva y real.'),
+  lead: z.string().trim().min(4).max(280).default('Una idea original para Navidad y Reyes: ejemplares aclimatados en Tucumán, guía ilustrada incluida y entrega coordinada por WhatsApp.'),
+  primaryCtaLabel: z.string().trim().min(2).max(60).default('Ver combos para regalar'),
+  primaryCtaHref: safePathOrHttpsUrl.default('/catalogo.html?categoria=combos'),
+  secondaryCtaLabel: z.string().trim().min(2).max(60).default('Consultar regalo por WhatsApp'),
+  whatsappGiftMessage: z.string().trim().min(4).max(260).default('Hola, quiero consultar opciones de plantas carnívoras para regalar en estas Fiestas.'),
+  deliveryNote: z.string().trim().min(4).max(200).default('Retiro sin cargo en Asunción 1474 (San Miguel de Tucumán) y envíos por Uber en Gran Tucumán.'),
+  garlandEnabled: z.boolean().default(true),
+  catalogGiftBadgeEnabled: z.boolean().default(true),
+  cartGiftOptionEnabled: z.boolean().default(true),
+});
+
 const trustBarItemSchema = z.object({
   badge: z.string().trim().min(1).max(24),
   title: z.string().trim().min(2).max(60),
@@ -376,6 +395,7 @@ export const siteSettingsSchema = z.object({
   theme: themeSettingsSchema.prefault({}),
   navLabels: navLabelsSchema.prefault({}),
   sections: sectionsVisibilitySchema.prefault({}),
+  seasonal: seasonalSettingsSchema.prefault({}),
   home: homeSettingsSchema.prefault({}),
   pages: pagesSettingsSchema.prefault({}),
   cart: cartSettingsSchema.prefault({}),
@@ -439,7 +459,7 @@ export const orderCreateSchema = z.object({
   googleRegistered: z.boolean().optional().default(false),
   authProvider: z.enum(['', 'google', 'facebook', 'email']).optional().default(''),
   deliveryMethod: z.string().trim().max(80).optional().default(''),
-  notes: z.string().trim().max(300).optional().default(''),
+  notes: z.string().trim().max(360).optional().default(''),
   items: z.array(orderItemSchema).min(1).max(40),
   source: z.string().trim().max(40).optional().default('whatsapp-cart'),
 });

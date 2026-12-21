@@ -1,10 +1,13 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { normalizeSearchText } from '../utils/normalize-text';
 import { formatCatalogPriceNote } from '../utils/price-freeze-duration';
 import ProductCard from './ProductCard';
 
 const CatalogLightbox = lazy(() => import('./CatalogLightbox'));
+
+const VALID_CATEGORIES = new Set(['combos', 'venus', 'otras', 'especiales']);
+const VALID_SORTS = new Set(['price-asc', 'price-desc', 'available-first']);
 
 const filters = [
   { id: 'todos', label: 'Todo el catálogo' },
@@ -36,6 +39,73 @@ export default function ProductCatalog({
   const [activeProductId, setActiveProductId] = useState(null);
   const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const [addedProductId, setAddedProductId] = useState(null);
+  const hasHydratedParamsRef = useRef(false);
+  const expectedInitialParamsRef = useRef(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const categoria = (params.get('categoria') || '').trim().toLowerCase();
+    const orden = (params.get('orden') || '').trim().toLowerCase();
+    const q = (params.get('q') || '').trim().slice(0, 80);
+    const disponibles = params.get('disponibles') === '1';
+
+    const nextCategory = VALID_CATEGORIES.has(categoria) ? categoria : 'todos';
+    const nextSort = VALID_SORTS.has(orden) ? orden : 'featured';
+    const nextQuery = q || '';
+
+    expectedInitialParamsRef.current = {
+      activeFilter: nextCategory,
+      onlyAvailable: disponibles,
+      sortBy: nextSort,
+      searchTerm: nextQuery,
+    };
+
+    if (nextCategory !== 'todos') setActiveFilter(nextCategory);
+    if (disponibles) setOnlyAvailable(true);
+    if (nextSort !== 'featured') setSortBy(nextSort);
+    if (nextQuery) setSearchTerm(nextQuery);
+
+    function handleCategoryFilter(event) {
+      const targetCategory = String(event?.detail || '').trim().toLowerCase();
+      if (targetCategory === 'todos' || VALID_CATEGORIES.has(targetCategory)) {
+        setActiveFilter(targetCategory);
+        setSearchTerm('');
+      }
+    }
+
+    window.addEventListener('ct:filter-category', handleCategoryFilter);
+    return () => window.removeEventListener('ct:filter-category', handleCategoryFilter);
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydratedParamsRef.current) {
+      const expected = expectedInitialParamsRef.current;
+      if (!expected) return;
+      if (
+        expected.activeFilter === activeFilter
+        && expected.onlyAvailable === onlyAvailable
+        && expected.sortBy === sortBy
+        && expected.searchTerm === searchTerm
+      ) {
+        hasHydratedParamsRef.current = true;
+      }
+      return;
+    }
+
+    const params = new URLSearchParams();
+    if (activeFilter !== 'todos') params.set('categoria', activeFilter);
+    if (onlyAvailable) params.set('disponibles', '1');
+    if (sortBy !== 'featured') params.set('orden', sortBy);
+    const trimmedQuery = searchTerm.trim().slice(0, 80);
+    if (trimmedQuery) params.set('q', trimmedQuery);
+
+    const queryString = params.toString();
+    const nextUrl = `${window.location.pathname}${queryString ? `?${queryString}` : ''}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [activeFilter, onlyAvailable, sortBy, searchTerm]);
 
   const categoryCounts = useMemo(() => {
     const counts = { todos: catalogProducts.length };

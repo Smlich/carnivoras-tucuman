@@ -47,6 +47,17 @@ export const THEME_PRESETS = {
     surfaceBg: '#fafcfb',
     inkColor: '#0b1d26',
   },
+  'navidad-botanica': {
+    label: 'Navidad Botánica (Fiestas)',
+    primaryDark: '#061811',
+    primaryCanopy: '#0c2b1e',
+    accentLime: '#c5f542',
+    accentPrimary: '#196b38',
+    accentCrimson: '#c92a2a',
+    paperBg: '#f5f2e6',
+    surfaceBg: '#fcfaf2',
+    inkColor: '#0a2017',
+  },
 };
 
 export const defaultSiteSettings = {
@@ -126,6 +137,24 @@ export const defaultSiteSettings = {
     showCatalogRecommender: true,
     showVisitCounter: true,
     floatingWhatsAppEnabled: true,
+  },
+  seasonal: {
+    enabled: true,
+    themeId: 'christmas',
+    badge: 'Especial Fiestas',
+    announcementText: 'Regalá una carnívora viva estas Fiestas · Retiro en San Miguel y envíos por Uber',
+    eyebrow: 'Especial Fiestas · Tucumán',
+    titlePrefix: 'Regalá una planta carnívora',
+    titleEmphasis: 'viva y real.',
+    lead: 'Una idea original para Navidad y Reyes: ejemplares aclimatados en Tucumán, guía ilustrada incluida y entrega coordinada por WhatsApp.',
+    primaryCtaLabel: 'Ver combos para regalar',
+    primaryCtaHref: '/catalogo.html?categoria=combos',
+    secondaryCtaLabel: 'Consultar regalo por WhatsApp',
+    whatsappGiftMessage: 'Hola, quiero consultar opciones de plantas carnívoras para regalar en estas Fiestas.',
+    deliveryNote: 'Retiro sin cargo en Asunción 1474 (San Miguel de Tucumán) y envíos por Uber en Gran Tucumán.',
+    garlandEnabled: true,
+    catalogGiftBadgeEnabled: true,
+    cartGiftOptionEnabled: true,
   },
   home: {
     featuredEyebrow: 'Destacadas del vivero',
@@ -353,6 +382,7 @@ export function mergeSiteSettings(stored) {
     theme: mergePlainObject(defaultSiteSettings.theme, stored.theme),
     navLabels: mergePlainObject(defaultSiteSettings.navLabels, stored.navLabels),
     sections: mergePlainObject(defaultSiteSettings.sections, stored.sections),
+    seasonal: mergePlainObject(defaultSiteSettings.seasonal, stored.seasonal),
     home: {
       ...defaultSiteSettings.home,
       ...storedHome,

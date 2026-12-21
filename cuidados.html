@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-AR">
+<html lang="es-AR" data-seasonal="christmas" data-garland="on">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -110,11 +110,13 @@
   </head>
   <body class="care-page">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <div class="announcement-bar announcement-bar--holiday" data-seasonal-bar role="region" aria-label="Avisos de Fiestas"><div class="page-shell announcement-bar__inner"><span class="announcement-bar__badge"><svg class="announcement-bar__spark" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.2 9.7 6.3 14.8 8 9.7 9.7 8 14.8 6.3 9.7 1.2 8 6.3 6.3 8 1.2Z" fill="currentColor" /></svg><span data-seasonal-badge>Especial Fiestas</span></span><span class="announcement-bar__item" data-seasonal-announcement>Regalá una carnívora viva estas Fiestas · Retiro en San Miguel y envíos por Uber</span></div></div>
     <header class="site-header">
       <div class="site-header__inner page-shell">
         <a class="brand" href="/">
           <img src="/images/catalog/optimized/logo-light-64w.webp" srcset="/images/catalog/optimized/logo-light-64w.webp 64w, /images/catalog/optimized/logo-light.webp 128w" sizes="48px" alt="" class="brand__logo" width="48" height="48" />
           <span class="brand__text"><strong>Carnívoras</strong> <span>Tucumán</span></span>
+          <span class="brand__seasonal-badge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.2c1.6 1.8 3.9 2.6 5.5 2.4-.3 2.1-1.6 3.9-3.6 4.7.9 1.3 1.2 2.9.8 4.4-1.6-.6-2.7-1.6-2.7-3.1 0 1.5-1.1 2.5-2.7 3.1-.4-1.5-.1-3.1.8-4.4-2-.8-3.3-2.6-3.6-4.7 1.6.2 3.9-.6 5.5-2.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" /><circle cx="8" cy="9.2" r="1.5" fill="currentColor" /></svg><span class="brand__seasonal-text">Fiestas</span></span>
           <span class="visually-hidden"> — inicio</span>
         </a>
         <nav id="main-nav-menu" class="main-nav" aria-label="Navegación principal">
@@ -151,6 +153,7 @@
           <a class="mobile-quick-nav__pill" href="/contacto.html">Contacto</a>
         </div>
       </nav>
+      <div class="holiday-garland" aria-hidden="true"></div>
     </header>
 
     <main id="contenido" class="care-guide page-shell" tabindex="-1">
@@ -919,7 +922,7 @@
       </div>
     </footer>
     <script type="module" src="/visit-counter.js"></script>
-    <script type="module" src="/mobile-nav.js?v=3"></script>
+    <script type="module" src="/mobile-nav.js?v=4"></script>
     <script type="module" src="/src/pages/cuidados-assistant-main.jsx"></script>
   </body>
 </html>

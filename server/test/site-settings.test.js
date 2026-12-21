@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createApiHandler } from '../../netlify/functions/api.mjs';
-import { defaultSiteSettings, mergeSiteSettings } from '../../src/data/site-defaults.js';
+import { THEME_PRESETS, defaultSiteSettings, mergeSiteSettings } from '../../src/data/site-defaults.js';
 import { createApp } from '../src/app.js';
 import { createAdminToken } from '../src/auth/admin-session.js';
-import { siteSettingsSchema } from '../src/schemas/admin-schemas.js';
+import { orderCreateSchema, siteSettingsSchema } from '../src/schemas/admin-schemas.js';
 import { startTestServer } from './helpers/http.js';
 
 const ORIGIN = 'https://test.local';
@@ -519,3 +519,141 @@ test('PUT /api/admin/settings acepta payloads válidos mayores a 16 KB en Expres
   assert.equal(netlifyBody.data.home.trustBarItems.length, 6);
   assert.equal(netlifyBody.data.home.faqItems.length, 8);
 });
+
+test('THEME_PRESETS incluye navidad-botanica y mergeSiteSettings hidrata seasonal parcial sin romper el tema base', () => {
+  assert.equal(defaultSiteSettings.theme.preset, 'yungas-editorial');
+  assert.deepEqual(THEME_PRESETS['navidad-botanica'], {
+    label: 'Navidad Botánica (Fiestas)',
+    primaryDark: '#061811',
+    primaryCanopy: '#0c2b1e',
+    accentLime: '#c5f542',
+    accentPrimary: '#196b38',
+    accentCrimson: '#c92a2a',
+    paperBg: '#f5f2e6',
+    surfaceBg: '#fcfaf2',
+    inkColor: '#0a2017',
+  });
+
+  assert.equal(defaultSiteSettings.seasonal.enabled, true);
+  assert.equal(defaultSiteSettings.seasonal.themeId, 'christmas');
+  assert.equal(defaultSiteSettings.seasonal.badge, 'Especial Fiestas');
+  assert.equal(defaultSiteSettings.seasonal.primaryCtaHref, '/catalogo.html?categoria=combos');
+  assert.equal(defaultSiteSettings.seasonal.garlandEnabled, true);
+  assert.equal(defaultSiteSettings.seasonal.catalogGiftBadgeEnabled, true);
+  assert.equal(defaultSiteSettings.seasonal.cartGiftOptionEnabled, true);
+
+  const missingSeasonal = mergeSiteSettings({ storeName: 'Vivero Test' });
+  assert.deepEqual(missingSeasonal.seasonal, defaultSiteSettings.seasonal);
+
+  const partialSeasonal = mergeSiteSettings({
+    seasonal: {
+      enabled: false,
+      badge: 'Especial Reyes',
+      garlandEnabled: false,
+    },
+  });
+  assert.equal(partialSeasonal.seasonal.enabled, false);
+  assert.equal(partialSeasonal.seasonal.badge, 'Especial Reyes');
+  assert.equal(partialSeasonal.seasonal.garlandEnabled, false);
+  assert.equal(partialSeasonal.seasonal.themeId, 'christmas');
+  assert.equal(partialSeasonal.seasonal.deliveryNote, defaultSiteSettings.seasonal.deliveryNote);
+  assert.equal(partialSeasonal.seasonal.cartGiftOptionEnabled, true);
+});
+
+test('siteSettingsSchema hidrata seasonal en payload heredado y PUT /api/admin/settings persiste seasonal.enabled: false', async () => {
+  const minimalLegacy = {
+    storeName: defaultSiteSettings.storeName,
+    city: defaultSiteSettings.city,
+    whatsappNumber: defaultSiteSettings.whatsappNumber,
+    whatsappDisplay: defaultSiteSettings.whatsappDisplay,
+    instagramUrl: defaultSiteSettings.instagramUrl,
+    instagramHandle: defaultSiteSettings.instagramHandle,
+    facebookUrl: '',
+    showPreviewBanner: false,
+    previewBannerText: defaultSiteSettings.previewBannerText,
+    heroEyebrow: defaultSiteSettings.heroEyebrow,
+    heroLatInfoTitle: defaultSiteSettings.heroLatInfoTitle,
+    heroLatInfoText: defaultSiteSettings.heroLatInfoText,
+    heroTitlePrefix: defaultSiteSettings.heroTitlePrefix,
+    heroTitleEmphasis: defaultSiteSettings.heroTitleEmphasis,
+    heroTitleSuffix: defaultSiteSettings.heroTitleSuffix,
+    heroLead: defaultSiteSettings.heroLead,
+    priceFreezeEnabled: true,
+    priceFreezeTag: defaultSiteSettings.priceFreezeTag,
+    priceFreezeLabel: defaultSiteSettings.priceFreezeLabel,
+    priceFreezeStartDate: defaultSiteSettings.priceFreezeStartDate,
+    heroPrimaryCtaLabel: defaultSiteSettings.heroPrimaryCtaLabel,
+    heroSecondaryCtaLabel: defaultSiteSettings.heroSecondaryCtaLabel,
+    featuredProductIds: defaultSiteSettings.featuredProductIds,
+  };
+
+  const parsedLegacy = siteSettingsSchema.parse(minimalLegacy);
+  assert.deepEqual(parsedLegacy.seasonal, defaultSiteSettings.seasonal);
+
+  assert.throws(() => siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    seasonal: { ...defaultSiteSettings.seasonal, themeId: 'halloween' },
+  }));
+
+  assert.throws(() => siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    seasonal: { ...defaultSiteSettings.seasonal, primaryCtaHref: 'javascript:alert(1)' },
+  }));
+
+  const store = createFakeStore();
+  const mediaStore = createFakeStore();
+  const handler = createApiHandler({
+    getSiteStore: () => store,
+    getMediaStore: () => mediaStore,
+    env: (name) => testEnv[name],
+  });
+  const token = createAdminToken({ email: testEnv.ADMIN_EMAIL, name: 'Admin' }, ADMIN_SECRET);
+
+  const putRes = await handler(new Request(`${ORIGIN}/api/admin/settings`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      cookie: `ct_admin_session=${encodeURIComponent(token)}`,
+      'x-admin-request': '1',
+      origin: ORIGIN,
+    },
+    body: JSON.stringify({
+      ...defaultSiteSettings,
+      seasonal: {
+        ...defaultSiteSettings.seasonal,
+        enabled: false,
+        garlandEnabled: false,
+        badge: 'Temporada regular',
+      },
+    }),
+  }));
+  assert.equal(putRes.status, 200);
+
+  const siteRes = await handler(new Request(`${ORIGIN}/api/site-data`, { method: 'GET' }));
+  assert.equal(siteRes.status, 200);
+  const siteBody = await siteRes.json();
+  assert.equal(siteBody.data.settings.seasonal.enabled, false);
+  assert.equal(siteBody.data.settings.seasonal.garlandEnabled, false);
+  assert.equal(siteBody.data.settings.seasonal.badge, 'Temporada regular');
+  assert.equal(siteBody.data.settings.seasonal.cartGiftOptionEnabled, true);
+});
+
+test('orderCreateSchema acepta nota de regalo de 345 caracteres y rechaza más de 360', () => {
+  const giftPrefix = '🎁 REGALO DE FIESTAS — Para: Ana. Dedicatoria: ';
+  const note345 = (giftPrefix + 'a'.repeat(345)).slice(0, 345);
+  assert.equal(note345.length, 345);
+
+  const parsed = orderCreateSchema.parse({
+    customerName: 'Sofía',
+    notes: note345,
+    items: [{ id: 'combo-tres-carnivoras', name: 'Combo 3 carnívoras', price: 15000, quantity: 1 }],
+  });
+  assert.equal(parsed.notes, note345);
+
+  assert.throws(() => orderCreateSchema.parse({
+    customerName: 'Sofía',
+    notes: 'x'.repeat(361),
+    items: [{ id: 'combo-tres-carnivoras', name: 'Combo 3 carnívoras', price: 15000, quantity: 1 }],
+  }));
+});
+

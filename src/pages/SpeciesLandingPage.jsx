@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import CatalogImage from '../components/CatalogImage';
-import CatalogLightbox from '../components/CatalogLightbox';
 import PageBanner from '../components/PageBanner';
 import ProductCard from '../components/ProductCard';
 import StoreLayout from '../components/StoreLayout';
@@ -9,11 +8,14 @@ import { getSpeciesBySlug, matchProductsForSpecies, SPECIES_SEO_PAGES } from '..
 import { createContactUrl } from '../utils/whatsapp';
 import '../mobile-catalog.css';
 
+const CatalogLightbox = lazy(() => import('../components/CatalogLightbox'));
+
 function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantityChange, onOpenCart }) {
   const { settings } = useSiteContent();
   const species = getSpeciesBySlug(slug);
   const matchingProducts = matchProductsForSpecies(products, species);
   const [activeProductId, setActiveProductId] = useState(null);
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const [addedProductId, setAddedProductId] = useState(null);
 
   const activeProduct = activeProductId === null
@@ -58,6 +60,7 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantity
                     quantityInCart={cartQuantities[product.id] || 0}
                     onAdd={onAdd}
                     onInspect={(item) => {
+                      setHasOpenedLightbox(true);
                       setAddedProductId(null);
                       setActiveProductId(item.id);
                     }}
@@ -72,23 +75,27 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantity
                   Consultar sobre {species.shortName} por WhatsApp <span aria-hidden="true">↗</span>
                 </a>
               </div>
-              <CatalogLightbox
-                products={matchingProducts}
-                activeProduct={activeProduct}
-                addedProductId={addedProductId}
-                cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
-                onClose={() => setActiveProductId(null)}
-                onSelectProduct={(id) => {
-                  setAddedProductId(null);
-                  setActiveProductId(id);
-                }}
-                onAdd={(product) => {
-                  onAdd(product);
-                  setAddedProductId(product.id);
-                }}
-                onQuantityChange={onQuantityChange}
-                onOpenCart={onOpenCart}
-              />
+              {hasOpenedLightbox && (
+                <Suspense fallback={null}>
+                  <CatalogLightbox
+                    products={matchingProducts}
+                    activeProduct={activeProduct}
+                    addedProductId={addedProductId}
+                    cartQuantity={activeProduct ? (cartQuantities[activeProduct.id] || 0) : 0}
+                    onClose={() => setActiveProductId(null)}
+                    onSelectProduct={(id) => {
+                      setAddedProductId(null);
+                      setActiveProductId(id);
+                    }}
+                    onAdd={(product) => {
+                      onAdd(product);
+                      setAddedProductId(product.id);
+                    }}
+                    onQuantityChange={onQuantityChange}
+                    onOpenCart={onOpenCart}
+                  />
+                </Suspense>
+              )}
             </>
           ) : (
             <div className="species-seasonal-card">

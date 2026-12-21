@@ -4,6 +4,7 @@ import { saveAdminSettings } from '../../services/admin-api';
 
 const SUB_TABS = [
   { id: 'negocio', label: 'Negocio y Redes' },
+  { id: 'fiestas', label: 'Campaña Fiestas' },
   { id: 'estetica', label: 'Estética y Colores' },
   { id: 'barras', label: 'Barras y Menú' },
   { id: 'portada', label: 'Portada y Pasos' },
@@ -63,14 +64,28 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
     }));
   }
 
+  function updateSeasonal(patch) {
+    setForm((current) => {
+      const merged = mergeSiteSettings(current);
+      return {
+        ...merged,
+        seasonal: {
+          ...merged.seasonal,
+          ...patch,
+        },
+      };
+    });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setIsSaving(true);
     try {
-      const cleanAnnouncements = (form.announcementItems || []).map((item) => String(item).trim()).filter(Boolean);
+      const mergedForm = mergeSiteSettings(form);
+      const cleanAnnouncements = (mergedForm.announcementItems || []).map((item) => String(item).trim()).filter(Boolean);
       const saved = await saveAdminSettings({
-        ...form,
-        announcementItems: cleanAnnouncements.length > 0 ? cleanAnnouncements : ['Vivero botánico · ' + form.city],
+        ...mergedForm,
+        announcementItems: cleanAnnouncements.length > 0 ? cleanAnnouncements : ['Vivero botánico · ' + mergedForm.city],
       });
       setForm(mergeSiteSettings(saved));
       onStatus({ type: 'success', text: 'Toda la configuración estética, textos y secciones fueron guardados.' });
@@ -152,6 +167,155 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
           </div>
         </section>
       )}
+
+      {subTab === 'fiestas' && (() => {
+        const seasonal = mergeSiteSettings(form).seasonal;
+        return (
+          <section className="admin-panel">
+            <div className="admin-panel__head">
+              <div>
+                <h2>Campaña Fiestas / Modo Navideño</h2>
+                <p>Activá o desactivá en un clic los elementos estacionales y editá los textos de campaña.</p>
+              </div>
+              <button
+                type="button"
+                className="admin-btn-secondary"
+                onClick={() => updateSeasonal({ ...defaultSiteSettings.seasonal })}
+              >
+                Restaurar textos Fiestas
+              </button>
+            </div>
+
+            <div className="admin-featured-grid" style={{ marginBottom: '16px' }}>
+              <label className="admin-checkbox">
+                <input
+                  type="checkbox"
+                  checked={Boolean(seasonal.enabled)}
+                  onChange={(e) => updateSeasonal({
+                    enabled: e.target.checked,
+                    themeId: e.target.checked && seasonal.themeId === 'none' ? 'christmas' : (seasonal.themeId || 'christmas'),
+                  })}
+                />
+                <span>Activar campaña de Fiestas</span>
+              </label>
+              <label className="admin-checkbox">
+                <input
+                  type="checkbox"
+                  checked={Boolean(seasonal.garlandEnabled)}
+                  onChange={(e) => updateSeasonal({ garlandEnabled: e.target.checked })}
+                />
+                <span>Mostrar guirnalda decorativa</span>
+              </label>
+              <label className="admin-checkbox">
+                <input
+                  type="checkbox"
+                  checked={Boolean(seasonal.catalogGiftBadgeEnabled)}
+                  onChange={(e) => updateSeasonal({ catalogGiftBadgeEnabled: e.target.checked })}
+                />
+                <span>Etiqueta de regalo en Catálogo</span>
+              </label>
+              <label className="admin-checkbox">
+                <input
+                  type="checkbox"
+                  checked={Boolean(seasonal.cartGiftOptionEnabled)}
+                  onChange={(e) => updateSeasonal({ cartGiftOptionEnabled: e.target.checked })}
+                />
+                <span>Opción «Es para regalo» en Carrito</span>
+              </label>
+            </div>
+
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Insignia de campaña</span>
+                <input
+                  type="text"
+                  required
+                  maxLength={40}
+                  value={seasonal.badge}
+                  onChange={(e) => updateSeasonal({ badge: e.target.value })}
+                />
+              </label>
+              <label className="admin-field">
+                <span>Eyebrow de portada</span>
+                <input
+                  type="text"
+                  required
+                  maxLength={60}
+                  value={seasonal.eyebrow}
+                  onChange={(e) => updateSeasonal({ eyebrow: e.target.value })}
+                />
+              </label>
+            </div>
+
+            <label className="admin-field">
+              <span>Texto para barra superior de avisos</span>
+              <input
+                type="text"
+                required
+                maxLength={160}
+                value={seasonal.announcementText}
+                onChange={(e) => updateSeasonal({ announcementText: e.target.value })}
+              />
+            </label>
+
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Titular · inicio</span>
+                <input
+                  type="text"
+                  required
+                  maxLength={80}
+                  value={seasonal.titlePrefix}
+                  onChange={(e) => updateSeasonal({ titlePrefix: e.target.value })}
+                />
+              </label>
+              <label className="admin-field">
+                <span>Titular · énfasis</span>
+                <input
+                  type="text"
+                  required
+                  maxLength={50}
+                  value={seasonal.titleEmphasis}
+                  onChange={(e) => updateSeasonal({ titleEmphasis: e.target.value })}
+                />
+              </label>
+            </div>
+
+            <label className="admin-field">
+              <span>Bajada principal</span>
+              <textarea
+                rows="2"
+                required
+                maxLength={280}
+                value={seasonal.lead}
+                onChange={(e) => updateSeasonal({ lead: e.target.value })}
+              />
+            </label>
+
+            <label className="admin-field">
+              <span>Nota de retiro y envíos</span>
+              <textarea
+                rows="2"
+                required
+                maxLength={200}
+                value={seasonal.deliveryNote}
+                onChange={(e) => updateSeasonal({ deliveryNote: e.target.value })}
+              />
+            </label>
+
+            <label className="admin-field">
+              <span>Mensaje WhatsApp para regalos</span>
+              <textarea
+                rows="2"
+                required
+                maxLength={260}
+                value={seasonal.whatsappGiftMessage}
+                onChange={(e) => updateSeasonal({ whatsappGiftMessage: e.target.value })}
+              />
+            </label>
+          </section>
+        );
+      })()}
 
       {subTab === 'estetica' && (
         <section className="admin-panel">

@@ -21,6 +21,12 @@ export default function ProductCard({
 }) {
   const { settings } = useSiteContent();
   const isOutOfStock = product.stockStatus === 'unavailable';
+  const seasonal = settings.seasonal || {};
+  const showGiftTag = seasonal.enabled !== false
+    && seasonal.themeId !== 'none'
+    && seasonal.catalogGiftBadgeEnabled !== false
+    && !isOutOfStock
+    && (product.category === 'combos' || (settings.featuredProductIds || []).includes(product.id));
   const specimenCode = `ESP. ${String((Number.isFinite(index) ? index : 0) + 1).padStart(2, '0')}`;
   const stockPill = getStockPill(product.stockStatus);
   const restockUrl = isOutOfStock
@@ -58,6 +64,11 @@ export default function ProductCard({
           <div className="product-card__tags">
             <span className="product-card__index">{specimenCode}</span>
             <span className={`product-card__stock-pill ${stockPill.modifier}`}>{stockPill.label}</span>
+            {showGiftTag && (
+              <span className="product-card__gift-tag">
+                <span aria-hidden="true">✦</span> Ideal regalo
+              </span>
+            )}
           </div>
           <p className="product-card__species">{product.species}</p>
         </div>

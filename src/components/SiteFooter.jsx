@@ -67,6 +67,8 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
   const isExternalReviews = /^https:\/\//i.test(reviewsHref);
   const speciesHeading = (footerCopy.speciesLabel || 'Especies en Tucumán').replace(/:\s*$/, '');
   const priceFreezeActive = settings.priceFreezeEnabled !== false;
+  const freezeYearMatch = /^(\d{4})/.exec(String(settings.priceFreezeStartDate || '').trim());
+  const freezeStartYear = freezeYearMatch ? freezeYearMatch[1] : '2024';
 
   return (
     <footer className="site-footer" id="pie-pagina">
@@ -118,7 +120,7 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
               <div>
                 {priceFreezeActive ? (
                   <>
-                    <strong>Precios congelados desde 2024</strong>
+                    <strong>Precios congelados desde {freezeStartYear}</strong>
                     <span>Guía y soporte directo incluidos</span>
                   </>
                 ) : (

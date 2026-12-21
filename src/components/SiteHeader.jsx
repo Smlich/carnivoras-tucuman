@@ -54,6 +54,8 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
     ...link,
     label: navLabels[link.id] || link.label,
   }));
+  const seasonal = settings.seasonal || {};
+  const isHoliday = seasonal.enabled !== false && seasonal.themeId !== 'none';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef(null);
   const toggleButtonRef = useRef(null);
@@ -109,6 +111,15 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
               </>
             )}
           </span>
+          {isHoliday && (
+            <span className="brand__seasonal-badge" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
+                <path d="M8 2.2c1.6 1.8 3.9 2.6 5.5 2.4-.3 2.1-1.6 3.9-3.6 4.7.9 1.3 1.2 2.9.8 4.4-1.6-.6-2.7-1.6-2.7-3.1 0 1.5-1.1 2.5-2.7 3.1-.4-1.5-.1-3.1.8-4.4-2-.8-3.3-2.6-3.6-4.7 1.6.2 3.9-.6 5.5-2.4Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                <circle cx="8" cy="9.2" r="1.5" fill="currentColor" />
+              </svg>
+              <span className="brand__seasonal-text">{seasonal.badge || 'Fiestas'}</span>
+            </span>
+          )}
           <span className="visually-hidden"> — inicio</span>
         </a>
 
@@ -170,7 +181,7 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
             </a>
           )}
           <AccountMenu />
-          <button className="cart-trigger" type="button" onClick={onOpenCart} aria-label={'Abrir pedido, ' + itemCount + ' productos'}>
+          <button className="cart-trigger" type="button" onClick={onOpenCart} aria-label={'Abrir pedido, ' + itemCount + (itemCount === 1 ? ' producto' : ' productos')}>
             <BagIcon />
             <span className="cart-trigger__label">Mi pedido</span>
             <span className="cart-trigger__count" aria-live="polite">{itemCount}</span>
@@ -203,6 +214,9 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
           ))}
         </div>
       </nav>
+      {isHoliday && seasonal.garlandEnabled !== false && (
+        <div className="holiday-garland" aria-hidden="true" />
+      )}
     </header>
   );
 }

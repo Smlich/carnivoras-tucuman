@@ -96,8 +96,39 @@ if (toggleButton && navMenu) {
     const link = document.createElement('a');
     link.className = 'cart-trigger';
     link.href = '/catalogo.html';
-    link.setAttribute('aria-label', `Ver mi pedido, ${count} productos`);
-    link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" class="bag-icon"><path d="M5.5 8.5h13l1 12h-15l1-12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /><path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg><span class="cart-trigger__label">Mi pedido</span><span class="cart-trigger__count">' + count + '</span>';
+    link.setAttribute('aria-label', `Ver mi pedido, ${count} ${count === 1 ? 'producto' : 'productos'}`);
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const bagIcon = document.createElementNS(svgNs, 'svg');
+    bagIcon.setAttribute('viewBox', '0 0 24 24');
+    bagIcon.setAttribute('aria-hidden', 'true');
+    bagIcon.setAttribute('class', 'bag-icon');
+
+    const bagBody = document.createElementNS(svgNs, 'path');
+    bagBody.setAttribute('d', 'M5.5 8.5h13l1 12h-15l1-12Z');
+    bagBody.setAttribute('fill', 'none');
+    bagBody.setAttribute('stroke', 'currentColor');
+    bagBody.setAttribute('stroke-width', '1.7');
+    bagBody.setAttribute('stroke-linejoin', 'round');
+
+    const bagHandle = document.createElementNS(svgNs, 'path');
+    bagHandle.setAttribute('d', 'M9 9V6a3 3 0 0 1 6 0v3');
+    bagHandle.setAttribute('fill', 'none');
+    bagHandle.setAttribute('stroke', 'currentColor');
+    bagHandle.setAttribute('stroke-width', '1.7');
+    bagHandle.setAttribute('stroke-linecap', 'round');
+
+    bagIcon.append(bagBody, bagHandle);
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'cart-trigger__label';
+    labelSpan.textContent = 'Mi pedido';
+
+    const countSpan = document.createElement('span');
+    countSpan.className = 'cart-trigger__count';
+    countSpan.textContent = String(count);
+
+    link.append(bagIcon, labelSpan, countSpan);
     headerActions.insertBefore(link, toggleButton || headerActions.firstChild);
   } catch {
     // Sin almacenamiento disponible.
@@ -147,11 +178,73 @@ function loadSharedSiteData() {
   return window.__ctSiteDataPromise;
 }
 
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function applyThemeTokens(theme) {
+  if (!theme || typeof theme !== 'object') return;
+  const root = document.documentElement;
+  const tokenMap = [
+    ['--bog-abyss', theme.primaryDark],
+    ['--bog-canopy', theme.primaryCanopy],
+    ['--lime', theme.accentLime],
+    ['--lime-deep', theme.accentPrimary],
+    ['--crimson', theme.accentCrimson],
+    ['--paper', theme.paperBg],
+    ['--surface', theme.surfaceBg],
+    ['--ink', theme.inkColor],
+  ];
+
+  for (const [prop, value] of tokenMap) {
+    if (typeof value === 'string' && HEX_COLOR_RE.test(value.trim())) {
+      root.style.setProperty(prop, value.trim());
+    }
+  }
+
+  const density = ['compact', 'comfortable', 'spacious'].includes(theme.density)
+    ? theme.density
+    : 'comfortable';
+  const btnRadius = ['pill', 'rounded', 'sharp'].includes(theme.buttonRadius)
+    ? theme.buttonRadius
+    : 'pill';
+
+  root.style.setProperty('--density', density);
+  root.dataset.density = density;
+  root.dataset.btnRadius = btnRadius;
+}
+
+function applySeasonalState(settings) {
+  const root = document.documentElement;
+  const seasonal = settings.seasonal && typeof settings.seasonal === 'object' ? settings.seasonal : {};
+  const isActive = seasonal.enabled !== false && seasonal.themeId !== 'none';
+  root.dataset.seasonal = isActive ? (seasonal.themeId || 'christmas') : 'off';
+  root.dataset.garland = isActive && seasonal.garlandEnabled !== false ? 'on' : 'off';
+
+  const showAnnouncementBar = isActive && settings.sections?.showAnnouncementBar !== false;
+  document.querySelectorAll('[data-seasonal-bar]').forEach((bar) => {
+    bar.hidden = !showAnnouncementBar;
+    if (showAnnouncementBar) {
+      bar.style.removeProperty('display');
+    } else {
+      bar.style.display = 'none';
+    }
+  });
+
+  if (typeof seasonal.announcementText === 'string' && seasonal.announcementText.trim()) {
+    setTextIfPresent('[data-seasonal-announcement]', seasonal.announcementText);
+  }
+  if (typeof seasonal.badge === 'string' && seasonal.badge.trim()) {
+    setTextIfPresent('[data-seasonal-badge]', seasonal.badge);
+  }
+}
+
 (async function hydrateStaticSiteSettings() {
   try {
     const payload = await loadSharedSiteData();
     const settings = payload?.data?.settings;
     if (!settings || typeof settings !== 'object') return;
+
+    applyThemeTokens(settings.theme);
+    applySeasonalState(settings);
 
     const storeName = typeof settings.storeName === 'string' && settings.storeName.trim()
       ? settings.storeName.trim()
@@ -365,3 +458,47 @@ function loadSharedSiteData() {
     // Modo offline o estático.
   }
 })();
+
+(function enableSmartPrefetch() {
+  try {
+    if (navigator.connection?.saveData) return;
+    const seen = new Set();
+    const maxPrefetches = 6;
+
+    function prefetchAnchor(target) {
+      if (seen.size >= maxPrefetches) return;
+      const anchor = target && typeof target.closest === 'function' ? target.closest('a[href]') : null;
+      if (!anchor) return;
+      const rawHref = anchor.getAttribute('href');
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+      let url;
+      try {
+        url = new URL(anchor.href, window.location.origin);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      const pathname = url.pathname || '/';
+      if (pathname === window.location.pathname) return;
+      if (pathname === '/admin.html' || pathname === '/admin' || pathname.startsWith('/api/')) return;
+      if (pathname !== '/' && !pathname.endsWith('.html')) return;
+
+      const key = `${url.origin}${pathname}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'document';
+      link.href = pathname;
+      document.head.appendChild(link);
+    }
+
+    document.addEventListener('pointerover', (event) => prefetchAnchor(event.target), { passive: true });
+    document.addEventListener('focusin', (event) => prefetchAnchor(event.target), { passive: true });
+  } catch {
+    // Prefetch opcional no bloqueante.
+  }
+})();
+

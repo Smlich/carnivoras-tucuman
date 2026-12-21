@@ -85,6 +85,14 @@ function applyThemeTokensToDocument(theme) {
   root.dataset.btnRadius = btnRadius;
 }
 
+function applySeasonalToDocument(seasonal) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  const active = Boolean(seasonal?.enabled) && seasonal?.themeId !== 'none';
+  root.dataset.seasonal = active ? (seasonal.themeId || 'christmas') : 'off';
+  root.dataset.garland = active && seasonal?.garlandEnabled !== false ? 'on' : 'off';
+}
+
 export function SiteContentProvider({ children }) {
   const [content, setContent] = useState(() => ({
     settings: defaultSiteSettings,
@@ -193,6 +201,10 @@ export function SiteContentProvider({ children }) {
   useEffect(() => {
     applyThemeTokensToDocument(effectiveSettings.theme);
   }, [effectiveSettings.theme]);
+
+  useEffect(() => {
+    applySeasonalToDocument(effectiveSettings.seasonal);
+  }, [effectiveSettings.seasonal]);
 
   const value = useMemo(() => ({
     ...content,

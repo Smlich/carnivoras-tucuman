@@ -181,7 +181,10 @@ test('las 4 páginas HTML estáticas mantienen paridad de footer editorial, sell
     assert.ok(footerHtml.includes('href="/smlich.html"'), `${fileName}: falta href="/smlich.html" en firma SMlich`);
     assert.ok(footerHtml.includes('data-visit-counter'), `${fileName}: falta [data-visit-counter] en footer`);
     assert.ok(footerHtml.includes('data-scroll-top'), `${fileName}: falta [data-scroll-top] en footer`);
-    assert.ok(html.includes('/mobile-nav.js?v=3'), `${fileName}: falta script /mobile-nav.js?v=3`);
+    assert.ok(html.includes('data-seasonal="christmas"'), `${fileName}: falta data-seasonal="christmas" en <html>`);
+    assert.ok(html.includes('data-seasonal-bar'), `${fileName}: falta [data-seasonal-bar]`);
+    assert.ok(html.includes('holiday-garland'), `${fileName}: falta .holiday-garland`);
+    assert.ok(html.includes('/mobile-nav.js?v=4'), `${fileName}: falta script /mobile-nav.js?v=4`);
   }
 
   const terminosHtml = readFileSync(resolve(projectRoot, 'terminos.html'), 'utf8');

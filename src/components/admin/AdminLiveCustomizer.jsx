@@ -526,6 +526,154 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
             {activeTab === 'theme' && (
               <>
                 <div className="live-customizer-group">
+                  <h3>Campaña Fiestas / Modo Navideño</h3>
+                  <label className="live-customizer-check">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(draft.seasonal?.enabled)}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: {
+                          ...p.seasonal,
+                          enabled: e.target.checked,
+                          themeId: e.target.checked && p.seasonal?.themeId === 'none' ? 'christmas' : (p.seasonal?.themeId || 'christmas'),
+                        },
+                      }))}
+                    />
+                    <span>Activar campaña de Fiestas</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(draft.seasonal?.garlandEnabled)}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, garlandEnabled: e.target.checked },
+                      }))}
+                    />
+                    <span>Mostrar guirnalda decorativa</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(draft.seasonal?.catalogGiftBadgeEnabled)}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, catalogGiftBadgeEnabled: e.target.checked },
+                      }))}
+                    />
+                    <span>Etiqueta de regalo en Catálogo</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(draft.seasonal?.cartGiftOptionEnabled)}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, cartGiftOptionEnabled: e.target.checked },
+                      }))}
+                    />
+                    <span>Opción «Es para regalo» en Carrito</span>
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Insignia de campaña</span>
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={draft.seasonal?.badge || ''}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, badge: e.target.value },
+                      }))}
+                    />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Aviso en barra superior</span>
+                    <input
+                      type="text"
+                      maxLength={160}
+                      value={draft.seasonal?.announcementText || ''}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, announcementText: e.target.value },
+                      }))}
+                    />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Eyebrow</span>
+                    <input
+                      type="text"
+                      maxLength={60}
+                      value={draft.seasonal?.eyebrow || ''}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, eyebrow: e.target.value },
+                      }))}
+                    />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Titular · inicio</span>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={draft.seasonal?.titlePrefix || ''}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, titlePrefix: e.target.value },
+                      }))}
+                    />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Titular · énfasis</span>
+                    <input
+                      type="text"
+                      maxLength={50}
+                      value={draft.seasonal?.titleEmphasis || ''}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, titleEmphasis: e.target.value },
+                      }))}
+                    />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Bajada principal</span>
+                    <textarea
+                      rows="2"
+                      maxLength={280}
+                      value={draft.seasonal?.lead || ''}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, lead: e.target.value },
+                      }))}
+                    />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Nota de retiro y envíos</span>
+                    <textarea
+                      rows="2"
+                      maxLength={200}
+                      value={draft.seasonal?.deliveryNote || ''}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, deliveryNote: e.target.value },
+                      }))}
+                    />
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Mensaje WhatsApp para regalos</span>
+                    <textarea
+                      rows="2"
+                      maxLength={260}
+                      value={draft.seasonal?.whatsappGiftMessage || ''}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, whatsappGiftMessage: e.target.value },
+                      }))}
+                    />
+                  </label>
+                </div>
+
+                <div className="live-customizer-group">
                   <h3>Paletas botánicas</h3>
                   <div className="live-customizer-presets">
                     {Object.entries(THEME_PRESETS).map(([key, preset]) => (

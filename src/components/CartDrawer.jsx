@@ -24,6 +24,9 @@ function legacyCopyText(text) {
   }
 }
 
+const CART_DRAFT_STORAGE_KEY = 'carnivoras-tucuman-cart-draft-v1';
+const MAX_ORDER_NOTES_LENGTH = 360;
+
 export default function CartDrawer({
   isOpen,
   items,
@@ -38,12 +41,15 @@ export default function CartDrawer({
   const [customerName, setCustomerName] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
   const [deliveryMethod, setDeliveryMethod] = useState('');
+  const [isGiftOrder, setIsGiftOrder] = useState(false);
   const [nameError, setNameError] = useState('');
   const [orderNotice, setOrderNotice] = useState('');
   const [copyStatus, setCopyStatus] = useState('idle');
   const drawerRef = useRef(null);
   const nameInputRef = useRef(null);
   const hasEditedNameRef = useRef(false);
+  const hasHydratedDraftRef = useRef(false);
+  const expectedDraftRef = useRef(null);
   const lastSubmissionRef = useRef({ signature: '', at: 0 });
   const copyTimerRef = useRef(null);
   const emptyStateActionRef = useRef(null);
@@ -57,6 +63,10 @@ export default function CartDrawer({
   const facebookAvailable = enabled && providers.includes('facebook');
   const hasUnavailableItems = items.some((item) => item.stockStatus === 'unavailable');
   const cartCopy = settings.cart || {};
+  const seasonal = settings.seasonal || {};
+  const showGiftOption = seasonal.enabled !== false
+    && seasonal.themeId !== 'none'
+    && seasonal.cartGiftOptionEnabled !== false;
 
   const crossSellProduct = useMemo(() => {
     if (!Array.isArray(products) || items.length === 0 || typeof onAdd !== 'function') return null;
@@ -69,6 +79,78 @@ export default function CartDrawer({
   }, [items, onAdd, products]);
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
+
+  useEffect(() => {
+    let nextName = customerName;
+    let nextDelivery = '';
+    let nextNotes = '';
+    let nextGift = false;
+
+    try {
+      const raw = window.sessionStorage.getItem(CART_DRAFT_STORAGE_KEY);
+      if (raw) {
+        const draft = JSON.parse(raw);
+        if (draft && typeof draft === 'object') {
+          if (typeof draft.customerName === 'string' && draft.customerName && !hasEditedNameRef.current && !customerName) {
+            nextName = draft.customerName.slice(0, 80);
+            setCustomerName(nextName);
+          }
+          if (typeof draft.deliveryMethod === 'string') {
+            nextDelivery = draft.deliveryMethod;
+            setDeliveryMethod(nextDelivery);
+          }
+          if (typeof draft.customerNotes === 'string') {
+            nextNotes = draft.customerNotes.slice(0, 300);
+            setCustomerNotes(nextNotes);
+          }
+          if (typeof draft.isGiftOrder === 'boolean') {
+            nextGift = draft.isGiftOrder;
+            setIsGiftOrder(nextGift);
+          }
+        }
+      }
+    } catch {
+      // sessionStorage puede no estar disponible
+    }
+
+    expectedDraftRef.current = {
+      customerName: nextName,
+      deliveryMethod: nextDelivery,
+      customerNotes: nextNotes,
+      isGiftOrder: nextGift,
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydratedDraftRef.current) {
+      const expected = expectedDraftRef.current;
+      if (!expected) return;
+      if (
+        expected.deliveryMethod === deliveryMethod
+        && expected.customerNotes === customerNotes
+        && expected.isGiftOrder === isGiftOrder
+        && (expected.customerName === customerName || Boolean(user?.name))
+      ) {
+        hasHydratedDraftRef.current = true;
+      }
+      return;
+    }
+
+    try {
+      window.sessionStorage.setItem(
+        CART_DRAFT_STORAGE_KEY,
+        JSON.stringify({
+          customerName: customerName.slice(0, 80),
+          deliveryMethod,
+          customerNotes: customerNotes.slice(0, 300),
+          isGiftOrder,
+        }),
+      );
+    } catch {
+      // Ignorar errores de cuota o modo privado
+    }
+  }, [customerName, deliveryMethod, customerNotes, isGiftOrder, user?.name]);
 
   useEffect(() => {
     setOrderNotice('');
@@ -170,13 +252,19 @@ export default function CartDrawer({
 
   const trimmedName = customerName.trim();
   const trimmedNotes = customerNotes.trim();
+  const giftNote = 'Regalo de Fiestas (preparar para regalo)';
+  const effectiveNotes = (
+    showGiftOption && isGiftOrder
+      ? (trimmedNotes ? `${giftNote} · ${trimmedNotes}` : giftNote)
+      : trimmedNotes
+  ).slice(0, MAX_ORDER_NOTES_LENGTH);
   const customerPayload = {
     name: trimmedName,
     googleRegistered: isGoogleRegistered,
     provider: authProvider,
     email: userEmail,
     deliveryMethod,
-    notes: trimmedNotes,
+    notes: effectiveNotes,
   };
   const whatsappUrl = createWhatsAppUrl(items, settings, customerPayload);
 
@@ -194,11 +282,11 @@ export default function CartDrawer({
     }
     setNameError('');
 
-    const signature = `${trimmedName}|${deliveryMethod}|${trimmedNotes}|${items.map((item) => `${item.id}:${item.quantity}`).join(',')}`;
+    const signature = `${trimmedName}|${deliveryMethod}|${effectiveNotes}|${items.map((item) => `${item.id}:${item.quantity}`).join(',')}`;
     const now = Date.now();
     if (lastSubmissionRef.current.signature !== signature || now - lastSubmissionRef.current.at > 15_000) {
       lastSubmissionRef.current = { signature, at: now };
-      logOrderInquiry(trimmedName, trimmedNotes, deliveryMethod);
+      logOrderInquiry(trimmedName, effectiveNotes, deliveryMethod);
     }
     setOrderNotice('Consulta registrada. Podés vaciar el pedido cuando termines en WhatsApp.');
   }
@@ -379,6 +467,27 @@ export default function CartDrawer({
                   placeholder="Ej. Barrio Norte, prefiero entrega por la tarde"
                 />
               </label>
+              {showGiftOption && (
+                <button
+                  type="button"
+                  className={'cart-gift-toggle' + (isGiftOrder ? ' is-active' : '')}
+                  aria-pressed={isGiftOrder}
+                  onClick={() => setIsGiftOrder((value) => !value)}
+                >
+                  <span className="cart-gift-toggle__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" width="20" height="20">
+                      <rect x="3.5" y="10" width="17" height="10.5" rx="2" stroke="currentColor" strokeWidth="1.7" />
+                      <path d="M2.5 7.5h19v3h-19v-3ZM12 7.5v13" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                      <path d="M12 7.5H8.8a2.2 2.2 0 1 1 0-4.4c2.1 0 3.2 4.4 3.2 4.4Zm0 0h3.2a2.2 2.2 0 1 0 0-4.4c-2.1 0-3.2 4.4-3.2 4.4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <span className="cart-gift-toggle__copy">
+                    <strong>Es para regalar en estas Fiestas</strong>
+                    <small>Avisamos por WhatsApp para prepararla para regalo</small>
+                  </span>
+                  <span className="cart-gift-toggle__state">{isGiftOrder ? 'Activo ✓' : 'Sumar'}</span>
+                </button>
+              )}
               <div><span>Total estimado (referencia)</span><strong>{formatPrice(total)}</strong></div>
               <div className="cart-trust-badge">
                 {cartCopy.noOnlineChargeBadge || 'Sin cobro en la web · Pagás al coordinar entrega'}
@@ -418,6 +527,20 @@ export default function CartDrawer({
                 onClick={() => {
                   setCustomerNotes('');
                   setDeliveryMethod('');
+                  setIsGiftOrder(false);
+                  try {
+                    window.sessionStorage.setItem(
+                      CART_DRAFT_STORAGE_KEY,
+                      JSON.stringify({
+                        customerName: customerName.slice(0, 80),
+                        deliveryMethod: '',
+                        customerNotes: '',
+                        isGiftOrder: false,
+                      }),
+                    );
+                  } catch {
+                    // Ignorar errores de almacenamiento
+                  }
                   onClear();
                 }}
               >

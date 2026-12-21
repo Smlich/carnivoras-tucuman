@@ -158,7 +158,7 @@ export default function HeroSection() {
         <div className="hero__visual">
           <figure className="hero__plate">
             <div className="hero__photo-frame">
-              <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+              <picture className="hero__picture">
                 {heroWebpSrcSet && (
                   <source type="image/webp" srcSet={heroWebpSrcSet} sizes={heroSizes} />
                 )}
