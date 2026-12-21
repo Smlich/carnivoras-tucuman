@@ -378,7 +378,7 @@ const footerSettingsSchema = z.object({
   developerRole: z.string().trim().min(2).max(60).default('Diseño & Ingeniería Web'),
   developerUrl: z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? '' : value),
-    z.union([z.literal(''), safePathOrHttpsUrl]).default('/smlich.html'),
+    z.union([z.literal(''), safePathOrHttpsUrl]).default('https://smlich-soluciones.netlify.app'),
   ),
 });
 

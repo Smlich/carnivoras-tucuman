@@ -404,8 +404,12 @@ test('siteSettingsSchema hidrata defaults anidados cuando un payload heredado om
   assert.equal(parsedOmitted.footer.developerName, defaultSiteSettings.footer.developerName);
   assert.equal(parsedOmitted.footer.developerRole, 'Diseño & Ingeniería Web');
   assert.equal(parsedOmitted.footer.developerRole, defaultSiteSettings.footer.developerRole);
-  assert.equal(parsedOmitted.footer.developerUrl, '/smlich.html');
+  assert.equal(parsedOmitted.footer.developerUrl, 'https://smlich-soluciones.netlify.app');
   assert.equal(parsedOmitted.footer.developerUrl, defaultSiteSettings.footer.developerUrl);
+  assert.equal(
+    mergeSiteSettings({ footer: { developerUrl: '/smlich.html' } }).footer.developerUrl,
+    'https://smlich-soluciones.netlify.app',
+  );
 
   const parsedEmptyPages = siteSettingsSchema.parse({ ...minimalLegacy, pages: {} });
   assert.equal(parsedEmptyPages.pages.catalogo.titleEmphasis, defaultSiteSettings.pages.catalogo.titleEmphasis);

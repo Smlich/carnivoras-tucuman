@@ -178,7 +178,14 @@ test('las 4 páginas HTML estáticas mantienen paridad de footer editorial, sell
       `${fileName}: falta sello smlich-soluciones.svg?v=2 en footer`,
     );
     assert.ok(footerHtml.includes('SMlich'), `${fileName}: falta mención a SMlich en footer`);
-    assert.ok(footerHtml.includes('href="/smlich.html"'), `${fileName}: falta href="/smlich.html" en firma SMlich`);
+    assert.ok(
+      footerHtml.includes('href="https://smlich-soluciones.netlify.app"'),
+      `${fileName}: falta href="https://smlich-soluciones.netlify.app" en firma SMlich`,
+    );
+    assert.ok(
+      footerHtml.includes('rel="noopener noreferrer"'),
+      `${fileName}: falta rel="noopener noreferrer" en firma SMlich`,
+    );
     assert.ok(footerHtml.includes('data-visit-counter'), `${fileName}: falta [data-visit-counter] en footer`);
     assert.ok(footerHtml.includes('data-scroll-top'), `${fileName}: falta [data-scroll-top] en footer`);
     assert.ok(html.includes('data-seasonal="christmas"'), `${fileName}: falta data-seasonal="christmas" en <html>`);

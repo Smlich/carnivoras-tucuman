@@ -364,7 +364,7 @@ export const defaultSiteSettings = {
     bottomNote: 'Fotografías originales de nuestro vivero.',
     developerName: 'SMlich Soluciones IT',
     developerRole: 'Diseño & Ingeniería Web',
-    developerUrl: '/smlich.html',
+    developerUrl: 'https://smlich-soluciones.netlify.app',
   },
 };
 
@@ -444,7 +444,13 @@ export function mergeSiteSettings(stored) {
       },
     },
     cart: mergePlainObject(defaultSiteSettings.cart, stored.cart),
-    footer: mergePlainObject(defaultSiteSettings.footer, stored.footer),
+    footer: (() => {
+      const mergedFooter = mergePlainObject(defaultSiteSettings.footer, stored.footer);
+      if (mergedFooter.developerUrl === '/smlich.html') {
+        mergedFooter.developerUrl = defaultSiteSettings.footer.developerUrl;
+      }
+      return mergedFooter;
+    })(),
   };
 }
 
