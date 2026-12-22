@@ -37,6 +37,7 @@ test('buildSitemapXml incluye las 14 rutas públicas con el origen resuelto y es
   assert.ok(xml.includes('<loc>https://carnivorastucuman.com.ar/devoluciones.html</loc>'));
   assert.ok(!xml.includes('admin.html'));
   assert.ok(!xml.includes('jugar-dionaea'));
+  assert.ok(!xml.includes('jugar-vivero'));
   assert.ok(xml.includes('<lastmod>2026-11-26</lastmod>'));
 });
 
@@ -45,6 +46,7 @@ test('buildRobotsTxt bloquea rutas privadas/API y apunta al sitemap del origen c
   assert.ok(robots.includes('Disallow: /api/'));
   assert.ok(robots.includes('Disallow: /admin.html'));
   assert.ok(robots.includes('Disallow: /jugar-dionaea.html'));
+  assert.ok(robots.includes('Disallow: /jugar-vivero.html'));
   assert.ok(robots.includes('Sitemap: https://carnivorastucuman.com.ar/sitemap.xml'));
 });
 

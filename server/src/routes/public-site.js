@@ -28,6 +28,7 @@ import {
   isGeminiConfigured,
   recommendCatalogProducts,
 } from '../services/gemini-assistant.js';
+import { ensureDefaultGamesSyncedInDb } from '../utils/game-sync.js';
 import { sanitizePublicGamesPreview } from '../utils/game-visibility.js';
 import { resolveOrderItems } from '../utils/order-pricing.js';
 
@@ -121,6 +122,7 @@ export function createPublicSiteRouter({
       });
     }
 
+    await ensureDefaultGamesSyncedInDb();
     const [settingsDoc, productDocs, galleryDocs, gameDocs, productsSeeded, gallerySeeded] = await Promise.all([
       SiteSettings.findOne({ key: 'main' }).lean(),
       Product.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).lean(),

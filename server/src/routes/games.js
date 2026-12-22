@@ -16,10 +16,12 @@ import {
   sortGameScores,
   toPublicGameScore,
 } from '../schemas/game-runtime-schemas.js';
+import { ensureDefaultGamesSyncedInDb } from '../utils/game-sync.js';
 import { sanitizeGamesForViewer } from '../utils/game-visibility.js';
 
 async function loadGamesList() {
   if (isDatabaseConnected()) {
+    await ensureDefaultGamesSyncedInDb();
     const docs = await Game.find().sort({ sortOrder: 1, title: 1 }).lean();
     if (docs.length > 0) return docs;
   }

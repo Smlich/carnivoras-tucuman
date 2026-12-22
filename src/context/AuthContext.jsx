@@ -17,6 +17,8 @@ function isImmediateAuthPath() {
     || pathname === '/admin.html'
     || pathname === '/jugar-dionaea'
     || pathname === '/jugar-dionaea.html'
+    || pathname === '/jugar-vivero'
+    || pathname === '/jugar-vivero.html'
   );
 }
 

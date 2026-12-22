@@ -153,7 +153,7 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
   app.use('/api', productsLimiter, createPublicSiteRouter({ isProduction, auth, appEnv, fetchImpl }));
 
   if (isProduction) {
-    for (const page of ['catalogo', 'vivero', 'cuidados', 'venus-atrapamoscas', 'drosera', 'sarracenia', 'nepenthes', 'pinguicula', 'juegos', 'jugar-dionaea', 'contacto', 'admin', 'privacidad', 'terminos', 'devoluciones', 'smlich']) {
+    for (const page of ['catalogo', 'vivero', 'cuidados', 'venus-atrapamoscas', 'drosera', 'sarracenia', 'nepenthes', 'pinguicula', 'juegos', 'jugar-dionaea', 'jugar-vivero', 'contacto', 'admin', 'privacidad', 'terminos', 'devoluciones', 'smlich']) {
       app.get([`/${page}`, `/${page}/`], (request, response) => {
         response.redirect(301, `/${page}.html`);
       });
@@ -172,7 +172,7 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
           response.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
         } else if (normalizedPath.endsWith('/visit-counter.js') || normalizedPath.endsWith('/mobile-nav.js')) {
           response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        } else if (normalizedPath.endsWith('/admin.html') || normalizedPath.endsWith('/jugar-dionaea.html')) {
+        } else if (normalizedPath.endsWith('/admin.html') || normalizedPath.endsWith('/jugar-dionaea.html') || normalizedPath.endsWith('/jugar-vivero.html')) {
           response.setHeader('Cache-Control', 'no-store');
           response.setHeader('X-Robots-Tag', 'noindex, nofollow');
         } else if (normalizedPath.endsWith('/smlich.html')) {

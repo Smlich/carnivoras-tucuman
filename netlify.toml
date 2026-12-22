@@ -70,6 +70,12 @@
   force = true
 
 [[redirects]]
+  from = "/jugar-vivero"
+  to = "/jugar-vivero.html"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/venus-atrapamoscas"
   to = "/venus-atrapamoscas.html"
   status = 301

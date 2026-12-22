@@ -22,7 +22,7 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, '..');
 const distDir = resolve(projectRoot, 'dist');
-const PRIVATE_HTML_FILES = new Set(['admin.html', 'jugar-dionaea.html', 'smlich.html']);
+const PRIVATE_HTML_FILES = new Set(['admin.html', 'jugar-dionaea.html', 'jugar-vivero.html', 'smlich.html']);
 
 function injectPrerenderedRoot(html, renderedContent, fileName) {
   const rootPattern = /<div\s+id=["']root["']\s*>\s*<\/div>/i;

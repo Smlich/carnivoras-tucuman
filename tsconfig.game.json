@@ -16,6 +16,8 @@
   },
   "include": [
     "src/games/dionaea-strike/**/*.ts",
-    "src/games/dionaea-strike/**/*.tsx"
+    "src/games/dionaea-strike/**/*.tsx",
+    "src/games/vivero-carnivoro/**/*.ts",
+    "src/games/vivero-carnivoro/**/*.tsx"
   ]
 }

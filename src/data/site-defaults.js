@@ -259,7 +259,7 @@ export const defaultSiteSettings = {
       },
       {
         title: 'Zona de juegos gratis',
-        description: 'Jugá gratis en línea a Dionaea Strike con tu cuenta gratuita de Google o correo electrónico.',
+        description: 'Jugá gratis en línea a Dionaea Strike y Vivero Carnívoro con tu cuenta gratuita de Google o correo electrónico.',
         href: '/juegos.html',
         cta: 'Explorar juegos',
       },
@@ -308,7 +308,7 @@ export const defaultSiteSettings = {
       eyebrow: 'Beneficio para clientes',
       titlePrefix: 'Juegos gratis del',
       titleEmphasis: 'vivero.',
-      lead: 'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y competir en el ranking.',
+      lead: 'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y Vivero Carnívoro y competir en el ranking.',
     },
     contacto: {
       eyebrow: 'Atención personalizada',
@@ -383,6 +383,9 @@ function mergePlainObject(base, patch) {
   return next;
 }
 
+const LEGACY_JUEGOS_LEAD = 'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y competir en el ranking.';
+const LEGACY_JUEGOS_CARD_DESC = 'Jugá gratis en línea a Dionaea Strike con tu cuenta gratuita de Google o correo electrónico.';
+
 /** Fusiona un objeto parcial guardado de settings con todos los valores por defecto actuales. */
 export function mergeSiteSettings(stored) {
   if (!stored || typeof stored !== 'object') {
@@ -392,6 +395,10 @@ export function mergeSiteSettings(stored) {
   const storedHome = stored.home && typeof stored.home === 'object' ? stored.home : {};
   const storedPages = stored.pages && typeof stored.pages === 'object' ? stored.pages : {};
   const storedContact = storedPages.contacto && typeof storedPages.contacto === 'object' ? storedPages.contacto : {};
+  const mergedJuegosPage = mergePlainObject(defaultSiteSettings.pages.juegos, storedPages.juegos);
+  if (mergedJuegosPage.lead === LEGACY_JUEGOS_LEAD) {
+    mergedJuegosPage.lead = defaultSiteSettings.pages.juegos.lead;
+  }
 
   return {
     ...defaultSiteSettings,
@@ -420,7 +427,11 @@ export function mergeSiteSettings(stored) {
         ? storedHome.howToBuySteps
         : defaultSiteSettings.home.howToBuySteps,
       directoryCards: Array.isArray(storedHome.directoryCards) && storedHome.directoryCards.length > 0
-        ? storedHome.directoryCards
+        ? storedHome.directoryCards.map((card) => (
+          card && typeof card === 'object' && card.href === '/juegos.html' && card.description === LEGACY_JUEGOS_CARD_DESC
+            ? { ...card, description: defaultSiteSettings.home.directoryCards[3].description }
+            : card
+        ))
         : defaultSiteSettings.home.directoryCards,
       faqItems: Array.isArray(storedHome.faqItems) && storedHome.faqItems.length > 0
         ? storedHome.faqItems
@@ -436,7 +447,7 @@ export function mergeSiteSettings(stored) {
     pages: {
       catalogo: mergePlainObject(defaultSiteSettings.pages.catalogo, storedPages.catalogo),
       vivero: mergePlainObject(defaultSiteSettings.pages.vivero, storedPages.vivero),
-      juegos: mergePlainObject(defaultSiteSettings.pages.juegos, storedPages.juegos),
+      juegos: mergedJuegosPage,
       contacto: {
         ...defaultSiteSettings.pages.contacto,
         ...storedContact,

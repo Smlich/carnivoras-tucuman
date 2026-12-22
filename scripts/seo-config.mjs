@@ -373,6 +373,8 @@ export function buildRobotsTxt(siteUrl) {
     'Disallow: /admin.html',
     'Disallow: /jugar-dionaea',
     'Disallow: /jugar-dionaea.html',
+    'Disallow: /jugar-vivero',
+    'Disallow: /jugar-vivero.html',
     `Sitemap: ${baseUrl}/sitemap.xml`,
     '',
   ].join('\n');
@@ -398,7 +400,7 @@ export function buildLlmsTxt(siteUrl, products = [], speciesPages = []) {
     `- [Catálogo completo](${baseUrl}/catalogo.html): Stock, filtros por especie, recomendador y armado de pedido por WhatsApp.`,
     `- [Guía ilustrada de cuidados](${baseUrl}/cuidados.html): Agua destilada/lluvia, luz solar en Tucumán, sustrato inerte y asistente botánico.`,
     `- [Álbum fotográfico del vivero](${baseUrl}/vivero.html): Galería real de cultivo en Tucumán.`,
-    `- [Juegos gratis del vivero](${baseUrl}/juegos.html): Dionaea Strike — Carnívora vs Moscas Alien, jugable gratis en navegador con cuenta de Google.`,
+    `- [Juegos gratis del vivero](${baseUrl}/juegos.html): Dionaea Strike — Carnívora vs Moscas Alien y Vivero Carnívoro — El Ataque de las Moscas, jugables gratis en navegador con cuenta de Google.`,
     `- [Contacto y pedidos](${baseUrl}/contacto.html): WhatsApp (+54 9 381 616-8898) e Instagram (@carnivoras_tucuman).`,
     `- [Política de devoluciones](${baseUrl}/devoluciones.html): Revisión en entrega y condiciones para plantas vivas.`,
     '',

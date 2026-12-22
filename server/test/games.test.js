@@ -42,8 +42,51 @@ test('una sesión válida desbloquea la lista de juegos', async (context) => {
   assert.equal(response.status, 200);
   assert.equal(result.meta.unlocked, true);
   assert.equal(result.meta.playerName, 'Ana');
-  assert.ok(result.data.length >= 1);
-  assert.equal(result.data[0].slug, 'dionaea-strike');
+  assert.ok(result.data.length >= 2);
+  assert.deepEqual(
+    result.data.map((game) => game.slug),
+    ['dionaea-strike', 'vivero-carnivoro'],
+  );
+});
+
+test('POST y GET /api/games/vivero-carnivoro/scores persisten levelReached 20 y petId ranita_tucu', async (context) => {
+  const app = createApp({
+    auth: createFakeAuth({ user: { name: 'Facu', email: 'facu@example.com' }, session: { id: 'session-vc' } }),
+    authProviders: ['google'],
+  });
+  const origin = await startTestServer(app, context);
+
+  const saveRes = await fetch(`${origin}/api/games/vivero-carnivoro/scores`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      score: 14850,
+      highScore: 14850,
+      maxCombo: 28,
+      levelReached: 20,
+      victory: true,
+      elapsedSec: 420,
+      enemiesDefeated: 185,
+      damageTaken: 1,
+      petId: 'ranita_tucu',
+      difficulty: 'hard',
+    }),
+  });
+  assert.equal(saveRes.status, 201);
+  const saveJson = await saveRes.json();
+  assert.equal(saveJson.data.levelReached, 20);
+  assert.equal(saveJson.data.petId, 'ranita_tucu');
+  assert.equal(saveJson.data.victory, true);
+
+  const listRes = await fetch(`${origin}/api/games/vivero-carnivoro/scores?limit=10`);
+  assert.equal(listRes.status, 200);
+  const listJson = await listRes.json();
+  assert.equal(listJson.ok, true);
+  assert.equal(listJson.scores.length, 1);
+  assert.equal(listJson.scores[0].playerName, 'Facu');
+  assert.equal(listJson.scores[0].score, 14850);
+  assert.equal(listJson.scores[0].levelReached, 20);
+  assert.equal(listJson.scores[0].petId, 'ranita_tucu');
 });
 
 test('un juego inexistente devuelve un error predecible', async (context) => {

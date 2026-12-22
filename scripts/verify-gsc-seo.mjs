@@ -163,6 +163,7 @@ function main() {
   const sitemapXml = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : '';
   assert(!sitemapXml.includes('admin.html'), 'sitemap.xml no debe incluir admin.html');
   assert(!sitemapXml.includes('jugar-dionaea'), 'sitemap.xml no debe incluir jugar-dionaea');
+  assert(!sitemapXml.includes('jugar-vivero'), 'sitemap.xml no debe incluir jugar-vivero');
 
   const productPages = new Set(['index.html', 'catalogo.html', ...SPECIES_SITEMAP_ROUTES.map((route) => routeToDistFile(route))]);
   let totalProductsValidated = 0;

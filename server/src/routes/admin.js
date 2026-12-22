@@ -59,6 +59,7 @@ import {
   getGeminiModel,
   isGeminiConfigured,
 } from '../services/gemini-assistant.js';
+import { ensureDefaultGamesSyncedInDb, markDefaultGameDeletedInDb } from '../utils/game-sync.js';
 import { extractManagedMediaKey } from '../utils/media-cleanup.js';
 
 function mapDbProduct(doc) {
@@ -574,6 +575,7 @@ export function createAdminRouter({ auth = null, appEnv = env, fetchImpl = globa
 
   router.get('/games', async (request, response) => {
     if (!isDatabaseConnected()) return response.status(200).json({ data: defaultAdminGames });
+    await ensureDefaultGamesSyncedInDb();
     const docs = await Game.find().sort({ sortOrder: 1 }).lean();
     return response.status(200).json({
       data: docs.length > 0 ? docs.map(mapDbGame) : defaultAdminGames,
@@ -646,6 +648,7 @@ export function createAdminRouter({ auth = null, appEnv = env, fetchImpl = globa
     const slug = z.string().regex(/^[a-z0-9-]+$/).parse(request.params.slug);
     const deleted = await Game.findOneAndDelete({ slug }).lean();
     if (!deleted) return response.status(404).json({ error: { code: 'GAME_NOT_FOUND', message: 'No encontramos ese juego.' } });
+    await markDefaultGameDeletedInDb(slug);
     return response.status(200).json({ data: { deletedSlug: slug } });
   });
 

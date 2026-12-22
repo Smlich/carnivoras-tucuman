@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Carnívoras Tucumán Identity + 60-30-10 Calm Reading Canvas */
+  --vc-ink: #1a151c;
+  --vc-text-body: #241f2b;
+  --vc-text-muted: #524a5c;
+  --vc-paper: #fffefa;
+  --vc-cream: #faf4e6;
+  --vc-cream-deep: #ece2cc;
+  --vc-leaf-dark: #164e32;
+  --vc-leaf: #2f7d32;
+  --vc-leaf-bright: #8bc34a;
+  --vc-trap: #c62828;
+  --vc-trap-soft: #e55353;
+  --vc-sunset: #3a2244;
+  --vc-sunset-mid: #5e3a87;
+  --vc-gold: #eab308;
+  --vc-water: #0284c7;
+
+  /* RPG Semantic Botanical Keywords (WCAG AA >= 4.8:1 on --vc-paper) */
+  --vc-sem-water: #0369a1;
+  --vc-sem-danger: #b91c1c;
+  --vc-sem-sun: #b45309;
+  --vc-sem-nature: #15803d;
+  --vc-sem-mucilage: #be185d;
+  --vc-sem-aura: #6d28d9;
+  --vc-sem-winter: #0f766e;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--vc-sunset);
+  color: var(--vc-text-body);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.font-display {
+  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-mono-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.cartoon-panel {
+  background: linear-gradient(180deg, #fffefa 0%, #f6efe0 100%);
+  border: 3px solid var(--vc-ink);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -3px 0 rgba(88, 68, 44, 0.1),
+    0 6px 0 var(--vc-ink),
+    0 12px 24px rgba(18, 12, 22, 0.35);
+  border-radius: 20px;
+}
+
+/* Calm luminous reading paper that lets RPG semantic colors & pictograms take center stage */
+.reading-sheet {
+  background-color: var(--vc-paper);
+  border: 1.5px solid rgba(26, 21, 28, 0.14);
+  border-radius: 12px;
+  color: var(--vc-text-body);
+}
+
+/* Colorblind accessibility mode: never rely on hue alone — distinct underline pattern + always-visible pictograms */
+.botany-repeat-icon {
+  display: none;
+}
+
+html[data-colorblind='1'] .botany-repeat-icon {
+  display: inline-block;
+}
+
+html[data-colorblind='1'] [data-botany-kind='water'] {
+  text-decoration-style: double;
+  text-decoration-thickness: 2px;
+}
+
+html[data-colorblind='1'] [data-botany-kind='danger'] {
+  text-decoration-style: wavy;
+  text-decoration-thickness: 2px;
+}
+
+html[data-colorblind='1'] [data-botany-kind='sun'] {
+  text-decoration-style: dashed;
+  text-decoration-thickness: 2px;
+}
+
+html[data-colorblind='1'] [data-botany-kind='nature'] {
+  text-decoration-style: solid;
+  text-decoration-thickness: 2.5px;
+}
+
+html[data-colorblind='1'] [data-botany-kind='mucilage'] {
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2.5px;
+}
+
+html[data-colorblind='1'] [data-botany-kind='aura'] {
+  text-decoration-style: double;
+  text-decoration-thickness: 2px;
+}
+
+html[data-colorblind='1'] [data-botany-kind='winter'] {
+  text-decoration-style: dashed;
+  text-decoration-thickness: 2px;
+}
+
+/* Easy-Reading mode for school-age readers: larger comfortable type & airy line spacing */
+html[data-easy-reading='1'] [data-botany-text='1'],
+html[data-easy-reading='1'] .reading-sheet {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  letter-spacing: 0.015em;
+}
+
+.cartoon-panel-dark {
+  background: linear-gradient(180deg, #322136 0%, #1d1321 100%);
+  color: var(--vc-cream);
+  border: 3px solid var(--vc-ink);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 244, 214, 0.18),
+    inset 0 -2.5px 0 rgba(0, 0, 0, 0.35),
+    0 5px 0 var(--vc-ink);
+  border-radius: 18px;
+}
+
+.hud-plaque-dark {
+  background: linear-gradient(180deg, rgba(48, 32, 52, 0.96) 0%, rgba(28, 18, 32, 0.96) 100%);
+  border: 3px solid var(--vc-ink);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 244, 214, 0.16),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 4px 0 var(--vc-ink);
+  border-radius: 16px;
+}
+
+.hud-plaque-cream {
+  background: linear-gradient(180deg, #fffdf6 0%, #f4e6c8 100%);
+  border: 3px solid var(--vc-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -2px 0 rgba(130, 82, 36, 0.16),
+    0 4px 0 var(--vc-ink);
+  border-radius: 16px;
+}
+
+.cartoon-btn {
+  border: 3px solid var(--vc-ink);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -3px 0 rgba(26, 21, 28, 0.16),
+    0 4px 0 var(--vc-ink);
+  border-radius: 15px;
+  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  font-weight: 700;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 120ms ease;
+  cursor: pointer;
+}
+
+.cartoon-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -3px 0 rgba(26, 21, 28, 0.16),
+    0 6px 0 var(--vc-ink);
+}
+
+.cartoon-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(26, 21, 28, 0.2),
+    0 2px 0 var(--vc-ink);
+}
+
+.cartoon-btn:focus-visible {
+  outline: 3px solid var(--vc-gold);
+  outline-offset: 2px;
+}
+
+/* Unmistakable controller focus ring (works even when browsers suppress :focus-visible on programmatic .focus()) */
+[data-gamepad-focus='1'] {
+  position: relative;
+  z-index: 2;
+  outline: 3px solid #facc15 !important;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px var(--vc-ink),
+    0 0 0 7px #facc15,
+    0 8px 18px rgba(250, 204, 21, 0.42) !important;
+}
+
+.cartoon-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hud-text-stroke {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.5px var(--vc-ink);
+  text-shadow: 0 2px 0 var(--vc-ink);
+}
+
+.hud-text-stroke-sm {
+  text-shadow:
+    -1px -1px 0 var(--vc-ink),
+     1px -1px 0 var(--vc-ink),
+    -1px  1px 0 var(--vc-ink),
+     1px  1px 0 var(--vc-ink),
+     0    2px 3px rgba(20, 14, 22, 0.9);
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.4s ease-in-out infinite;
+}
+
+@keyframes ctaSheen {
+  0%, 74% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  80% {
+    opacity: 0.36;
+  }
+  95% {
+    transform: translateX(280%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(280%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.title-cta-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.title-cta-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 38%;
+  opacity: 0;
+  transform: translateX(-160%) skewX(-22deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  pointer-events: none;
+  animation: ctaSheen 4.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .title-cta-primary::after {
+    animation: none;
+  }
+  .cartoon-btn {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse), (max-width: 1180px) {
+  body[data-state="playing"] .vivero-floating-nav {
+    display: none;
+  }
+}

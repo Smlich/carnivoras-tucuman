@@ -31,6 +31,7 @@ export default defineConfig({
         pinguicula: resolve(import.meta.dirname, 'pinguicula.html'),
         juegos: resolve(import.meta.dirname, 'juegos.html'),
         'jugar-dionaea': resolve(import.meta.dirname, 'jugar-dionaea.html'),
+        'jugar-vivero': resolve(import.meta.dirname, 'jugar-vivero.html'),
         contacto: resolve(import.meta.dirname, 'contacto.html'),
         admin: resolve(import.meta.dirname, 'admin.html'),
         privacidad: resolve(import.meta.dirname, 'privacidad.html'),

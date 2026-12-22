@@ -108,6 +108,7 @@ const KEYS = {
   products: 'catalog-products',
   gallery: 'gallery-items',
   games: 'games',
+  seededGameSlugs: 'seeded-game-slugs',
   orders: 'orders',
   users: 'registered-users',
   userCredentials: 'user-credentials',
@@ -488,8 +489,28 @@ async function loadGallery(store) {
 
 async function loadGames(store) {
   const stored = await readJsonBlob(store, KEYS.games, null);
-  const list = Array.isArray(stored) ? stored : defaultAdminGames;
-  return [...list].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  if (!Array.isArray(stored)) {
+    return [...defaultAdminGames].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  }
+
+  const seededSlugs = await readJsonBlob(store, KEYS.seededGameSlugs, null);
+  const knownSlugs = new Set([
+    ...(Array.isArray(seededSlugs) ? seededSlugs : []),
+    ...stored.map((item) => item?.slug).filter(Boolean),
+  ]);
+  const missingDefaults = defaultAdminGames.filter((item) => !knownSlugs.has(item.slug));
+
+  if (missingDefaults.length > 0) {
+    const merged = [...stored, ...missingDefaults];
+    const nextSeeded = [...new Set([...knownSlugs, ...missingDefaults.map((item) => item.slug)])];
+    await Promise.all([
+      store.setJSON(KEYS.games, merged),
+      store.setJSON(KEYS.seededGameSlugs, nextSeeded),
+    ]);
+    return [...merged].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  }
+
+  return [...stored].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 }
 
 async function loadOrders(store) {
@@ -1937,6 +1958,13 @@ export function createApiHandler({
             return { value: next };
           });
           if (outcome.response) return outcome.response;
+          if (method === 'DELETE') {
+            await updateJsonBlob(store, KEYS.seededGameSlugs, [], (slugs) => {
+              const current = Array.isArray(slugs) ? slugs : [];
+              if (current.includes(slug)) return { value: current };
+              return { value: [...current, slug] };
+            });
+          }
           return jsonResponse({ data: updated || { deletedSlug: slug } });
         }
 

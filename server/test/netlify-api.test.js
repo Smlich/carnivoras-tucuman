@@ -1159,3 +1159,78 @@ test('/api/visits en Netlify filtra bots y admin, deduplica por cookie/huella y 
   assert.equal(overviewJson.data.visitsDaily[6].count, 2);
 });
 
+test('Netlify Blobs auto-sincroniza vivero-carnivoro, permite puntajes y respeta DELETE desde Admin', async () => {
+  const { call, store } = setup();
+  await store.setJSON('games', [
+    {
+      id: 'dionaea-strike',
+      slug: 'dionaea-strike',
+      title: 'Dionaea Strike — Carnívora vs Moscas Alien',
+      description: 'Shoot ’em up aéreo en español.',
+      status: 'playable',
+      requiresAuth: true,
+      requiredProviders: ['google'],
+      platform: 'Carnívoras Tucumán · React + Canvas 2D',
+      embedUrl: '/jugar-dionaea.html',
+      adminEmbedUrl: '/jugar-dionaea.html',
+      adminProps: { adminMode: true },
+      aspectRatio: '16 / 9',
+      badge: 'Gratis con Google',
+      sortOrder: 0,
+    },
+  ]);
+
+  const playerToken = createUserToken({ id: 'u-vc', email: 'jugador@example.com', name: 'Mica' }, ADMIN_SECRET);
+  const playerHeaders = { cookie: `ct_user_session=${encodeURIComponent(playerToken)}`, origin: ORIGIN };
+
+  const gamesRes = await call('/api/games', { headers: playerHeaders });
+  assert.equal(gamesRes.status, 200);
+  const gamesJson = await gamesRes.json();
+  assert.deepEqual(
+    gamesJson.data.map((game) => game.slug),
+    ['dionaea-strike', 'vivero-carnivoro'],
+  );
+
+  const postScore = await call('/api/games/vivero-carnivoro/scores', {
+    method: 'POST',
+    headers: playerHeaders,
+    body: {
+      score: 11200,
+      highScore: 11200,
+      maxCombo: 22,
+      levelReached: 20,
+      victory: true,
+      elapsedSec: 390,
+      enemiesDefeated: 160,
+      damageTaken: 2,
+      petId: 'ranita_tucu',
+      difficulty: 'normal',
+    },
+  });
+  assert.equal(postScore.status, 201);
+
+  const getScores = await call('/api/games/vivero-carnivoro/scores?limit=10', { headers: playerHeaders });
+  assert.equal(getScores.status, 200);
+  const scoresJson = await getScores.json();
+  assert.equal(scoresJson.ok, true);
+  assert.equal(scoresJson.scores.length, 1);
+  assert.equal(scoresJson.scores[0].score, 11200);
+  assert.equal(scoresJson.scores[0].petId, 'ranita_tucu');
+  assert.equal(scoresJson.scores[0].levelReached, 20);
+
+  const deleteRes = await call('/api/admin/games/vivero-carnivoro', {
+    method: 'DELETE',
+    headers: adminHeaders(),
+  });
+  assert.equal(deleteRes.status, 200);
+
+  const afterDeleteRes = await call('/api/games', { headers: playerHeaders });
+  assert.equal(afterDeleteRes.status, 200);
+  const afterDeleteJson = await afterDeleteRes.json();
+  assert.deepEqual(
+    afterDeleteJson.data.map((game) => game.slug),
+    ['dionaea-strike'],
+  );
+});
+
+

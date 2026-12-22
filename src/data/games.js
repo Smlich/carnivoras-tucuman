@@ -21,4 +21,23 @@ export const games = [
     aspectRatio: '16 / 9',
     badge: 'Gratis con Google',
   },
+  {
+    id: 'vivero-carnivoro',
+    slug: 'vivero-carnivoro',
+    title: 'Vivero Carnívoro — El Ataque de las Moscas',
+    description: 'Defendé tu vivero tucumano de 20 oleadas de insectos con 5 plantas carnívoras reales, humor argento y botánica de verdad. Gratis al ingresar con Google.',
+    status: 'playable',
+    requiresAuth: true,
+    requiredProviders: ['google'],
+    platform: 'Carnívoras Tucumán · React + Canvas 2D',
+    embedUrl: '/jugar-vivero.html',
+    adminEmbedUrl: '/jugar-vivero.html',
+    adminProps: {
+      adminMode: true,
+      debugTools: true,
+      unlockAll: true,
+    },
+    aspectRatio: '16 / 9',
+    badge: 'Gratis con Google',
+  },
 ];

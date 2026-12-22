@@ -683,3 +683,55 @@ test('orderCreateSchema acepta nota de regalo de 345 caracteres y rechaza más d
   }));
 });
 
+test('mergeSiteSettings actualiza textos heredados de un solo juego y respeta textos personalizados', () => {
+  const upgraded = mergeSiteSettings({
+    home: {
+      directoryCards: [
+        {
+          title: 'Catálogo completo',
+          description: 'Descripción custom catálogo.',
+          href: '/catalogo.html',
+          cta: 'Abrir catálogo',
+        },
+        {
+          title: 'Zona de juegos gratis',
+          description: 'Jugá gratis en línea a Dionaea Strike con tu cuenta gratuita de Google o correo electrónico.',
+          href: '/juegos.html',
+          cta: 'Explorar juegos',
+        },
+      ],
+    },
+    pages: {
+      juegos: {
+        lead: 'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y competir en el ranking.',
+      },
+    },
+  });
+
+  assert.equal(upgraded.pages.juegos.lead, defaultSiteSettings.pages.juegos.lead);
+  assert.equal(upgraded.home.directoryCards[1].description, defaultSiteSettings.home.directoryCards[3].description);
+  assert.equal(upgraded.home.directoryCards[0].description, 'Descripción custom catálogo.');
+
+  const customPreserved = mergeSiteSettings({
+    home: {
+      directoryCards: [
+        {
+          title: 'Juegos del vivero',
+          description: 'Texto propio editado por el administrador.',
+          href: '/juegos.html',
+          cta: 'Entrar',
+        },
+      ],
+    },
+    pages: {
+      juegos: {
+        lead: 'Bajada personalizada por el administrador.',
+      },
+    },
+  });
+
+  assert.equal(customPreserved.pages.juegos.lead, 'Bajada personalizada por el administrador.');
+  assert.equal(customPreserved.home.directoryCards[0].description, 'Texto propio editado por el administrador.');
+});
+
+

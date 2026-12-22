@@ -1,0 +1,22 @@
+{
+  "name": "Vivero Carnívoro — Carnívoras Tucumán",
+  "short_name": "Vivero Carnívoro",
+  "description": "Defendé tu vivero tucumano con 5 plantas carnívoras reales, humor argento y botánica.",
+  "lang": "es-AR",
+  "start_url": "/jugar-vivero.html",
+  "display": "fullscreen",
+  "theme_color": "#3a2244",
+  "background_color": "#3a2244",
+  "icons": [
+    {
+      "src": "/images/catalog/optimized/favicon-64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/catalog/optimized/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
