@@ -34,27 +34,27 @@
 }
 
 :root[data-seasonal="christmas"] .site-header__inner {
-  padding-top: 17px;
+  padding-top: 21px;
   padding-bottom: 10px;
 }
 
 @media (max-width: 860px) {
   :root[data-seasonal="christmas"] .site-header__inner {
-    padding-top: 17px;
+    padding-top: 21px;
     padding-bottom: 8px;
   }
 }
 
 @media (max-width: 520px) {
   :root[data-seasonal="christmas"] .site-header__inner {
-    padding-top: 16px;
+    padding-top: 18px;
     padding-bottom: 8px;
   }
 }
 
 @media (max-width: 390px) {
   :root[data-seasonal="christmas"] .site-header__inner {
-    padding-top: 14px;
+    padding-top: 16px;
     padding-bottom: 8px;
   }
 }
@@ -149,17 +149,16 @@
   }
 }
 
-/* Gorro frontal limpio calibrado sobre el aro superior del logo (santa-hat 180×164)
-   El pompón ya apunta a la IZQUIERDA (lejos de "Carnívoras") sin necesidad de espejar.
-   La base de peluche blanco se apoya en el borde exterior (~y=10%) para NO tapar la Venus roja (y>=13%). */
+/* Gorro frontal recto (0deg) y centrado sobre el aro superior del logo (santa-hat 180×164).
+   El puño blanco (x=11.1%..98.9%, centro=55.0%) queda nivelado sobre el borde lima
+   con el vértice rojo centrado encima de la Venus roja (x=49.8%, y>=12.5%) sin taparla. */
 :root[data-seasonal="christmas"] .holiday-logo-hat {
   position: absolute;
   z-index: 3;
   display: block;
   height: auto;
   pointer-events: none;
-  transform-origin: 55% 96%;
-  transform: rotate(-8deg);
+  transform: none;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .28));
 }
 
@@ -170,15 +169,15 @@
 }
 
 :root[data-seasonal="christmas"] .holiday-logo-hat--header {
-  top: -33%;
-  left: 21%;
-  width: 48%;
+  top: -37.5%;
+  left: 20.3%;
+  width: 54%;
 }
 
 :root[data-seasonal="christmas"] .holiday-logo-hat--footer {
-  top: -35%;
-  left: 20%;
-  width: 50%;
+  top: -37.5%;
+  left: 20.3%;
+  width: 54%;
 }
 
 /* Guirnalda sinusoidal SVG luminosa (flujo normal, sin tapar contenido) */
