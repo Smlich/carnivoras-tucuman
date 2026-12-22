@@ -262,14 +262,49 @@
     text-wrap: balance;
   }
 
+  .hero-stage .hero {
+    padding-block: 12px 20px;
+    gap: 12px;
+  }
+
+  .hero-stage .hero__eyebrow-wrap {
+    display: flex;
+    margin-bottom: 6px;
+  }
+
+  .hero-stage .hero h1 {
+    margin-bottom: 7px;
+    font-size: clamp(1.62rem, 6.6vw, 2rem);
+    line-height: 1.05;
+  }
+
+  .hero-stage .hero__lead {
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  .hero-stage .hero__actions {
+    gap: 6px;
+  }
+
+  .hero-stage .hero__actions .button--dark {
+    min-height: 44px;
+  }
+
+  .hero-stage .hero__actions .button--outline-light {
+    min-height: 38px;
+    padding: 6px 14px;
+  }
+
   .hero-stage .price-freeze {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 6px 8px;
-    padding: 8px 12px;
-    margin-bottom: 14px;
+    gap: 5px 6px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
     border-radius: 12px;
   }
 
@@ -281,9 +316,9 @@
   }
 
   .hero-stage .price-freeze__tag {
-    padding: 3px 7px;
-    font-size: 9.5px;
-    letter-spacing: .04em;
+    padding: 3px 6px;
+    font-size: 9px;
+    letter-spacing: .03em;
     white-space: nowrap;
   }
 
@@ -295,26 +330,26 @@
     display: flex;
     align-items: center;
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
   }
 
   .hero-stage .price-freeze__unit {
     display: inline-flex;
     align-items: baseline;
-    gap: 3px;
-    padding: 3px 6px;
+    gap: 2.5px;
+    padding: 2.5px 5px;
     border-radius: 7px;
     white-space: nowrap;
   }
 
   .hero-stage .price-freeze__unit strong {
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1;
   }
 
   .hero-stage .price-freeze__unit span {
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: .02em;
   }
 
@@ -329,7 +364,7 @@
   }
 
   .hero-stage .hero__plate {
-    padding: 10px 10px 8px;
+    padding: 8px 8px 7px;
     border-radius: 36% 36% 18px 18px;
   }
 
