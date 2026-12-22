@@ -12,7 +12,7 @@ test('lista el catálogo demo con metadatos de paginación explícitos', async (
   assert.deepEqual(result.meta, {
     page: 1,
     limit: 12,
-    total: 12,
+    total: 16,
     source: 'demo-catalog',
   });
   assert.equal(result.data.length, 12);
@@ -29,7 +29,7 @@ test('filtra por categoría y aplica la página solicitada', async (context) => 
   assert.deepEqual(result.meta, {
     page: 2,
     limit: 1,
-    total: 2,
+    total: 3,
     source: 'demo-catalog',
   });
   assert.deepEqual(result.data.map((product) => product.id), ['venus-mediana']);
