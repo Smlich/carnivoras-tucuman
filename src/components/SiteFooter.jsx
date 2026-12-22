@@ -28,7 +28,7 @@ const legalLinks = [
   { label: 'Términos y entregas', href: '/terminos.html' },
   { label: 'Política de devoluciones', href: '/devoluciones.html' },
   { label: 'Privacidad y datos', href: '/privacidad.html' },
-  { label: 'Guía de agua y riego', href: '/cuidados.html#agua' },
+  { label: 'Guía de agua y riego', href: '/cuidados.html#riego' },
 ];
 
 function getSafeHref(value) {

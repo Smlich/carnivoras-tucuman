@@ -7,6 +7,7 @@ import {
   PUBLIC_SITEMAP_ROUTES,
   SPECIES_SITEMAP_ROUTES,
   buildCatalogCollectionJsonLd,
+  buildHomeFaqJsonLd,
   buildHomeFeaturedProductsJsonLd,
   buildLlmsTxt,
   buildMerchantFeedXml,
@@ -77,6 +78,7 @@ test('SPECIES_SEO_PAGES cumple longitudes de SEO y genera JSON-LD válido por es
         `https://carnivorastucuman.com.ar/${species.slug}.html#${matching[0].id}`,
       );
       assert.equal(firstSpeciesProduct.offers.shippingDetails['@type'], 'OfferShippingDetails');
+      assert.match(firstSpeciesProduct.offers.priceValidUntil, /^\d{4}-\d{2}-\d{2}$/);
       assert.equal(
         firstSpeciesProduct.offers.hasMerchantReturnPolicy.merchantReturnLink,
         'https://carnivorastucuman.com.ar/devoluciones.html',
@@ -94,6 +96,7 @@ test('buildCatalogCollectionJsonLd y buildLlmsTxt reflejan el catálogo base y e
   assert.equal(firstProduct.sku, products[0].id);
   assert.ok(firstProduct.image.endsWith('-960w.jpg'));
   assert.equal(firstProduct.offers.priceCurrency, 'ARS');
+  assert.match(firstProduct.offers.priceValidUntil, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(firstProduct.offers.url, `https://carnivorastucuman.com.ar/catalogo.html#${products[0].id}`);
   assert.equal(firstProduct.offers.shippingDetails['@type'], 'OfferShippingDetails');
   assert.equal(firstProduct.offers.shippingDetails.shippingRate.value, 0);
@@ -128,12 +131,18 @@ test('buildHomeFeaturedProductsJsonLd y buildMerchantFeedXml exponen los product
     featured.itemListElement[0].item.offers.url,
     `https://carnivorastucuman.com.ar/#${defaultSiteSettings.featuredProductIds[0]}`,
   );
+  assert.match(featured.itemListElement[0].item.offers.priceValidUntil, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(featured.itemListElement[0].item.image.endsWith('-960w.jpg'));
+
+  const homeFaq = buildHomeFaqJsonLd(defaultSiteSettings.home.faqItems);
+  assert.equal(homeFaq['@type'], 'FAQPage');
+  assert.equal(homeFaq.mainEntity.length, defaultSiteSettings.home.faqItems.length);
 
   const feedXml = buildMerchantFeedXml(products, 'https://carnivorastucuman.com.ar');
   assert.ok(feedXml.includes('<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">'));
   assert.ok(feedXml.includes('<g:id>venus-pequena</g:id>'));
   assert.ok(feedXml.includes('<g:image_link>https://carnivorastucuman.com.ar/images/catalog/optimized/venus-small-960w.jpg</g:image_link>'));
+  assert.ok(feedXml.includes('<g:product_type>Plantas carnívoras &gt; '));
   assert.ok(feedXml.includes('<g:price>6000 ARS</g:price>'));
   assert.ok(feedXml.includes('<g:identifier_exists>no</g:identifier_exists>'));
 });
@@ -162,6 +171,8 @@ test('las 4 páginas HTML estáticas mantienen paridad de footer editorial, sell
     }
 
     assert.ok(footerHtml.includes('href="/devoluciones.html"'), `${fileName}: falta /devoluciones.html en footer`);
+    assert.ok(!html.includes('/cuidados.html#agua'), `${fileName}: no debe contener ancla rota /cuidados.html#agua`);
+    assert.ok(footerHtml.includes('href="/cuidados.html#riego"'), `${fileName}: falta enlace corregido /cuidados.html#riego en footer`);
     assert.ok(footerHtml.includes('data-footer-reviews'), `${fileName}: falta [data-footer-reviews] en footer`);
     assert.ok(footerHtml.includes('Yerba Buena'), `${fileName}: falta zona Yerba Buena en footer`);
     assert.ok(footerHtml.includes('Tafí Viejo'), `${fileName}: falta zona Tafí Viejo en footer`);

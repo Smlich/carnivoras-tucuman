@@ -89,6 +89,10 @@ function validateMerchantProduct(product, fileName, domIds, seenOfferUrls) {
   assert(offer.priceCurrency === 'ARS', `${label}: offers.priceCurrency debe ser ARS`);
   assert(typeof offer.price === 'number' && Number.isFinite(offer.price) && offer.price > 0, `${label}: offers.price debe ser numérico > 0`);
   assert(
+    typeof offer.priceValidUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(offer.priceValidUntil),
+    `${label}: offers.priceValidUntil debe ser fecha YYYY-MM-DD (${offer.priceValidUntil})`,
+  );
+  assert(
     offer.availability === 'https://schema.org/InStock' || offer.availability === 'https://schema.org/OutOfStock',
     `${label}: offers.availability inválido`,
   );
@@ -176,11 +180,26 @@ function main() {
     assert(canonicalMatch && canonicalMatch[1] === expectedCanonical, `${fileName}: canonical esperado ${expectedCanonical}`);
 
     const titleMatch = /<title>([^<]+)<\/title>/i.exec(html);
-    assert(Boolean(titleMatch && titleMatch[1].trim()), `${fileName}: falta <title> no vacío`);
+    const titleText = titleMatch ? titleMatch[1].trim() : '';
+    assert(Boolean(titleText), `${fileName}: falta <title> no vacío`);
+    assert(
+      titleText.length >= 20 && titleText.length <= 65,
+      `${fileName}: <title> fuera de rango óptimo 20–65 caracteres (${titleText.length}: "${titleText}")`,
+    );
 
     const descMatch = /<meta\s+[^>]*name=["']description["'][^>]*content=["']([^"']+)["'][^>]*>/i.exec(html)
       || /<meta\s+[^>]*content=["']([^"']+)["'][^>]*name=["']description["'][^>]*>/i.exec(html);
-    assert(Boolean(descMatch && descMatch[1].trim()), `${fileName}: falta <meta name="description">`);
+    const descText = descMatch ? descMatch[1].trim() : '';
+    assert(Boolean(descText), `${fileName}: falta <meta name="description">`);
+    assert(
+      descText.length >= 90 && descText.length <= 165,
+      `${fileName}: meta description fuera de rango 90–165 caracteres (${descText.length})`,
+    );
+
+    assert(
+      !html.includes('/cuidados.html#agua'),
+      `${fileName}: contiene ancla rota /cuidados.html#agua (usar /cuidados.html#riego)`,
+    );
 
     const h1Count = [...html.matchAll(/<h1\b/gi)].length;
     assert(h1Count === 1, `${fileName}: debe tener exactamente 1 <h1> (tiene ${h1Count})`);
@@ -217,6 +236,22 @@ function main() {
           && storeSchema?.hasMerchantReturnPolicy?.merchantReturnLink === `${siteUrl}${RETURN_POLICY_PATH}`,
         'index.html: GardenStore.hasMerchantReturnPolicy debe apuntar a /devoluciones.html con MerchantReturnNotPermitted',
       );
+      const faqSchema = parsedSchemas.find((item) => item['@type'] === 'FAQPage');
+      assert(
+        Boolean(faqSchema && Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length >= 4),
+        'index.html: falta schema FAQPage con >= 4 preguntas',
+      );
+    }
+
+    if (fileName === 'cuidados.html') {
+      const mainMatch = /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(html);
+      const mainHtml = mainMatch ? mainMatch[1] : '';
+      for (const speciesRoute of SPECIES_SITEMAP_ROUTES) {
+        assert(
+          mainHtml.includes(`href="${speciesRoute}"`),
+          `cuidados.html: falta enlace interno a ${speciesRoute} dentro de <main>`,
+        );
+      }
     }
 
     if (fileName === 'devoluciones.html') {
@@ -256,6 +291,8 @@ function main() {
     );
     for (const [idx, match] of feedItems.entries()) {
       const itemXml = match[1];
+      const productTypeMatch = /<g:product_type>([^<]+)<\/g:product_type>/i.exec(itemXml);
+      assert(Boolean(productTypeMatch && productTypeMatch[1].trim()), `merchant-feed.xml item #${idx + 1}: falta <g:product_type>`);
       const imgMatch = /<g:image_link>([^<]+)<\/g:image_link>/i.exec(itemXml);
       assert(Boolean(imgMatch), `merchant-feed.xml item #${idx + 1}: falta <g:image_link>`);
       if (imgMatch) {

@@ -119,7 +119,14 @@ export function buildOfferShippingDetails() {
   };
 }
 
-function buildProductSchemaItem(product, baseUrl, targetPageUrl) {
+/** Devuelve una fecha futura YYYY-MM-DD (fin del año siguiente) para priceValidUntil en Offer JSON-LD. */
+export function getDefaultPriceValidUntil(todayIso = getArgentinaTodayIso()) {
+  const year = Number(String(todayIso).slice(0, 4));
+  const targetYear = Number.isFinite(year) && year >= 2024 ? year + 1 : 2027;
+  return `${targetYear}-12-31`;
+}
+
+function buildProductSchemaItem(product, baseUrl, targetPageUrl, priceValidUntil = getDefaultPriceValidUntil()) {
   const isAvailable = product?.stockStatus !== 'unavailable';
   const productUrl = product?.id
     ? `${targetPageUrl}#${encodeURIComponent(product.id)}`
@@ -140,6 +147,7 @@ function buildProductSchemaItem(product, baseUrl, targetPageUrl) {
       '@type': 'Offer',
       priceCurrency: 'ARS',
       price: Number(product.price) || 0,
+      priceValidUntil,
       itemCondition: 'https://schema.org/NewCondition',
       availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       url: productUrl,
@@ -199,6 +207,7 @@ export function buildMerchantFeedXml(products = [], siteUrl) {
       `      <g:description>${escapeXml(product.description)}</g:description>`,
       `      <g:link>${escapeXml(productLink)}</g:link>`,
       `      <g:image_link>${escapeXml(imageLink)}</g:image_link>`,
+      `      <g:product_type>Plantas carnívoras &gt; ${escapeXml(product.categoryLabel || product.species || 'Ejemplares')}</g:product_type>`,
       `      <g:availability>${availability}</g:availability>`,
       `      <g:price>${price} ARS</g:price>`,
       '      <g:condition>new</g:condition>',
@@ -227,6 +236,26 @@ export function buildMerchantFeedXml(products = [], siteUrl) {
   ].join('\n');
 }
 
+/** Genera el JSON-LD FAQPage de la portada sincronizado con las FAQs visibles. */
+export function buildHomeFaqJsonLd(faqItems = []) {
+  const validItems = (Array.isArray(faqItems) ? faqItems : []).filter(
+    (faq) => faq && String(faq.question || '').trim() && String(faq.answer || '').trim(),
+  );
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: validItems.map((faq) => ({
+      '@type': 'Question',
+      name: String(faq.question).trim(),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: String(faq.answer).trim(),
+      },
+    })),
+  };
+}
+
 /** Genera el JSON-LD CollectionPage + ItemList de catálogo sincronizado con el catálogo base. */
 export function buildCatalogCollectionJsonLd(products, siteUrl) {
   const baseUrl = resolveSiteUrl({ SITE_URL: siteUrl });
@@ -236,7 +265,8 @@ export function buildCatalogCollectionJsonLd(products, siteUrl) {
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Catálogo de plantas carnívoras | Carnívoras Tucumán',
+    name: 'Venta de plantas carnívoras y precios | Carnívoras Tucumán',
+    description: 'Catálogo y venta de plantas carnívoras en Tucumán: Venus atrapamoscas, Drosera capensis, Sarracenia, combos iniciales y sustrato con precios en pesos argentinos.',
     url: catalogUrl,
     inLanguage: 'es-AR',
     mainEntity: {

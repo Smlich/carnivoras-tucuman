@@ -8,6 +8,7 @@ import { defaultSiteSettings } from '../src/data/site-defaults.js';
 import { matchProductsForSpecies, SPECIES_SEO_PAGES } from '../src/data/species-seo.js';
 import {
   buildCatalogCollectionJsonLd,
+  buildHomeFaqJsonLd,
   buildHomeFeaturedProductsJsonLd,
   buildLlmsTxt,
   buildMerchantFeedXml,
@@ -103,6 +104,18 @@ function injectHomeFeaturedJsonLd(siteUrl) {
   writeFileSync(indexPath, updated, 'utf8');
 }
 
+function injectHomeFaqJsonLd() {
+  const placeholderPattern = /<script type="application\/ld\+json" data-seo-dynamic="home-faq">[\s\S]*?<\/script>/;
+  const indexPath = resolve(distDir, 'index.html');
+  const html = readFileSync(indexPath, 'utf8');
+  if (!placeholderPattern.test(html)) {
+    throw new Error('Falta placeholder JSON-LD dinámico data-seo-dynamic="home-faq" en dist/index.html.');
+  }
+  const faqPayload = buildHomeFaqJsonLd(defaultSiteSettings.home.faqItems);
+  const updated = html.replace(placeholderPattern, () => serializeJsonLdTag(faqPayload));
+  writeFileSync(indexPath, updated, 'utf8');
+}
+
 function injectSpeciesJsonLd(siteUrl) {
   const placeholderPattern = /<script type="application\/ld\+json" data-seo-dynamic="species">[\s\S]*?<\/script>/;
   for (const species of SPECIES_SEO_PAGES) {
@@ -162,6 +175,7 @@ async function runPostBuildSeo() {
   }
 
   injectHomeFeaturedJsonLd(siteUrl);
+  injectHomeFaqJsonLd();
   refreshCatalogJsonLd(siteUrl);
   injectSpeciesJsonLd(siteUrl);
   refreshCareArticleDate(todayIso);
