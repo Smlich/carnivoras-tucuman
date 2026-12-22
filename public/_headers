@@ -26,10 +26,10 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /visit-counter.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 /mobile-nav.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 /site.webmanifest
   Cache-Control: public, max-age=86400

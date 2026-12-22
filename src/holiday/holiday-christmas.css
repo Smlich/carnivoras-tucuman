@@ -463,19 +463,19 @@
   height: auto;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   :root[data-seasonal="christmas"] .price-freeze {
-    margin-top: 32px;
+    margin-top: 23px;
   }
 
   :root[data-seasonal="christmas"] .price-freeze__header {
-    padding-right: 44px;
+    padding-right: 0;
   }
 
   :root[data-seasonal="christmas"] .holiday-price-hat {
-    top: -29px;
+    top: -22px;
     right: 10px;
-    width: 38px;
+    width: 29px;
   }
 }
 
