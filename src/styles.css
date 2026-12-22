@@ -1,3 +1,5 @@
+@import './holiday/holiday-christmas.css';
+
 /* Fuentes autoalojadas WOFF2 (latin + latin-ext) y métricas de fallback para CLS 0 */
 @font-face {
   font-family: 'Bricolage Grotesque';
@@ -341,7 +343,14 @@ img { display: block; max-width: 100%; height: auto; }
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
   overflow: visible;
+}
+
+.brand__logo-wrap--footer {
+  width: 52px;
+  height: 52px;
 }
 
 .brand picture { display: block; flex: 0 0 auto; }
@@ -852,8 +861,7 @@ h3,
 p { margin-top: 0; }
 
 h1,
-h2,
-.holiday-banner__title {
+h2 {
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -.025em;
@@ -4128,6 +4136,7 @@ h2 em {
 @media (min-width: 861px) and (max-width: 1220px) {
   .site-header__inner { gap: 10px; }
   .brand { gap: 8px; }
+  .brand__logo-wrap:not(.brand__logo-wrap--footer),
   .brand__logo { width: 40px; height: 40px; }
   .brand__text strong { font-size: 17px; }
   .brand__text span { font-size: 10px; letter-spacing: .1em; }
@@ -4276,6 +4285,7 @@ h2 em {
 
 @media (max-width: 520px) {
   .brand { gap: 8px; }
+  .brand__logo-wrap:not(.brand__logo-wrap--footer),
   .brand__logo { width: 38px; height: 38px; }
   .brand__text strong { font-size: 16.5px; }
   .brand__text span { font-size: 9.5px; }
@@ -4307,6 +4317,7 @@ h2 em {
   :root { --shell: calc(100% - 20px); }
   .site-header__inner { gap: 6px; }
   .brand { gap: 6px; }
+  .brand__logo-wrap:not(.brand__logo-wrap--footer),
   .brand__logo { width: 32px; height: 32px; }
   .brand__text strong { font-size: 14.5px; }
   .brand__text span { font-size: 8.5px; letter-spacing: .08em; }
@@ -5405,16 +5416,9 @@ h2 em {
 }
 
 /* ==========================================================================
-   NAVIDAD BOTÁNICA ("EDICIÓN FIESTAS") + TRANSICIONES MODERNAS
+   TRANSICIONES MODERNAS, IMÁGENES Y ACCIONES DE CATÁLOGO
+   Los estilos navideños viven en src/holiday/holiday-christmas.css
    ========================================================================== */
-
-:root[data-seasonal="christmas"] {
-  --holiday-crimson: #c92a2a;
-  --holiday-ruby: #7a1824;
-  --holiday-gold: #e6bc53;
-  --holiday-gold-ink: #5c3f06;
-  --holiday-pine: #0a281c;
-}
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -5443,7 +5447,6 @@ h2 em {
 
 .hero__lead,
 .page-banner__lead,
-.holiday-banner__lead,
 .product-card__description {
   text-wrap: pretty;
 }
@@ -5510,584 +5513,6 @@ h2 em {
   }
 }
 
-/* Barra superior festiva */
-.announcement-bar--holiday {
-  border-bottom-color: rgba(230, 188, 83, .3);
-  background: linear-gradient(90deg, #061911 0%, #0e2e20 52%, #2b1216 100%);
-  color: #f4f2e6;
-}
-
-.announcement-bar--holiday .announcement-bar__sep {
-  color: #f3cb68;
-}
-
-.announcement-bar__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  padding: 2px 9px;
-  border: 1px solid rgba(230, 188, 83, .45);
-  border-radius: 999px;
-  color: #f6d889;
-  background: rgba(230, 188, 83, .16);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.announcement-bar__ornament {
-  display: inline-flex;
-  width: 14px;
-  height: 17px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-}
-
-.announcement-bar__ornament img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-:root[data-seasonal="off"] [data-seasonal-bar] {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .announcement-bar--holiday {
-    padding: 5px 12px;
-    font-size: 11px;
-    line-height: 1.3;
-  }
-
-  .announcement-bar--holiday .announcement-bar__inner {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 8px;
-    min-width: 0;
-  }
-
-  .announcement-bar--holiday .announcement-bar__item {
-    min-width: 0;
-    max-width: 100%;
-    text-wrap: balance;
-  }
-}
-
-/* Gorro de Navidad renderizado sobre el logo circular (0 px de ancho extra) */
-.brand__santa-hat {
-  position: absolute;
-  z-index: 3;
-  top: -10px;
-  left: -6px;
-  display: block;
-  width: 34px;
-  height: auto;
-  pointer-events: none;
-  transform: rotate(-16deg);
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .34));
-}
-
-.brand__santa-hat img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-:root[data-seasonal="off"] .brand__santa-hat {
-  display: none;
-}
-
-@media (min-width: 861px) and (max-width: 1220px) {
-  .brand__santa-hat {
-    top: -8px;
-    left: -5px;
-    width: 29px;
-  }
-}
-
-@media (max-width: 860px) {
-  .brand__santa-hat {
-    top: -8px;
-    left: -5px;
-    width: 28px;
-  }
-}
-
-@media (max-width: 520px) {
-  .brand__santa-hat {
-    top: -6px;
-    left: -4px;
-    width: 24px;
-  }
-}
-
-@media (max-width: 390px) {
-  .brand__santa-hat {
-    top: -5px;
-    left: -3px;
-    width: 21px;
-  }
-}
-
-/* Guirnalda botánica de micro-luces cálidas bajo la cabecera */
-@keyframes holiday-garland-shimmer {
-  0%, 100% { opacity: .88; }
-  50% { opacity: 1; }
-}
-
-.holiday-garland {
-  height: 7px;
-  width: 100%;
-  pointer-events: none;
-  background-color: #071c13;
-  background-image:
-    radial-gradient(circle at 18px 4px, #fff2bf 0 1.4px, rgba(247, 216, 124, .88) 1.5px 2.8px, rgba(247, 216, 124, 0) 4.4px),
-    radial-gradient(circle at 60px 3.5px, #ffd3ce 0 1.3px, rgba(228, 78, 68, .88) 1.4px 2.7px, rgba(228, 78, 68, 0) 4.3px),
-    radial-gradient(circle at 102px 4px, #effcb8 0 1.3px, rgba(198, 245, 97, .82) 1.4px 2.6px, rgba(198, 245, 97, 0) 4.2px),
-    linear-gradient(90deg, #061911 0%, #0e2e20 52%, #2b1216 100%);
-  background-size: 126px 7px, 126px 7px, 126px 7px, 100% 100%;
-  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
-  border-bottom: 1px solid rgba(230, 188, 83, .22);
-  opacity: .96;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .holiday-garland {
-    animation: holiday-garland-shimmer 4.6s ease-in-out infinite;
-  }
-}
-
-:root[data-garland="off"] .holiday-garland,
-:root[data-seasonal="off"] .holiday-garland {
-  display: none;
-}
-
-/* Gorro de Navidad sobre la corona del arco del hero */
-:root[data-seasonal="christmas"] .hero-stage .hero__visual {
-  padding-top: 26px;
-}
-
-.hero__plate {
-  overflow: visible;
-}
-
-.hero__santa-hat {
-  position: absolute;
-  z-index: 4;
-  top: -30px;
-  left: 50%;
-  display: block;
-  width: 84px;
-  height: auto;
-  pointer-events: none;
-  transform: translateX(-52%) rotate(-10deg);
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .42));
-}
-
-.hero__santa-hat img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-:root[data-seasonal="off"] .hero__santa-hat {
-  display: none;
-}
-
-@media (max-width: 860px) {
-  :root[data-seasonal="christmas"] .hero-stage .hero__visual {
-    padding-top: 22px;
-  }
-
-  .hero__santa-hat {
-    top: -22px;
-    width: 60px;
-  }
-}
-
-/* Destellos cálidos sutiles en Hero y PageBanner durante Fiestas */
-:root[data-seasonal="christmas"] .hero-stage {
-  background:
-    radial-gradient(ellipse at 82% 8%, rgba(230, 188, 83, .14), transparent 44%),
-    radial-gradient(ellipse at 12% 18%, rgba(201, 42, 42, .12), transparent 38%),
-    radial-gradient(ellipse at 84% 88%, rgba(183, 244, 62, .1), transparent 40%),
-    linear-gradient(155deg, var(--bog-abyss) 0%, var(--holiday-pine, var(--bog-canopy)) 56%, #140f12 100%);
-}
-
-:root[data-seasonal="christmas"] .page-banner {
-  border-bottom-color: rgba(230, 188, 83, .32);
-  background-image:
-    linear-gradient(to right, rgba(230, 188, 83, .045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(230, 188, 83, .045) 1px, transparent 1px),
-    radial-gradient(ellipse at 84% 12%, rgba(230, 188, 83, .14), transparent 44%),
-    radial-gradient(ellipse at 14% 88%, rgba(201, 42, 42, .12), transparent 40%),
-    linear-gradient(155deg, var(--bog-abyss) 0%, var(--holiday-pine, var(--bog-canopy)) 58%, #1a1014 100%);
-}
-
-/* Showcase Navidad Botánica ("Regalá una carnívora viva") */
-.holiday-banner {
-  padding-block: clamp(22px, 3.6vw, 38px);
-  background: var(--paper);
-}
-
-.holiday-banner--compact {
-  padding-block: clamp(16px, 2.4vw, 24px) 0;
-}
-
-.holiday-banner__card {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(20px, 3.5vw, 36px);
-  overflow: hidden;
-  padding: clamp(20px, 3.8vw, 38px);
-  border: 1.5px solid rgba(230, 188, 83, .38);
-  border-radius: 24px;
-  color: #f6f4e8;
-  background:
-    radial-gradient(ellipse at 92% 10%, rgba(230, 188, 83, .18), transparent 46%),
-    radial-gradient(ellipse at 6% 94%, rgba(201, 42, 42, .22), transparent 44%),
-    linear-gradient(140deg, #061811 0%, #0a281c 56%, #2a1116 100%);
-  box-shadow: 0 22px 52px rgba(5, 22, 16, .18), inset 0 1px 0 rgba(230, 188, 83, .2);
-}
-
-.holiday-banner--compact .holiday-banner__card {
-  padding: clamp(18px, 2.8vw, 26px);
-  border-radius: 20px;
-}
-
-.holiday-banner__copy {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-
-.holiday-banner__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: #f6d889;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  overflow-wrap: break-word;
-}
-
-.holiday-banner__eyebrow-icon {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  color: #f3cb68;
-}
-
-.holiday-banner__title {
-  margin: 0;
-  max-width: 24ch;
-  color: #fbfaf2;
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 4.4vw, 2.55rem);
-  font-weight: 800;
-  letter-spacing: -.025em;
-  line-height: 1.08;
-}
-
-.holiday-banner--compact .holiday-banner__title {
-  font-size: clamp(1.35rem, 3.2vw, 1.9rem);
-}
-
-.holiday-banner__title em {
-  margin-inline: .06em;
-  color: #f3cb68;
-  font-family: var(--font-accent);
-  font-style: italic;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.holiday-banner__lead {
-  margin: 0;
-  max-width: 60ch;
-  color: #d8e5da;
-  font-size: clamp(14px, 1.25vw, 15.5px);
-  line-height: 1.6;
-}
-
-.holiday-banner__pillars {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.holiday-banner__pillar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 8px 12px;
-  border: 1px solid rgba(230, 188, 83, .24);
-  border-radius: 12px;
-  color: #f4f2e6;
-  background: rgba(255, 255, 255, .06);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.holiday-banner__pillar::before {
-  content: '✦';
-  flex-shrink: 0;
-  color: #f3cb68;
-  font-size: 12px;
-}
-
-.holiday-banner__delivery {
-  margin: 2px 0 0;
-  color: #cbdcd0;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.5;
-  overflow-wrap: break-word;
-}
-
-.holiday-banner__side {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 16px;
-  min-width: 0;
-  overflow: visible;
-}
-
-.holiday-banner__visual-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 360px;
-  margin-inline: auto;
-  overflow: visible;
-}
-
-.holiday-banner__visual {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid rgba(230, 188, 83, .38);
-  border-radius: 18px;
-  background: #071d14;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .08);
-}
-
-.holiday-banner__visual picture,
-.holiday-banner__visual img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-}
-
-.holiday-banner__visual--compact {
-  width: 112px;
-  height: 112px;
-  flex-shrink: 0;
-  margin-inline: auto;
-  border-radius: 16px;
-}
-
-.holiday-banner__visual--compact picture,
-.holiday-banner__visual--compact img {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 1 / 1;
-}
-
-.holiday-banner__bauble {
-  display: none;
-  position: absolute;
-  z-index: 3;
-  top: -18px;
-  right: -14px;
-  width: 46px;
-  height: auto;
-  pointer-events: none;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .44));
-}
-
-.holiday-banner__bauble img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.holiday-banner__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-
-.holiday-banner__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 18px;
-  border-radius: var(--radius-btn);
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.25;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
-}
-
-.holiday-banner__btn:hover {
-  transform: translateY(-1px);
-}
-
-.holiday-banner__btn--primary {
-  border: 1.5px solid #f2cc6b;
-  color: #061811;
-  background: #f2cc6b;
-  box-shadow: 0 10px 22px rgba(242, 204, 107, .22);
-}
-
-.holiday-banner__btn--primary:hover {
-  border-color: #fae096;
-  color: #061811;
-  background: #fae096;
-}
-
-.holiday-banner__btn--secondary {
-  border: 1.5px solid rgba(246, 216, 137, .5);
-  color: #f6f4e8;
-  background: rgba(6, 24, 17, .5);
-}
-
-.holiday-banner__btn--secondary:hover {
-  border-color: #f2cc6b;
-  color: #f6d889;
-  background: rgba(242, 204, 107, .12);
-}
-
-.holiday-banner :focus-visible {
-  outline: 3px solid #f2cc6b;
-  outline-offset: 3px;
-}
-
-@media (min-width: 521px) and (max-width: 1023px) {
-  .holiday-banner--compact .holiday-banner__side {
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 18px;
-  }
-
-  .holiday-banner__visual--compact {
-    width: 124px;
-    height: 124px;
-    margin-inline: 0;
-  }
-}
-
-@media (min-width: 768px) {
-  .holiday-banner__pillars {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .holiday-banner__actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .holiday-banner--compact .holiday-banner__actions {
-    justify-content: flex-start;
-  }
-
-  .holiday-banner__btn {
-    width: auto;
-  }
-}
-
-@media (min-width: 1024px) {
-  .holiday-banner__card {
-    grid-template-columns: minmax(0, 1.32fr) minmax(290px, .82fr);
-    align-items: center;
-  }
-
-  .holiday-banner--compact .holiday-banner__card {
-    grid-template-columns: minmax(0, 1.25fr) minmax(360px, .92fr);
-  }
-
-  .holiday-banner__bauble {
-    display: block;
-  }
-
-  .holiday-banner--compact .holiday-banner__side {
-    flex-direction: row;
-    align-items: center;
-    gap: 18px;
-  }
-
-  .holiday-banner__visual--compact {
-    width: 132px;
-    height: 132px;
-    margin-inline: 0;
-  }
-
-  .holiday-banner__actions {
-    flex: 1 1 auto;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .holiday-banner--compact .holiday-banner__actions {
-    justify-content: center;
-  }
-}
-
-/* Etiqueta "Ideal regalo" en ProductCard */
-.product-card__gift-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  padding: 2px 7px;
-  border: 1px solid rgba(201, 42, 42, .32);
-  border-radius: 5px;
-  color: #7a1824;
-  background: linear-gradient(135deg, rgba(230, 188, 83, .28), rgba(201, 42, 42, .1));
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 /* Botón compartir en CatalogLightbox */
 .catalog-viewer__share-btn {
   display: inline-flex;
@@ -6121,107 +5546,6 @@ h2 em {
   }
 }
 
-/* Toggle "Es para regalar en estas Fiestas" en CartDrawer */
-.cart-gift-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  margin: 4px 0 12px;
-  padding: 10px 12px;
-  border: 1.5px solid rgba(122, 24, 36, .28);
-  border-radius: 12px;
-  color: var(--ink);
-  background: linear-gradient(135deg, #fbf7ea 0%, #f8f1eb 100%);
-  text-align: left;
-  cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, color .18s ease;
-}
-
-.cart-gift-toggle:hover {
-  border-color: #8f1d2c;
-}
-
-.cart-gift-toggle__icon {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 8px;
-  background: rgba(230, 188, 83, .22);
-}
-
-.cart-gift-toggle__render {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cart-gift-toggle__render img {
-  display: block;
-  width: 22px;
-  height: 28px;
-  object-fit: contain;
-}
-
-.cart-gift-toggle__copy {
-  display: grid;
-  flex: 1 1 auto;
-  gap: 2px;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-.cart-gift-toggle__copy strong {
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.cart-gift-toggle__copy small {
-  color: var(--ink-muted);
-  font-size: 11.5px;
-  line-height: 1.3;
-}
-
-.cart-gift-toggle__state {
-  flex-shrink: 0;
-  padding: 4px 9px;
-  border: 1px solid rgba(122, 24, 36, .3);
-  border-radius: 999px;
-  color: #7a1824;
-  background: rgba(255, 255, 255, .75);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.cart-gift-toggle.is-active {
-  border-color: #e6bc53;
-  color: #f6f4e8;
-  background: #0b281c;
-}
-
-.cart-gift-toggle.is-active .cart-gift-toggle__icon {
-  color: #061811;
-  background: #f2cc6b;
-}
-
-.cart-gift-toggle.is-active .cart-gift-toggle__copy small {
-  color: #d6e4d8;
-}
-
-.cart-gift-toggle.is-active .cart-gift-toggle__state {
-  border-color: #f2cc6b;
-  color: #061811;
-  background: #f2cc6b;
-}
 
 
 

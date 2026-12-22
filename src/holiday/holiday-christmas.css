@@ -1,0 +1,995 @@
+/* ==========================================================================
+   MODO NAVIDAD ("EDICIÓN FIESTAS") — MÓDULO CSS DESACOPLADO
+   Para retirar los estilos navideños: eliminar esta carpeta y la línea
+   `@import './holiday/holiday-christmas.css';` en `src/styles.css`.
+   ========================================================================== */
+
+/* Reglas de apagado garantizado (fuera del scope christmas) */
+:root[data-seasonal="off"] [data-holiday-only],
+:root[data-seasonal="off"] [data-seasonal-bar],
+:root[data-seasonal="off"] .holiday-garland,
+:root[data-garland="off"] .holiday-garland,
+:root[data-holiday-snow="off"] .holiday-snowfall {
+  display: none !important;
+}
+
+/* Paleta y atmósfera cálida de Fiestas */
+:root[data-seasonal="christmas"] {
+  --holiday-crimson: #c92a2a;
+  --holiday-ruby: #7a1824;
+  --holiday-gold: #e6bc53;
+  --holiday-gold-soft: #f3cb68;
+  --holiday-gold-pale: #f6d889;
+  --holiday-gold-ink: #5c3f06;
+  --holiday-pine: #0a281c;
+  --holiday-pine-deep: #061811;
+  --paper: #f7f3e8;
+  --surface: #fcfaf3;
+}
+
+/* Cabecera cálida y aire superior para que el gorro nunca roce .announcement-bar */
+:root[data-seasonal="christmas"] .site-header {
+  border-bottom-color: rgba(230, 188, 83, .28);
+  background: rgba(247, 243, 232, .95);
+}
+
+:root[data-seasonal="christmas"] .site-header__inner {
+  padding-top: 24px;
+  padding-bottom: 10px;
+}
+
+@media (max-width: 860px) {
+  /* En 521–860px el logo mide 48px: 24px deja ~+4px de aire sobre la copa */
+  :root[data-seasonal="christmas"] .site-header__inner {
+    padding-top: 24px;
+    padding-bottom: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  /* Con logo de 38px: 18px deja ~+4.5px de aire sobre la copa */
+  :root[data-seasonal="christmas"] .site-header__inner {
+    padding-top: 18px;
+    padding-bottom: 8px;
+  }
+}
+
+@media (max-width: 390px) {
+  /* Con logo de 32px: 15px deja ~+8px de aire sobre la copa */
+  :root[data-seasonal="christmas"] .site-header__inner {
+    padding-top: 15px;
+    padding-bottom: 8px;
+  }
+}
+
+/* Barra superior festiva */
+:root[data-seasonal="christmas"] .announcement-bar--holiday {
+  border-bottom-color: rgba(230, 188, 83, .3);
+  color: #f4f2e6;
+  background: linear-gradient(90deg, #061911 0%, #0e2e20 52%, #2b1216 100%);
+}
+
+:root[data-seasonal="christmas"] .announcement-bar--holiday .announcement-bar__sep {
+  color: var(--holiday-gold-soft);
+}
+
+:root[data-seasonal="christmas"] .announcement-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border: 1px solid rgba(230, 188, 83, .45);
+  border-radius: 999px;
+  color: var(--holiday-gold-pale);
+  background: rgba(230, 188, 83, .16);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:root[data-seasonal="christmas"] .announcement-bar__spark {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--holiday-gold-soft);
+}
+
+:root[data-seasonal="christmas"] .announcement-bar__ornament {
+  display: inline-flex;
+  width: 14px;
+  height: 17px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+:root[data-seasonal="christmas"] .announcement-bar__ornament img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  :root[data-seasonal="christmas"] .announcement-bar.announcement-bar--holiday {
+    padding: 6px 12px;
+    font-size: 11px;
+    line-height: 1.32;
+  }
+
+  :root[data-seasonal="christmas"] .announcement-bar.announcement-bar--holiday .announcement-bar__inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px 12px;
+    min-width: 0;
+  }
+
+  :root[data-seasonal="christmas"] .announcement-bar.announcement-bar--holiday .announcement-bar__item {
+    display: inline-flex;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  :root[data-seasonal="christmas"] .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(n+3):nth-child(-n+4) {
+    display: inline-flex;
+  }
+
+  :root[data-seasonal="christmas"] .announcement-bar.announcement-bar--holiday .announcement-bar__sep {
+    display: none;
+  }
+}
+
+/* Gorro calibrado sobre el logo circular (santa-hat 180×142)
+   Geometría real del peluche: cuffCenter=(38.6%, 95.8%), cuffSlope=7.6° (izq→der abajo).
+   rotate(7.6deg) scaleX(-1) invierte el pompón hacia la IZQUIERDA (lejos de "Carnívoras")
+   y nivela el borde blanco de forma horizontal sobre el aro superior del círculo. */
+:root[data-seasonal="christmas"] .holiday-logo-hat {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  transform-origin: 38.6% 95.8%;
+  transform: rotate(7.6deg) scaleX(-1);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .34));
+}
+
+:root[data-seasonal="christmas"] .holiday-logo-hat img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+:root[data-seasonal="christmas"] .holiday-logo-hat--header {
+  top: -36%;
+  left: 18.5%;
+  width: 82%;
+}
+
+:root[data-seasonal="christmas"] .holiday-logo-hat--footer {
+  top: -40%;
+  left: 17%;
+  width: 86%;
+}
+
+/* Guirnalda festoneada SVG luminosa (flujo normal, sin tapar contenido) */
+:root[data-seasonal="christmas"] .holiday-garland {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 28px;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(90deg, #061911 0%, #0d2a1e 50%, #241015 100%);
+}
+
+:root[data-seasonal="christmas"] .holiday-garland--header {
+  border-bottom: 1px solid rgba(230, 188, 83, .22);
+}
+
+:root[data-seasonal="christmas"] .holiday-garland--footer {
+  border-top: 1px solid rgba(230, 188, 83, .22);
+}
+
+:root[data-seasonal="christmas"] .holiday-garland:empty {
+  height: 7px;
+  border-bottom: 1px solid rgba(230, 188, 83, .22);
+}
+
+:root[data-seasonal="christmas"] .holiday-garland__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-seasonal="christmas"] .holiday-bulb--gold {
+  fill: #f7d87c;
+  filter: drop-shadow(0 0 3.5px rgba(247, 216, 124, .88));
+}
+
+:root[data-seasonal="christmas"] .holiday-bulb--ruby {
+  fill: #e8554b;
+  filter: drop-shadow(0 0 3.5px rgba(232, 85, 75, .86));
+}
+
+:root[data-seasonal="christmas"] .holiday-bulb--warm {
+  fill: #fff1c2;
+  filter: drop-shadow(0 0 3.5px rgba(255, 241, 194, .9));
+}
+
+:root[data-seasonal="christmas"] .holiday-bulb--pine {
+  fill: #b8ef6a;
+  filter: drop-shadow(0 0 3px rgba(184, 239, 106, .75));
+}
+
+@keyframes holiday-bulb-twinkle {
+  0%, 100% { opacity: .6; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-seasonal="christmas"] .holiday-bulb--a {
+    animation: holiday-bulb-twinkle 2.8s ease-in-out 0s infinite;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-bulb--b {
+    animation: holiday-bulb-twinkle 3.3s ease-in-out -1.1s infinite;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-bulb--c {
+    animation: holiday-bulb-twinkle 3.8s ease-in-out -2.2s infinite;
+  }
+}
+
+@media (max-width: 640px) {
+  :root[data-seasonal="christmas"] .holiday-garland {
+    height: 20px;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-garland:empty {
+    height: 6px;
+  }
+}
+
+/* Nieve y destellos dorados suaves acelerados por GPU */
+:root[data-seasonal="christmas"] .holiday-snowfall {
+  --snow-fall-dist: 680px;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root[data-seasonal="christmas"] .holiday-snowfall--banner {
+  --snow-fall-dist: 290px;
+}
+
+:root[data-seasonal="christmas"] .holiday-snowfall--footer {
+  --snow-fall-dist: 580px;
+}
+
+:root[data-seasonal="christmas"] .holiday-snow__flake {
+  position: absolute;
+  top: -12px;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 999px;
+  opacity: 0;
+  background: rgba(255, 252, 242, .82);
+  box-shadow: 0 0 6px rgba(255, 250, 235, .52);
+  will-change: transform, opacity;
+  animation: holiday-snow-fall 11s linear infinite;
+}
+
+:root[data-seasonal="christmas"] .holiday-snow__flake.is-sm {
+  width: 3px;
+  height: 3px;
+}
+
+:root[data-seasonal="christmas"] .holiday-snow__flake.is-md {
+  width: 6px;
+  height: 6px;
+}
+
+:root[data-seasonal="christmas"] .holiday-snow__flake.is-gold {
+  background: #f7d87c;
+  box-shadow: 0 0 7px rgba(247, 216, 124, .75);
+}
+
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(1)  { left: 4%;  --snow-drift: 16px;  animation-duration: 9.2s;  animation-delay: -2.1s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(2)  { left: 10%; --snow-drift: -18px; animation-duration: 12.8s; animation-delay: -7.4s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(3)  { left: 16%; --snow-drift: 12px;  animation-duration: 8.6s;  animation-delay: -4.3s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(4)  { left: 22%; --snow-drift: -14px; animation-duration: 14.2s; animation-delay: -9.8s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(5)  { left: 28%; --snow-drift: 20px;  animation-duration: 10.4s; animation-delay: -1.6s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(6)  { left: 34%; --snow-drift: -22px; animation-duration: 13.6s; animation-delay: -6.2s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(7)  { left: 41%; --snow-drift: 14px;  animation-duration: 7.8s;  animation-delay: -3.5s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(8)  { left: 47%; --snow-drift: -16px; animation-duration: 11.8s; animation-delay: -8.9s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(9)  { left: 53%; --snow-drift: 18px;  animation-duration: 9.8s;  animation-delay: -5.1s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(10) { left: 59%; --snow-drift: -12px; animation-duration: 14.8s; animation-delay: -11.2s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(11) { left: 66%; --snow-drift: 24px;  animation-duration: 8.9s;  animation-delay: -2.8s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(12) { left: 72%; --snow-drift: -20px; animation-duration: 13.1s; animation-delay: -6.7s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(13) { left: 78%; --snow-drift: 12px;  animation-duration: 10.9s; animation-delay: -4.9s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(14) { left: 84%; --snow-drift: -15px; animation-duration: 12.2s; animation-delay: -9.1s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(15) { left: 90%; --snow-drift: 14px;  animation-duration: 8.2s;  animation-delay: -1.2s; }
+:root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(16) { left: 95%; --snow-drift: -18px; animation-duration: 13.9s; animation-delay: -7.9s; }
+
+@keyframes holiday-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  10% {
+    opacity: .68;
+  }
+  88% {
+    opacity: .56;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--snow-drift, 18px), var(--snow-fall-dist, 680px), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-seasonal="christmas"] .holiday-snow__flake {
+    animation: none;
+    opacity: .28;
+    will-change: auto;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(4n+1) { top: 16%; }
+  :root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(4n+2) { top: 38%; }
+  :root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(4n+3) { top: 62%; }
+  :root[data-seasonal="christmas"] .holiday-snow__flake:nth-child(4n)   { top: 82%; }
+}
+
+/* Contención, apilamiento y atmósfera festiva en Hero, PageBanner y Footer */
+:root[data-seasonal="christmas"] .hero-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(230, 188, 83, .16), transparent 44%),
+    radial-gradient(ellipse at 12% 18%, rgba(185, 28, 44, .14), transparent 38%),
+    radial-gradient(ellipse at 84% 88%, rgba(183, 244, 62, .08), transparent 40%),
+    linear-gradient(155deg, var(--bog-abyss) 0%, var(--holiday-pine, var(--bog-canopy)) 56%, #160e12 100%);
+}
+
+:root[data-seasonal="christmas"] .page-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom-color: rgba(230, 188, 83, .32);
+  background-image:
+    linear-gradient(to right, rgba(230, 188, 83, .045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(230, 188, 83, .045) 1px, transparent 1px),
+    radial-gradient(ellipse at 84% 12%, rgba(230, 188, 83, .16), transparent 44%),
+    radial-gradient(ellipse at 14% 88%, rgba(185, 28, 44, .14), transparent 40%),
+    linear-gradient(155deg, var(--bog-abyss) 0%, var(--holiday-pine, var(--bog-canopy)) 58%, #1a1014 100%);
+}
+
+:root[data-seasonal="christmas"] .site-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top-color: rgba(230, 188, 83, .28);
+  background:
+    radial-gradient(ellipse at 16% 6%, rgba(230, 188, 83, .12), transparent 46%),
+    radial-gradient(ellipse at 86% 24%, rgba(185, 28, 44, .12), transparent 42%),
+    linear-gradient(175deg, var(--holiday-pine, var(--bog-canopy)) 0%, var(--bog-abyss) 42%, #0c090a 100%);
+}
+
+:root[data-seasonal="christmas"] .hero,
+:root[data-seasonal="christmas"] .page-banner__inner,
+:root[data-seasonal="christmas"] .site-footer > :not(.holiday-snowfall):not(.holiday-garland) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Marco champán cálido en la lámina del hero */
+:root[data-seasonal="christmas"] .hero__plate {
+  border-color: rgba(230, 188, 83, .48);
+  box-shadow:
+    0 32px 68px rgba(0, 0, 0, .5),
+    0 0 0 1px rgba(230, 188, 83, .12),
+    inset 0 1px 0 rgba(246, 216, 137, .28);
+}
+
+:root[data-seasonal="christmas"] .hero__photo-frame {
+  border-color: rgba(230, 188, 83, .36);
+}
+
+/* Gorro apoyado al ras del borde superior recto de .price-freeze (rotate(-7.6deg) nivela el peluche) */
+:root[data-seasonal="christmas"] .price-freeze {
+  position: relative;
+  overflow: visible;
+  margin-top: 46px;
+  border-color: rgba(230, 188, 83, .38);
+  border-top: 2px solid var(--holiday-gold);
+}
+
+:root[data-seasonal="christmas"] .price-freeze__header {
+  padding-right: 68px;
+}
+
+:root[data-seasonal="christmas"] .holiday-price-hat {
+  position: absolute;
+  z-index: 3;
+  top: -41px;
+  right: 12px;
+  display: block;
+  width: 62px;
+  height: auto;
+  pointer-events: none;
+  transform-origin: 38.6% 95.8%;
+  transform: rotate(-7.6deg);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .42));
+}
+
+:root[data-seasonal="christmas"] .holiday-price-hat img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 520px) {
+  :root[data-seasonal="christmas"] .price-freeze {
+    margin-top: 40px;
+  }
+
+  :root[data-seasonal="christmas"] .price-freeze__header {
+    padding-right: 46px;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-price-hat {
+    top: -35px;
+    right: 8px;
+    width: 46px;
+  }
+}
+
+/* Esferas colgantes ancladas físicamente al borde superior (hanging-baubles 160×396) */
+:root[data-seasonal="christmas"] .holiday-hanging-baubles {
+  display: none;
+}
+
+@media (min-width: 1120px) {
+  :root[data-seasonal="christmas"] .holiday-hanging-baubles img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-hanging-baubles--compact {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: max(18px, calc((100% - 1240px) / 2));
+    display: block;
+    width: 68px;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .45));
+  }
+}
+
+@media (min-width: 1280px) {
+  :root[data-seasonal="christmas"] .holiday-hanging-baubles:not(.holiday-hanging-baubles--compact) {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: max(12px, calc((100% - 1280px) / 2 - 20px));
+    display: block;
+    width: 92px;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .45));
+  }
+}
+
+/* Nota festiva discreta en el pie de página */
+:root[data-seasonal="christmas"] .site-footer__holiday-note {
+  margin: 0;
+  color: var(--holiday-gold-soft);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+/* Showcase Navidad Botánica ("Regalá una carnívora viva") */
+:root[data-seasonal="christmas"] .holiday-banner {
+  padding-block: clamp(22px, 3.6vw, 38px);
+  background: var(--paper);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner--compact {
+  padding-block: clamp(16px, 2.4vw, 24px) 0;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3.5vw, 36px);
+  overflow: hidden;
+  padding: clamp(20px, 3.8vw, 38px);
+  border: 1.5px solid rgba(230, 188, 83, .38);
+  border-radius: 24px;
+  color: #f6f4e8;
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(230, 188, 83, .18), transparent 46%),
+    radial-gradient(ellipse at 6% 94%, rgba(201, 42, 42, .22), transparent 44%),
+    linear-gradient(140deg, #061811 0%, #0a281c 56%, #2a1116 100%);
+  box-shadow: 0 22px 52px rgba(5, 22, 16, .18), inset 0 1px 0 rgba(230, 188, 83, .2);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__card {
+  padding: clamp(18px, 2.8vw, 26px);
+  border-radius: 20px;
+}
+
+/* Esquina en L de acebo y moño (holly-corner 140×138, vértice superior derecho) */
+:root[data-seasonal="christmas"] .holiday-banner__holly {
+  display: none;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__holly img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--holiday-gold-pale);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__eyebrow-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--holiday-gold-soft);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__title {
+  margin: 0;
+  max-width: 24ch;
+  color: #fbfaf2;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 4.4vw, 2.55rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__title {
+  font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__title em {
+  margin-inline: .06em;
+  color: var(--holiday-gold-soft);
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__lead {
+  margin: 0;
+  max-width: 60ch;
+  color: #d8e5da;
+  font-size: clamp(14px, 1.25vw, 15.5px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__pillars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__pillar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(230, 188, 83, .24);
+  border-radius: 12px;
+  color: #f4f2e6;
+  background: rgba(255, 255, 255, .06);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__pillar::before {
+  content: '✦';
+  flex-shrink: 0;
+  color: var(--holiday-gold-soft);
+  font-size: 12px;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__delivery {
+  margin: 2px 0 0;
+  color: #cbdcd0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__side {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  overflow: visible;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__visual-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__visual {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(230, 188, 83, .38);
+  border-radius: 18px;
+  background: #071d14;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__visual picture,
+:root[data-seasonal="christmas"] .holiday-banner__visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__visual--compact {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  margin-inline: auto;
+  border-radius: 16px;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__visual--compact picture,
+:root[data-seasonal="christmas"] .holiday-banner__visual--compact img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-btn);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__btn:hover {
+  transform: translateY(-1px);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__btn--primary {
+  border: 1.5px solid #f2cc6b;
+  color: #061811;
+  background: #f2cc6b;
+  box-shadow: 0 10px 22px rgba(242, 204, 107, .22);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__btn--primary:hover {
+  border-color: #fae096;
+  color: #061811;
+  background: #fae096;
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__btn--secondary {
+  border: 1.5px solid rgba(246, 216, 137, .5);
+  color: #f6f4e8;
+  background: rgba(6, 24, 17, .5);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner__btn--secondary:hover {
+  border-color: #f2cc6b;
+  color: var(--holiday-gold-pale);
+  background: rgba(242, 204, 107, .12);
+}
+
+:root[data-seasonal="christmas"] .holiday-banner :focus-visible {
+  outline: 3px solid #f2cc6b;
+  outline-offset: 3px;
+}
+
+@media (min-width: 521px) and (max-width: 1023px) {
+  :root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner__visual--compact {
+    width: 124px;
+    height: 124px;
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  :root[data-seasonal="christmas"] .holiday-banner__eyebrow {
+    padding-right: 92px;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner__holly {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    display: block;
+    width: 78px;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .38));
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner__pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__actions {
+    justify-content: flex-start;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner__btn {
+    width: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root[data-seasonal="christmas"] .holiday-banner__card {
+    grid-template-columns: minmax(0, 1.32fr) minmax(290px, .82fr);
+    align-items: center;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__card {
+    grid-template-columns: minmax(0, 1.25fr) minmax(360px, .92fr);
+    padding-top: 46px;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__holly {
+    width: 56px;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__side {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner__visual--compact {
+    width: 132px;
+    height: 132px;
+    margin-inline: 0;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner__actions {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__actions {
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root[data-seasonal="christmas"] .holiday-banner__holly {
+    width: 96px;
+  }
+
+  :root[data-seasonal="christmas"] .holiday-banner--compact .holiday-banner__holly {
+    width: 56px;
+  }
+}
+
+/* Etiqueta "Regalo de Fiestas" en ProductCard */
+:root[data-seasonal="christmas"] .product-card__gift-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 7px;
+  border: 1px solid rgba(185, 28, 44, .34);
+  border-radius: 5px;
+  color: #7a1824;
+  background: linear-gradient(135deg, rgba(230, 188, 83, .3), rgba(201, 42, 42, .1));
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Toggle "Es para regalar en estas Fiestas" en CartDrawer */
+:root[data-seasonal="christmas"] .cart-gift-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1.5px solid rgba(122, 24, 36, .28);
+  border-radius: 12px;
+  color: var(--ink);
+  background: linear-gradient(135deg, #fbf7ea 0%, #f8f1eb 100%);
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle:hover {
+  border-color: #8f1d2c;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle__icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(230, 188, 83, .22);
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle__render {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle__render img {
+  display: block;
+  width: 22px;
+  height: 28px;
+  object-fit: contain;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle__copy {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle__copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle__copy small {
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle__state {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1px solid rgba(122, 24, 36, .3);
+  border-radius: 999px;
+  color: #7a1824;
+  background: rgba(255, 255, 255, .75);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle.is-active {
+  border-color: #e6bc53;
+  color: #f6f4e8;
+  background: #0b281c;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle.is-active .cart-gift-toggle__icon {
+  color: #061811;
+  background: #f2cc6b;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle.is-active .cart-gift-toggle__copy small {
+  color: #d6e4d8;
+}
+
+:root[data-seasonal="christmas"] .cart-gift-toggle.is-active .cart-gift-toggle__state {
+  border-color: #f2cc6b;
+  color: #061811;
+  background: #f2cc6b;
+}
+
+@media (max-width: 640px) {
+  :root[data-seasonal="christmas"] .cart-drawer .cart-gift-toggle {
+    gap: 8px;
+    padding: 9px 10px;
+  }
+}

@@ -552,6 +552,7 @@ test('THEME_PRESETS incluye navidad-botanica y mergeSiteSettings hidrata seasona
   assert.equal(defaultSiteSettings.seasonal.badge, 'Especial Fiestas');
   assert.equal(defaultSiteSettings.seasonal.primaryCtaHref, '/catalogo.html?categoria=combos');
   assert.equal(defaultSiteSettings.seasonal.garlandEnabled, true);
+  assert.equal(defaultSiteSettings.seasonal.snowEnabled, true);
   assert.equal(defaultSiteSettings.seasonal.catalogGiftBadgeEnabled, true);
   assert.equal(defaultSiteSettings.seasonal.cartGiftOptionEnabled, true);
 
@@ -568,6 +569,7 @@ test('THEME_PRESETS incluye navidad-botanica y mergeSiteSettings hidrata seasona
   assert.equal(partialSeasonal.seasonal.enabled, false);
   assert.equal(partialSeasonal.seasonal.badge, 'Especial Reyes');
   assert.equal(partialSeasonal.seasonal.garlandEnabled, false);
+  assert.equal(partialSeasonal.seasonal.snowEnabled, true);
   assert.equal(partialSeasonal.seasonal.themeId, 'christmas');
   assert.equal(partialSeasonal.seasonal.deliveryNote, defaultSiteSettings.seasonal.deliveryNote);
   assert.equal(partialSeasonal.seasonal.cartGiftOptionEnabled, true);
@@ -602,6 +604,15 @@ test('siteSettingsSchema hidrata seasonal en payload heredado y PUT /api/admin/s
 
   const parsedLegacy = siteSettingsSchema.parse(minimalLegacy);
   assert.deepEqual(parsedLegacy.seasonal, defaultSiteSettings.seasonal);
+  assert.equal(parsedLegacy.seasonal.snowEnabled, true);
+
+  const legacySeasonalWithoutSnow = { ...defaultSiteSettings.seasonal };
+  delete legacySeasonalWithoutSnow.snowEnabled;
+  const parsedWithoutSnow = siteSettingsSchema.parse({
+    ...defaultSiteSettings,
+    seasonal: legacySeasonalWithoutSnow,
+  });
+  assert.equal(parsedWithoutSnow.seasonal.snowEnabled, true);
 
   assert.throws(() => siteSettingsSchema.parse({
     ...defaultSiteSettings,
@@ -636,6 +647,7 @@ test('siteSettingsSchema hidrata seasonal en payload heredado y PUT /api/admin/s
         ...defaultSiteSettings.seasonal,
         enabled: false,
         garlandEnabled: false,
+        snowEnabled: false,
         badge: 'Temporada regular',
       },
     }),
@@ -647,6 +659,7 @@ test('siteSettingsSchema hidrata seasonal en payload heredado y PUT /api/admin/s
   const siteBody = await siteRes.json();
   assert.equal(siteBody.data.settings.seasonal.enabled, false);
   assert.equal(siteBody.data.settings.seasonal.garlandEnabled, false);
+  assert.equal(siteBody.data.settings.seasonal.snowEnabled, false);
   assert.equal(siteBody.data.settings.seasonal.badge, 'Temporada regular');
   assert.equal(siteBody.data.settings.seasonal.cartGiftOptionEnabled, true);
 });

@@ -115,6 +115,7 @@ const seasonalSettingsSchema = z.object({
   whatsappGiftMessage: z.string().trim().min(4).max(260).default('Hola, quiero consultar opciones de plantas carnívoras para regalar en estas Fiestas.'),
   deliveryNote: z.string().trim().min(4).max(200).default('Retiro sin cargo en Asunción 1474 (San Miguel de Tucumán) y envíos por Uber en Gran Tucumán.'),
   garlandEnabled: z.boolean().default(true),
+  snowEnabled: z.boolean().default(true),
   catalogGiftBadgeEnabled: z.boolean().default(true),
   cartGiftOptionEnabled: z.boolean().default(true),
 });

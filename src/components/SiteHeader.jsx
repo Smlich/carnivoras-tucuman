@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import AccountMenu from './AccountMenu';
 import CatalogImage from './CatalogImage';
+import HolidayGarland from '../holiday/HolidayGarland';
+import HolidayLogoHat from '../holiday/HolidayLogoHat';
 
 const navLinks = [
   { id: 'inicio', label: 'Inicio', href: '/' },
@@ -54,8 +56,6 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
     ...link,
     label: navLabels[link.id] || link.label,
   }));
-  const seasonal = settings.seasonal || {};
-  const isHoliday = seasonal.enabled !== false && seasonal.themeId !== 'none';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef(null);
   const toggleButtonRef = useRef(null);
@@ -99,12 +99,7 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
         <a className="brand" href="/">
           <span className="brand__logo-wrap">
             <CatalogImage src="/images/catalog/logo-light.png" alt="" className="brand__logo" width="48" height="48" sizes="48px" decoding="async" />
-            {isHoliday && (
-              <picture className="brand__santa-hat" aria-hidden="true">
-                <source type="image/webp" srcSet="/images/holiday/santa-hat.webp" />
-                <img src="/images/holiday/santa-hat.png" alt="" width="34" height="27" decoding="async" />
-              </picture>
-            )}
+            <HolidayLogoHat size="header" />
           </span>
           <span className="brand__text">
             {settings.storeName === 'Carnívoras Tucumán' ? (
@@ -213,9 +208,7 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
           ))}
         </div>
       </nav>
-      {isHoliday && seasonal.garlandEnabled !== false && (
-        <div className="holiday-garland" aria-hidden="true" />
-      )}
+      <HolidayGarland variant="header" />
     </header>
   );
 }

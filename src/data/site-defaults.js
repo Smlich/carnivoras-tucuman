@@ -1,6 +1,7 @@
 import { galleryItems } from './gallery.js';
 import { games } from './games.js';
 import { products } from './products.js';
+import { HOLIDAY_CAMPAIGN_DEFAULT_ENABLED } from '../holiday/holiday-config.js';
 
 export const THEME_PRESETS = {
   'yungas-editorial': {
@@ -140,7 +141,7 @@ export const defaultSiteSettings = {
     floatingWhatsAppEnabled: true,
   },
   seasonal: {
-    enabled: true,
+    enabled: HOLIDAY_CAMPAIGN_DEFAULT_ENABLED,
     themeId: 'christmas',
     badge: 'Especial Fiestas',
     announcementText: 'Regalá una carnívora viva estas Fiestas · Retiro en San Miguel y envíos por Uber',
@@ -154,6 +155,7 @@ export const defaultSiteSettings = {
     whatsappGiftMessage: 'Hola, quiero consultar opciones de plantas carnívoras para regalar en estas Fiestas.',
     deliveryNote: 'Retiro sin cargo en Asunción 1474 (San Miguel de Tucumán) y envíos por Uber en Gran Tucumán.',
     garlandEnabled: true,
+    snowEnabled: true,
     catalogGiftBadgeEnabled: true,
     cartGiftOptionEnabled: true,
   },

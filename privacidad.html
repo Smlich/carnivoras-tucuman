@@ -49,13 +49,13 @@
   </head>
   <body class="care-page">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <div class="announcement-bar announcement-bar--holiday" data-seasonal-bar role="region" aria-label="Avisos de Fiestas"><div class="page-shell announcement-bar__inner"><span class="announcement-bar__badge"><picture class="announcement-bar__ornament" aria-hidden="true"><source type="image/webp" srcset="/images/holiday/ornament-bauble.webp" /><img src="/images/holiday/ornament-bauble.png" alt="" width="13" height="16" decoding="async" /></picture><span data-seasonal-badge>Especial Fiestas</span></span><span class="announcement-bar__item" data-seasonal-announcement>Regalá una carnívora viva estas Fiestas · Retiro en San Miguel y envíos por Uber</span></div></div>
+    <div class="announcement-bar announcement-bar--holiday" data-seasonal-bar data-holiday-only role="region" aria-label="Avisos de Fiestas"><div class="page-shell announcement-bar__inner"><span class="announcement-bar__badge"><svg class="announcement-bar__spark" viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 1 9.8 6.2 15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8L8 1Z" /></svg><span data-seasonal-badge>Especial Fiestas</span></span><span data-seasonal-announcement><span class="announcement-bar__item">Regalá una carnívora viva estas Fiestas</span><span class="announcement-bar__sep" aria-hidden="true"> · </span><span class="announcement-bar__item">Retiro en San Miguel y envíos por Uber</span></span></div></div>
     <header class="site-header">
       <div class="site-header__inner page-shell">
         <a class="brand" href="/" aria-label="Carnívoras Tucumán — inicio">
           <span class="brand__logo-wrap">
             <img src="/images/catalog/optimized/logo-light-64w.webp" srcset="/images/catalog/optimized/logo-light-64w.webp 64w, /images/catalog/optimized/logo-light.webp 128w" sizes="48px" alt="" class="brand__logo" width="48" height="48" />
-            <picture class="brand__santa-hat" aria-hidden="true"><source type="image/webp" srcset="/images/holiday/santa-hat.webp" /><img src="/images/holiday/santa-hat.png" alt="" width="34" height="27" decoding="async" /></picture>
+            <picture class="holiday-logo-hat holiday-logo-hat--header" data-holiday-only aria-hidden="true"><source type="image/webp" srcset="/images/holiday/santa-hat.webp" /><img src="/images/holiday/santa-hat.png" alt="" width="180" height="142" decoding="async" /></picture>
           </span>
           <span class="brand__text"><strong>Carnívoras</strong><span>Tucumán</span></span>
         </a>
@@ -93,7 +93,46 @@
           <a class="mobile-quick-nav__pill" href="/contacto.html">Contacto</a>
         </div>
       </nav>
-      <div class="holiday-garland" aria-hidden="true"></div>
+      <div class="holiday-garland holiday-garland--header" data-holiday-only aria-hidden="true">
+        <svg class="holiday-garland__svg" viewBox="0 0 1200 26" preserveAspectRatio="xMidYMin slice" fill="none">
+          <path class="holiday-garland__cord" d="M0 3 Q150 20 300 3 Q450 20 600 3 Q750 20 900 3 Q1050 20 1200 3" stroke="#16422c" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M0 3.8 Q150 20.8 300 3.8 Q450 20.8 600 3.8 Q750 20.8 900 3.8 Q1050 20.8 1200 3.8" stroke="#276944" stroke-width="0.9" stroke-linecap="round" />
+          <g class="holiday-garland__caps">
+            <rect x="43.2" y="5.3" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="112.2" y="9" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="184.2" y="9" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="253.2" y="5.3" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="343.2" y="5.3" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="412.2" y="9" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="484.2" y="9" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="553.2" y="5.3" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="643.2" y="5.3" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="712.2" y="9" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="784.2" y="9" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="853.2" y="5.3" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="943.2" y="5.3" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="1012.2" y="9" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="1084.2" y="9" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+            <rect x="1153.2" y="5.3" width="3.6" height="3.2" rx="0.9" fill="#234d36" />
+          </g>
+          <circle class="holiday-bulb holiday-bulb--gold holiday-bulb--a" cx="45" cy="11.6" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--ruby holiday-bulb--b" cx="114" cy="15.3" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--warm holiday-bulb--c" cx="186" cy="15.3" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--pine holiday-bulb--a" cx="255" cy="11.6" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--ruby holiday-bulb--b" cx="345" cy="11.6" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--warm holiday-bulb--c" cx="414" cy="15.3" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--gold holiday-bulb--a" cx="486" cy="15.3" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--pine holiday-bulb--b" cx="555" cy="11.6" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--warm holiday-bulb--c" cx="645" cy="11.6" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--gold holiday-bulb--a" cx="714" cy="15.3" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--ruby holiday-bulb--b" cx="786" cy="15.3" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--pine holiday-bulb--c" cx="855" cy="11.6" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--gold holiday-bulb--a" cx="945" cy="11.6" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--ruby holiday-bulb--b" cx="1014" cy="15.3" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--warm holiday-bulb--c" cx="1086" cy="15.3" r="3.5" />
+          <circle class="holiday-bulb holiday-bulb--pine holiday-bulb--a" cx="1155" cy="11.6" r="3.5" />
+        </svg>
+      </div>
     </header>
 
     <main id="contenido" class="care-guide page-shell" tabindex="-1">
@@ -213,10 +252,16 @@
       <div class="page-shell site-footer__grid">
         <div class="site-footer__brand-col">
           <a class="footer-brand" href="/">
-            <picture>
-              <source type="image/webp" srcset="/images/catalog/optimized/logo-dark-64w.webp 64w, /images/catalog/optimized/logo-dark.webp 128w" sizes="52px" />
-              <img src="/images/catalog/optimized/logo-dark.webp" alt="" class="footer-brand__logo" width="52" height="52" loading="lazy" decoding="async" />
-            </picture>
+            <span class="brand__logo-wrap brand__logo-wrap--footer">
+              <picture>
+                <source type="image/webp" srcset="/images/catalog/optimized/logo-dark-64w.webp 64w, /images/catalog/optimized/logo-dark.webp 128w" sizes="52px" />
+                <img src="/images/catalog/optimized/logo-dark.webp" alt="" class="footer-brand__logo" width="52" height="52" loading="lazy" decoding="async" />
+              </picture>
+              <picture class="holiday-logo-hat holiday-logo-hat--footer" data-holiday-only aria-hidden="true">
+                <source type="image/webp" srcset="/images/holiday/santa-hat.webp" />
+                <img src="/images/holiday/santa-hat.png" alt="" width="180" height="142" loading="lazy" decoding="async" />
+              </picture>
+            </span>
             <span><strong>Carnívoras</strong> <small>Tucumán, Argentina</small></span>
             <span class="visually-hidden"> — volver al inicio</span>
           </a>

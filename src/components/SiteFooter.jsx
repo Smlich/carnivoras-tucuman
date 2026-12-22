@@ -2,6 +2,10 @@ import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { createContactUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
+import HolidayGarland from '../holiday/HolidayGarland';
+import HolidayLogoHat from '../holiday/HolidayLogoHat';
+import HolidaySnowfall from '../holiday/HolidaySnowfall';
+import { isHolidayActive } from '../holiday/holiday-config';
 
 const viveroNavItems = [
   { id: 'inicio', label: 'Inicio', href: '/' },
@@ -72,6 +76,8 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
 
   return (
     <footer className="site-footer" id="pie-pagina">
+      <HolidayGarland variant="footer" />
+      <HolidaySnowfall variant="footer" />
       <div className="site-footer__trust">
         <div className="page-shell">
           <ul className="site-footer__trust-list" aria-label="Garantías y respaldo del vivero">
@@ -138,16 +144,19 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
       <div className="page-shell site-footer__grid">
         <div className="site-footer__brand-col">
           <a className="footer-brand" href="/">
-            <CatalogImage
-              src="/images/catalog/logo-dark.png"
-              alt=""
-              className="footer-brand__logo"
-              width="52"
-              height="52"
-              sizes="52px"
-              loading="lazy"
-              decoding="async"
-            />
+            <span className="brand__logo-wrap brand__logo-wrap--footer">
+              <CatalogImage
+                src="/images/catalog/logo-dark.png"
+                alt=""
+                className="footer-brand__logo"
+                width="52"
+                height="52"
+                sizes="52px"
+                loading="lazy"
+                decoding="async"
+              />
+              <HolidayLogoHat size="footer" />
+            </span>
             <span>
               {storeName === 'Carnívoras Tucumán' ? (
                 <><strong>Carnívoras</strong>{' '}<small>{settings.city}</small></>
@@ -160,6 +169,11 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
           <p className="site-footer__line" data-footer-tagline>
             {footerCopy.tagline || 'Todo crece mejor con amor.'}
           </p>
+          {isHolidayActive(settings) && (
+            <p className="site-footer__holiday-note" data-holiday-only="">
+              <span aria-hidden="true">✦</span> Felices Fiestas desde Tucumán
+            </p>
+          )}
 
           <div className="site-footer__cta-box">
             <p className="site-footer__cta-title" data-footer-cta-title>

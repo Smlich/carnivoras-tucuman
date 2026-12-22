@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { defaultSiteSettings } from '../data/site-defaults';
 import { formatFreezeUnit, getPriceFreezeDuration } from '../utils/price-freeze-duration';
+import HolidaySnowfall from '../holiday/HolidaySnowfall';
+import HolidayHeroDecor, { HolidayPriceHat } from '../holiday/HolidayHeroDecor';
 
 const DEFAULT_HERO_IMAGE = '/images/gallery/jarro-con-gotas.jpeg';
 
@@ -78,12 +80,11 @@ export default function HeroSection() {
   const heroSecondaryCtaLabel = settings.heroSecondaryCtaLabel || defaultSiteSettings.heroSecondaryCtaLabel;
   const heroProofTitle = settings.heroProofTitle || defaultSiteSettings.heroProofTitle;
   const heroProofSubtitle = settings.heroProofSubtitle || defaultSiteSettings.heroProofSubtitle;
-  const seasonal = settings.seasonal || {};
-  const isHoliday = seasonal.enabled !== false && seasonal.themeId !== 'none';
-
   return (
     <section className="hero-stage" id="inicio" aria-labelledby="hero-title">
       <div className="hero-stage__grid" aria-hidden="true" />
+      <HolidaySnowfall variant="hero" />
+      <HolidayHeroDecor />
       <div className="hero page-shell">
         <div className="hero__copy">
           <div className="hero__eyebrow-wrap" ref={latWrapRef}>
@@ -116,6 +117,7 @@ export default function HeroSection() {
 
           {settings.priceFreezeEnabled && (
             <div className="price-freeze" aria-live="polite">
+              <HolidayPriceHat />
               <div className="price-freeze__header">
                 <span className="price-freeze__tag">{priceFreezeTag}</span>
                 <span className="price-freeze__since">{priceFreezeLabel}</span>
@@ -159,12 +161,6 @@ export default function HeroSection() {
 
         <div className="hero__visual">
           <figure className="hero__plate">
-            {isHoliday && (
-              <picture className="hero__santa-hat" aria-hidden="true">
-                <source type="image/webp" srcSet="/images/holiday/santa-hat.webp" />
-                <img src="/images/holiday/santa-hat.png" alt="" width="84" height="66" decoding="async" />
-              </picture>
-            )}
             <div className="hero__photo-frame">
               <picture className="hero__picture">
                 {heroWebpSrcSet && (

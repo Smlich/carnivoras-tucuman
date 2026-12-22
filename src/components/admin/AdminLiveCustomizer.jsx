@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { THEME_PRESETS, defaultSiteSettings, mergeSiteSettings } from '../../data/site-defaults';
 import { saveAdminSettings } from '../../services/admin-api';
+import { isHolidayActive } from '../../holiday/holiday-config.js';
 import './admin-live-customizer.css';
 
 const TABS = [
@@ -527,6 +528,33 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
               <>
                 <div className="live-customizer-group">
                   <h3>Campaña Fiestas / Modo Navideño</h3>
+                  {isHolidayActive(draft) ? (
+                    <button
+                      type="button"
+                      className="live-customizer-btn-secondary"
+                      onClick={() => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, enabled: false },
+                      }))}
+                    >
+                      Quitar temática de Navidad (1 clic)
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="live-customizer-save"
+                      onClick={() => updateDraft((p) => ({
+                        ...p,
+                        seasonal: {
+                          ...p.seasonal,
+                          enabled: true,
+                          themeId: p.seasonal?.themeId === 'none' ? 'christmas' : (p.seasonal?.themeId || 'christmas'),
+                        },
+                      }))}
+                    >
+                      Activar temática de Navidad
+                    </button>
+                  )}
                   <label className="live-customizer-check">
                     <input
                       type="checkbox"
@@ -552,6 +580,17 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                       }))}
                     />
                     <span>Mostrar guirnalda decorativa</span>
+                  </label>
+                  <label className="live-customizer-check">
+                    <input
+                      type="checkbox"
+                      checked={draft.seasonal?.snowEnabled !== false}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: { ...p.seasonal, snowEnabled: e.target.checked },
+                      }))}
+                    />
+                    <span>Nieve y destellos suaves</span>
                   </label>
                   <label className="live-customizer-check">
                     <input

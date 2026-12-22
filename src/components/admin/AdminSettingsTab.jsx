@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { THEME_PRESETS, defaultSiteSettings, mergeSiteSettings } from '../../data/site-defaults';
 import { saveAdminSettings } from '../../services/admin-api';
+import { isHolidayActive } from '../../holiday/holiday-config.js';
 
 const SUB_TABS = [
   { id: 'negocio', label: 'Negocio y Redes' },
@@ -170,6 +171,7 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
 
       {subTab === 'fiestas' && (() => {
         const seasonal = mergeSiteSettings(form).seasonal;
+        const holidayOn = isHolidayActive({ seasonal });
         return (
           <section className="admin-panel">
             <div className="admin-panel__head">
@@ -184,6 +186,30 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
               >
                 Restaurar textos Fiestas
               </button>
+            </div>
+
+            <div className="admin-form-actions">
+              {holidayOn ? (
+                <button
+                  type="button"
+                  className="admin-btn-danger"
+                  onClick={() => updateSeasonal({ enabled: false })}
+                >
+                  Quitar temática de Navidad (1 clic)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="button button--dark"
+                  onClick={() => updateSeasonal({
+                    enabled: true,
+                    themeId: seasonal.themeId === 'none' ? 'christmas' : (seasonal.themeId || 'christmas'),
+                  })}
+                >
+                  Activar temática de Navidad
+                </button>
+              )}
+              <small>Luego hacé clic en «Guardar toda la configuración del sitio» para publicar el cambio.</small>
             </div>
 
             <div className="admin-featured-grid" style={{ marginBottom: '16px' }}>
@@ -205,6 +231,14 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                   onChange={(e) => updateSeasonal({ garlandEnabled: e.target.checked })}
                 />
                 <span>Mostrar guirnalda decorativa</span>
+              </label>
+              <label className="admin-checkbox">
+                <input
+                  type="checkbox"
+                  checked={seasonal.snowEnabled !== false}
+                  onChange={(e) => updateSeasonal({ snowEnabled: e.target.checked })}
+                />
+                <span>Nieve y destellos suaves</span>
               </label>
               <label className="admin-checkbox">
                 <input

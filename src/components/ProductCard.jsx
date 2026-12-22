@@ -1,4 +1,5 @@
 import { useSiteContent } from '../context/SiteContentContext';
+import { isHolidayActive } from '../holiday/holiday-config';
 import { formatPrice } from '../utils/format-price';
 import { createContactUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
@@ -22,8 +23,7 @@ export default function ProductCard({
   const { settings } = useSiteContent();
   const isOutOfStock = product.stockStatus === 'unavailable';
   const seasonal = settings.seasonal || {};
-  const showGiftTag = seasonal.enabled !== false
-    && seasonal.themeId !== 'none'
+  const showGiftTag = isHolidayActive(settings)
     && seasonal.catalogGiftBadgeEnabled !== false
     && !isOutOfStock
     && (product.category === 'combos' || (settings.featuredProductIds || []).includes(product.id));
@@ -65,8 +65,8 @@ export default function ProductCard({
             <span className="product-card__index">{specimenCode}</span>
             <span className={`product-card__stock-pill ${stockPill.modifier}`}>{stockPill.label}</span>
             {showGiftTag && (
-              <span className="product-card__gift-tag">
-                <span aria-hidden="true">✦</span> Ideal regalo
+              <span className="product-card__gift-tag" data-holiday-only="">
+                <span aria-hidden="true">✦</span> Regalo de Fiestas
               </span>
             )}
           </div>

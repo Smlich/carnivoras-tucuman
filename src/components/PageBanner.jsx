@@ -1,6 +1,11 @@
+import HolidaySnowfall from '../holiday/HolidaySnowfall';
+import HolidayHeroDecor from '../holiday/HolidayHeroDecor';
+
 export default function PageBanner({ currentLabel, eyebrow, title, lead }) {
   return (
     <section className="page-banner hero-stage">
+      <HolidaySnowfall variant="banner" />
+      <HolidayHeroDecor compact />
       <div className="page-shell page-banner__inner">
         <nav className="page-breadcrumb" aria-label="Ruta de navegación">
           <a href="/">Inicio</a>

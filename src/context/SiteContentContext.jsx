@@ -4,6 +4,11 @@ import {
   defaultSiteSettings,
   mergeSiteSettings,
 } from '../data/site-defaults';
+import {
+  isHolidayActive,
+  isHolidayGarlandEnabled,
+  isHolidaySnowEnabled,
+} from '../holiday/holiday-config.js';
 
 const isStaticPreview = import.meta.env.VITE_STATIC_PREVIEW === 'true';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -88,9 +93,10 @@ function applyThemeTokensToDocument(theme) {
 function applySeasonalToDocument(seasonal) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const active = Boolean(seasonal?.enabled) && seasonal?.themeId !== 'none';
-  root.dataset.seasonal = active ? (seasonal.themeId || 'christmas') : 'off';
-  root.dataset.garland = active && seasonal?.garlandEnabled !== false ? 'on' : 'off';
+  const active = isHolidayActive({ seasonal });
+  root.dataset.seasonal = active ? (seasonal?.themeId || 'christmas') : 'off';
+  root.dataset.garland = isHolidayGarlandEnabled({ seasonal }) ? 'on' : 'off';
+  root.dataset.holidaySnow = isHolidaySnowEnabled({ seasonal }) ? 'on' : 'off';
 }
 
 export function SiteContentProvider({ children }) {
