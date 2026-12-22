@@ -18,7 +18,7 @@ export default function HolidayLogoHat({ size = 'header' }) {
         src="/images/holiday/santa-hat.png"
         alt=""
         width="180"
-        height="142"
+        height="164"
         decoding="async"
       />
     </picture>

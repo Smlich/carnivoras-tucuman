@@ -230,7 +230,25 @@ function applySeasonalState(settings) {
   });
 
   if (typeof seasonal.announcementText === 'string' && seasonal.announcementText.trim()) {
-    setTextIfPresent('[data-seasonal-announcement]', seasonal.announcementText);
+    const parts = seasonal.announcementText.trim().split(/\s*·\s*/).filter(Boolean);
+    if (parts.length > 0) {
+      document.querySelectorAll('[data-seasonal-announcement]').forEach((el) => {
+        el.textContent = '';
+        parts.forEach((part, idx) => {
+          if (idx > 0) {
+            const sep = document.createElement('span');
+            sep.className = 'announcement-bar__sep';
+            sep.setAttribute('aria-hidden', 'true');
+            sep.textContent = '·';
+            el.appendChild(sep);
+          }
+          const item = document.createElement('span');
+          item.className = 'announcement-bar__item';
+          item.textContent = part;
+          el.appendChild(item);
+        });
+      });
+    }
   }
   if (typeof seasonal.badge === 'string' && seasonal.badge.trim()) {
     setTextIfPresent('[data-seasonal-badge]', seasonal.badge);
