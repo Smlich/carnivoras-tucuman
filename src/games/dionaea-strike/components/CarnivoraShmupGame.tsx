@@ -49,7 +49,6 @@ import {
   resetGlobalHighScoreState,
 } from '../game/highScoreStore';
 import { GameSimulation } from '../game/simulation';
-import { preloadDionaeaSprites, resolveDionaeaSpritesheetUrl } from '../game/spriteAtlas';
 import type {
   DifficultyId,
   GameConfig,
@@ -290,7 +289,6 @@ export function CarnivoraShmupGame({
 
   useEffect(() => {
     soundEngine.setAssetBasePath(assetBasePath);
-    void preloadDionaeaSprites(resolveDionaeaSpritesheetUrl(assetBasePath));
   }, [assetBasePath]);
 
   useEffect(() => {

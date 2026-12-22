@@ -81,7 +81,6 @@ import {
   type RenderState,
   type VacuumVortex,
 } from './renderer';
-import { preloadDionaeaSprites } from './spriteAtlas';
 import {
   addScreenShakeTrauma,
   createScreenShakeState,
@@ -337,7 +336,6 @@ export class GameSimulation {
     this.config = config;
     this.onHudUpdate = onHudUpdate;
     this.onStatusChange = onStatusChange;
-    void preloadDionaeaSprites();
     this.highScore = loadHighScore();
     this.sessionStartBestScore = this.highScore;
     this.lastPersistedLiveScore = this.highScore;
