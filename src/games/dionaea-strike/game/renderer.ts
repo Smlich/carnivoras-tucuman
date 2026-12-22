@@ -13,7 +13,34 @@ import type {
 } from './types';
 import type { FrogCompanionState, SimEnemyState } from './fusionRules';
 import type { Particle } from './particles';
+import {
+  getBossSpriteKey,
+  getEnemySpriteKey,
+  getHeroSpriteKey,
+  getPetSpriteKey,
+  getPlayerProjectileSpriteKey,
+  getPortalSpriteKey,
+  getSupplyPickupSpriteKey,
+  shouldRotateProjectile,
+  tryDrawSprite,
+  type SpriteKey,
+} from './spriteAtlas';
 export type { Particle };
+
+function drawSpriteHitFlash(
+  ctx: CanvasRenderingContext2D,
+  key: SpriteKey,
+  cx: number,
+  cy: number,
+  width: number,
+  height: number,
+  alpha = 0.78
+) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  tryDrawSprite(ctx, key, cx, cy, { width, height, alpha });
+  ctx.restore();
+}
 
 // Precomputed 36-bucket HSL palette LUTs to avoid per-bullet per-frame string allocations in hot loops
 const BULLET_LUT_SIZE = 36;
@@ -1607,6 +1634,34 @@ function drawHeroBiplane(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.closePath();
   ctx.fill();
 
+  const mafiaActive = (state.mafiaCats?.length ?? 0) > 0;
+  const heroKey = getHeroSpriteKey({ isSuperSaiyanFusion: isSsj, mafiaActive });
+  const heroSpriteSize = 98;
+  if (tryDrawSprite(ctx, heroKey, 0, 0, { width: heroSpriteSize, height: heroSpriteSize })) {
+    if (flash) {
+      drawSpriteHitFlash(ctx, heroKey, 0, 0, heroSpriteSize, heroSpriteSize);
+    }
+    if (heroRecoil > 0.25 && !flash) {
+      const fScale = heroRecoil * 1.15;
+      ctx.save();
+      ctx.translate(40, -0.5);
+      ctx.scale(fScale, fScale);
+      ctx.fillStyle = '#FEF9C3';
+      ctx.strokeStyle = priAccent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let s = 0; s < 8; s++) {
+        const a = (s / 8) * Math.PI * 2;
+        const rad = s % 2 === 0 ? 12 : 4.5;
+        if (s === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else {
   // 5. Drosera Living Streaming Sticky Dew Tentacles (-X)
   if (drLv > 0) {
     const droCol = flash ? '#FFFFFF' : config.species.drosera.accentColor;
@@ -2250,6 +2305,7 @@ function drawHeroBiplane(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.beginPath();
     ctx.arc(12 + cepLv, 17, 2.8, 0, Math.PI * 2);
     ctx.fill();
+  }
   }
 
   ctx.restore();
@@ -2927,6 +2983,29 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.translate(frog.x, frog.y);
     const tilt = Math.max(-0.22, Math.min(0.22, frog.vy / 900));
     ctx.rotate(tilt);
+    const bobY = Math.sin(time * 5.2) * 2.4;
+    if (tryDrawSprite(ctx, getPetSpriteKey(petId), 0, bobY, { width: 56, height: 56 })) {
+      if (muzzle > 0) {
+        ctx.save();
+        ctx.translate(26, 4.5 + bobY);
+        ctx.fillStyle = '#FDE047';
+        ctx.strokeStyle = '#FB923C';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let s = 0; s < 8; s++) {
+          const ang = (s / 8) * Math.PI * 2 + time * 12;
+          const rad = s % 2 === 0 ? 11 : 4.5;
+          if (s === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
     drawMafiaCatSprite(
       ctx,
       superSaiyanActive ? '#FACC15' : '#94A3B8',
@@ -2991,6 +3070,11 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.translate(frog.x, frog.y);
     const tilt = Math.max(-0.22, Math.min(0.22, frog.vy / 900));
     ctx.rotate(tilt);
+    const bobY = Math.sin(time * 5.2) * 2.4;
+    if (tryDrawSprite(ctx, getPetSpriteKey(petId), 0, bobY, { width: 56, height: 56 })) {
+      ctx.restore();
+      return;
+    }
 
     const sway = Math.sin(time * 4.8) * 2.5;
     // Tether + Heart-shaped Pink Aviator Balloon
@@ -3191,6 +3275,11 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.translate(frog.x, frog.y);
     const tilt = Math.max(-0.2, Math.min(0.2, frog.vy / 950));
     ctx.rotate(tilt);
+    const bobY = Math.sin(time * 5.2) * 2.4;
+    if (tryDrawSprite(ctx, getPetSpriteKey(petId), 0, bobY, { width: 56, height: 56 })) {
+      ctx.restore();
+      return;
+    }
 
     const sway = Math.sin(time * 4.2) * 2.2;
     // Argentine Celeste-White-Celeste Balloon lifting Carpincho Matero!
@@ -3399,6 +3488,11 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.translate(frog.x, frog.y);
     const tilt = Math.max(-0.22, Math.min(0.22, frog.vy / 900));
     ctx.rotate(tilt);
+    const bobY = Math.sin(time * 5.2) * 2.4;
+    if (tryDrawSprite(ctx, getPetSpriteKey(petId), 0, bobY, { width: 56, height: 56 })) {
+      ctx.restore();
+      return;
+    }
 
     const isBlinking = royScreamTimer <= 0 && Math.sin(time * 1.35) > 0.965;
     const balloonSway = Math.sin(time * 4.5) * 2.4;
@@ -3641,6 +3735,11 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
     ctx.translate(frog.x, frog.y);
     const tilt = Math.max(-0.22, Math.min(0.22, frog.vy / 900));
     ctx.rotate(tilt);
+    const bobY = Math.sin(time * 5.2) * 2.4;
+    if (tryDrawSprite(ctx, getPetSpriteKey(petId), 0, bobY, { width: 56, height: 56 })) {
+      ctx.restore();
+      return;
+    }
 
     const wingFlap = Math.sin(time * 22) * 0.42;
     const tucanPlumage = superSaiyanActive ? '#D97706' : '#0F172A';
@@ -3818,6 +3917,33 @@ function drawPetCompanion(ctx: CanvasRenderingContext2D, state: RenderState) {
   ctx.translate(frog.x, frog.y);
   const tilt = Math.max(-0.24, Math.min(0.24, frog.vy / 850));
   ctx.rotate(tilt);
+  const bobY = Math.sin(time * 5.2) * 2.4;
+  if (tryDrawSprite(ctx, getPetSpriteKey(petId), 0, bobY, { width: 56, height: 56 })) {
+    if ((frog.singingTimer ?? 0) > 0) {
+      ctx.font = '900 13px Outfit, sans-serif';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.8;
+      const ny1 = -16 + bobY - ((time * 28) % 22);
+      const ny2 = -12 + bobY - (((time + 0.4) * 28) % 22);
+      ctx.strokeText('♪', 16, ny1);
+      ctx.fillStyle = '#A3E635';
+      ctx.fillText('♪', 16, ny1);
+      ctx.strokeText('♫', 24, ny2);
+      ctx.fillStyle = '#FDE047';
+      ctx.fillText('♫', 24, ny2);
+    }
+    if (frog.tongueCooldown <= 0) {
+      ctx.fillStyle = '#FB7185';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-9.5, -8.8 + bobY, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
 
   const isBlinking = frog.tongueTimer <= 0 && Math.sin(time * 1.25) > 0.965;
   const wingFlap = Math.sin(time * 18) * 0.24;
@@ -4611,6 +4737,22 @@ function drawArthropodEnemy(
     ctx.stroke();
   }
 
+  const enemyKey = getEnemySpriteKey(enemy.archetype);
+  const enemySpriteSize = r * 2.7;
+  if (tryDrawSprite(ctx, enemyKey, 0, 0, { width: enemySpriteSize, height: enemySpriteSize })) {
+    if (isFlash) {
+      drawSpriteHitFlash(ctx, enemyKey, 0, 0, enemySpriteSize, enemySpriteSize);
+    }
+    if (!enemy.dying && enemy.slowTimer > 0 && enemy.rootedTimer <= 0) {
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  } else {
   // ---- FLIGHT MECHANISM MATCHING ANIMAL ANATOMY ----
   // Heavy ground beetles (tank & bomber) CANNOT fly naturally -> lifted by Royal Hot-Air Balloons + Twin Side Rockets!
   // Natural fliers (drone fly, mosquito, hornet, flanker dragonfly, locust, mantis sniper) get authentic wings!
@@ -4883,9 +5025,10 @@ function drawArthropodEnemy(
     ctx.strokeStyle = mat.gold;
     ctx.lineWidth = 1.15;
     ctx.beginPath();
-    ctx.moveTo(eyeX + eyeR * 0.6, eyeY + eyeR * 0.6);
-    ctx.quadraticCurveTo(eyeX + 5, eyeY + eyeR + 6, eyeX + 9, eyeY + eyeR + 2);
-    ctx.stroke();
+      ctx.moveTo(eyeX + eyeR * 0.6, eyeY + eyeR * 0.6);
+      ctx.quadraticCurveTo(eyeX + 5, eyeY + eyeR + 6, eyeX + 9, eyeY + eyeR + 2);
+      ctx.stroke();
+    }
   }
 
   // Drosera & Nepenthes status rings
@@ -4995,6 +5138,10 @@ function drawDimensionalPortal(ctx: CanvasRenderingContext2D, state: RenderState
   ctx.stroke();
 
   // Clipped portal window revealing the connected destination texture!
+  const portalKey = getPortalSpriteKey(textureTarget);
+  const portalSize = Math.max(8, radius * 2.3);
+  const portalRot = (isQueen ? state.time * 0.65 : state.time * 2.1) + portal.progress * Math.PI * 0.5;
+  if (!tryDrawSprite(ctx, portalKey, 0, 0, { width: portalSize, height: portalSize, rotationRad: portalRot })) {
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
@@ -5064,6 +5211,7 @@ function drawDimensionalPortal(ctx: CanvasRenderingContext2D, state: RenderState
     ctx.beginPath();
     ctx.ellipse(0, 0, Math.max(1.5, rx - 3), Math.max(1.5, ry - 3), 0, -state.time * 3, -state.time * 3 + Math.PI * 1.4);
     ctx.stroke();
+  }
   }
 
   // Destination label above portal
@@ -5835,6 +5983,42 @@ function drawBoss(ctx: CanvasRenderingContext2D, state: RenderState) {
   }
 
   // Delegate Queen Mothership and final bosses (!boss.isMiniBoss)
+  const bossKey = getBossSpriteKey({
+    level: boss.level,
+    isMiniBoss: boss.isMiniBoss,
+    isQueenBoss: boss.isQueenBoss,
+    phase: boss.phase,
+  });
+  const bossSpriteSize = boss.isQueenBoss ? 220 : boss.isMiniBoss ? 172 : 205;
+  const bossHoverY = Math.sin(time * 3.6) * 3;
+  if (tryDrawSprite(ctx, bossKey, 0, bossHoverY, { width: bossSpriteSize, height: bossSpriteSize })) {
+    if (!boss.isMiniBoss && !boss.isQueenBoss && boss.level === 4 && boss.windupTimer > 0 && boss.windupKind === 'beam') {
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.16)';
+      for (const side of [-1, 1]) {
+        ctx.fillRect(-520, side * 22 - 12, 500, 24);
+      }
+    }
+    if (
+      boss.isQueenBoss &&
+      boss.windupTimer > 0 &&
+      (boss.windupKind === 'bounce_orb' || boss.windupKind === 'anvil' || boss.windupKind === 'fan') &&
+      !isFlash
+    ) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(62, 0, Math.max(12, 34 + Math.sin(time * 24) * 5), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (isFlash) {
+      drawSpriteHitFlash(ctx, bossKey, 0, bossHoverY, bossSpriteSize, bossSpriteSize);
+    }
+    ctx.restore();
+    return;
+  }
+
   if (boss.isQueenBoss) {
     drawQueenMothershipBoss(ctx, boss, time, beatPulse, isFlash);
     ctx.restore();
@@ -6297,6 +6481,8 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
       ctx.stroke();
     }
 
+    const podFloatY = Math.sin(state.time * 5 + p.age * 3) * 2;
+    if (!tryDrawSprite(ctx, 'pickup_mutagen_pod', 0, podFloatY, { width: 42, height: 42 })) {
     ctx.save();
     ctx.rotate(state.time * 2.4);
     ctx.fillStyle = isSecretUnlockNext ? '#FACC15' : sp.secondaryColor;
@@ -6349,6 +6535,7 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(sp.name.slice(0, 3).toUpperCase(), 0, 0.5);
+    }
 
     ctx.font = '800 11px Outfit, sans-serif';
     ctx.strokeStyle = INK;
@@ -6364,7 +6551,7 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
   if (state.supplyPickups && state.supplyPickups.length > 0) {
     for (const sp of state.supplyPickups) {
       ctx.save();
-      ctx.translate(sp.x, sp.y);
+      ctx.translate(sp.x, sp.y + Math.sin(state.time * 5.5 + sp.age * 3.5) * 3);
       const bob = 1 + Math.sin(state.time * 7 + sp.age * 4) * 0.08;
       ctx.scale(bob, bob);
 
@@ -6388,6 +6575,7 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
       ctx.arc(0, 0, Math.max(6, sp.radius + 2), 0, Math.PI * 2);
       ctx.stroke();
 
+      if (!tryDrawSprite(ctx, getSupplyPickupSpriteKey(sp.kind), 0, 0, { width: 38, height: 38 })) {
       if (sp.kind === 'heart') {
         ctx.fillStyle = '#E11D48';
         ctx.strokeStyle = INK;
@@ -6433,6 +6621,7 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
         ctx.fill();
         ctx.stroke();
         ctx.rotate(-state.time * 2.5);
+      }
       }
 
       ctx.font = '800 10px Outfit, sans-serif';
@@ -6490,6 +6679,15 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
   for (const b of state.playerBullets) {
     if (!b.active) continue;
     if (b.x < viewMinX || b.x > viewMaxX || b.y < viewMinY || b.y > viewMaxY) continue;
+    const projKey = getPlayerProjectileSpriteKey(b.kind);
+    const isWideWave = b.kind === 'snap' || b.kind === 'jaw_guillotine';
+    const projSize = isWideWave
+      ? Math.max(40, Math.min(110, b.radius * 2.1))
+      : Math.max(24, Math.min(72, b.radius * 3.4));
+    const projRot = shouldRotateProjectile(b.kind) ? Math.atan2(b.vy, b.vx) : 0;
+    if (tryDrawSprite(ctx, projKey, b.x, b.y, { width: projSize, height: projSize, rotationRad: projRot })) {
+      continue;
+    }
     if (b.kind === 'frog_bubble') {
       ctx.fillStyle = 'rgba(134, 239, 172, 0.85)';
       ctx.strokeStyle = INK;
@@ -6954,6 +7152,21 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
     const lutIdx = Math.floor(((state.time * 82 + eb.age * 96 + ebIdx * 5) % BULLET_LUT_SIZE + BULLET_LUT_SIZE) % BULLET_LUT_SIZE);
     const multiFill = ENEMY_BULLET_FILL_LUT[lutIdx];
     const multiCore = ENEMY_BULLET_CORE_LUT[lutIdx];
+    const isPlasmaOrb =
+      eb.kind === 'gravity_orb' || eb.kind === 'bounce_orb' || eb.kind === 'boomerang' || eb.radius >= 8;
+    const ebKey: SpriteKey = isPlasmaOrb ? 'proj_enemy_plasma' : 'proj_enemy_stinger';
+    const ebSize = isPlasmaOrb ? Math.max(22, eb.radius * 2.8) : Math.max(20, eb.radius * 3.2);
+    const ebRot = isPlasmaOrb ? state.time * 2.4 + eb.age * 1.8 : Math.atan2(eb.vy, eb.vx) + Math.PI;
+    if (tryDrawSprite(ctx, ebKey, eb.x, eb.y, { width: ebSize, height: ebSize, rotationRad: ebRot })) {
+      if (eb.kind === 'gravity_orb') {
+        ctx.strokeStyle = multiCore;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(eb.x, eb.y, eb.radius + 8 + Math.sin(state.time * 14) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      continue;
+    }
 
     if (eb.kind === 'stinger') {
       ctx.save();
@@ -7150,6 +7363,17 @@ export function renderGameFrame(ctx: CanvasRenderingContext2D, state: RenderStat
       ctx.arc(pt.x, pt.y, Math.max(0.9, pt.lineWidth * 0.52), 0, Math.PI * 2);
       ctx.fill();
     } else if (pt.kind === 'flash') {
+      if (
+        pt.size >= 18 &&
+        tryDrawSprite(ctx, 'vfx_explosion_comic', pt.x, pt.y, {
+          width: Math.max(24, pt.size * (2.6 + progress * 1.4)),
+          height: Math.max(24, pt.size * (2.6 + progress * 1.4)),
+          rotationRad: pt.rotation,
+          alpha: Math.min(1, lifeRatio * 1.15),
+        })
+      ) {
+        continue;
+      }
       ctx.save();
       ctx.translate(pt.x, pt.y);
       ctx.rotate(pt.rotation);

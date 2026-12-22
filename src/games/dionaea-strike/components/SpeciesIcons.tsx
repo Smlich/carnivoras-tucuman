@@ -1,5 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import mainLogoImg from '../assets/images/dionaea_strike_crest_logo_1795699672014.webp';
+import {
+  getSpeciesIconKey,
+  getSpriteSheetDimensions,
+  getSpriteSheetUrl,
+  isSpriteSheetReady,
+  subscribeSpriteSheetReady,
+} from '../game/spriteAtlas';
+import { SPRITE_MANIFEST } from '../game/spriteManifest';
 import type { PetId, SpeciesId } from '../game/types';
 
 export function VitalityLeafSocket({ state }: { state: 'full' | 'damaged' | 'empty' }) {
@@ -55,6 +63,40 @@ export function SpeciesEmblem({
   unlocked: boolean;
   size?: number;
 }) {
+  const [atlasReady, setAtlasReady] = useState<boolean>(() => isSpriteSheetReady());
+
+  useEffect(() => {
+    if (atlasReady) return;
+    if (isSpriteSheetReady()) {
+      setAtlasReady(true);
+      return;
+    }
+    return subscribeSpriteSheetReady(() => setAtlasReady(true));
+  }, [atlasReady]);
+
+  if (atlasReady) {
+    const frame = SPRITE_MANIFEST[getSpeciesIconKey(speciesId)];
+    if (frame) {
+      const scale = size / Math.max(frame.w, frame.h);
+      const sheet = getSpriteSheetDimensions();
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block shrink-0"
+          style={{
+            width: size,
+            height: size,
+            backgroundImage: `url("${getSpriteSheetUrl()}")`,
+            backgroundSize: `${sheet.width * scale}px ${sheet.height * scale}px`,
+            backgroundPosition: `${-frame.x * scale}px ${-frame.y * scale}px`,
+            backgroundRepeat: 'no-repeat',
+            filter: unlocked ? undefined : 'grayscale(1) opacity(0.55)',
+          }}
+        />
+      );
+    }
+  }
+
   const fill = unlocked ? color : '#334155';
   const stroke = unlocked ? '#111827' : '#475569';
   const highlight = unlocked ? '#FFFFFF' : '#64748B';
