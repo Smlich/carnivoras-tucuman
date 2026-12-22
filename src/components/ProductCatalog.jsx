@@ -285,7 +285,7 @@ export default function ProductCatalog({
                 quantityInCart={cartQuantities[product.id] || 0}
                 onAdd={onAdd}
                 onInspect={openProduct}
-                imageLoading={index === 0 ? 'eager' : 'lazy'}
+                imageLoading={index < 2 ? 'eager' : 'lazy'}
                 imageFetchPriority={index === 0 ? 'high' : undefined}
               />
             ))}

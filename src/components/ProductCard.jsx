@@ -51,7 +51,7 @@ export default function ProductCard({
             sizes="(max-width: 640px) calc(50vw - 28px), (max-width: 1080px) calc(33vw - 24px), 293px"
             width="480"
             height="640"
-            loading={index < 4 ? 'eager' : imageLoading}
+            loading={imageLoading}
             fetchPriority={imageFetchPriority}
             decoding="async"
           />

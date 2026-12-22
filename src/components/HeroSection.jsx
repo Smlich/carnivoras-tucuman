@@ -54,7 +54,7 @@ export default function HeroSection() {
   const heroImage = settings.heroImage || DEFAULT_HERO_IMAGE;
   const isDefaultHeroImage = heroImage === DEFAULT_HERO_IMAGE;
   const galleryMatch = /^\/images\/gallery\/([^/]+)\.jpe?g$/i.exec(heroImage);
-  const heroSizes = '(max-width: 860px) calc(100vw - 76px), 448px';
+  const heroSizes = '(max-width: 640px) 240px, (max-width: 860px) 412px, 448px';
   const heroWebpSrcSet = galleryMatch
     ? [360, 480, 680, 960]
         .map((width) => `/images/gallery/optimized/${galleryMatch[1]}-${width}w.webp ${width}w`)

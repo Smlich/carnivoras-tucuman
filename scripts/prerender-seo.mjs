@@ -5,6 +5,11 @@ import react from '@vitejs/plugin-react';
 import { createServer } from 'vite';
 import { products as defaultProducts } from '../src/data/products.js';
 import { defaultSiteSettings } from '../src/data/site-defaults.js';
+import {
+  isHolidayActive,
+  isHolidayGarlandEnabled,
+  isHolidaySnowEnabled,
+} from '../src/holiday/holiday-config.js';
 import { matchProductsForSpecies, SPECIES_SEO_PAGES } from '../src/data/species-seo.js';
 import {
   buildCatalogCollectionJsonLd,
@@ -23,6 +28,21 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, '..');
 const distDir = resolve(projectRoot, 'dist');
 const PRIVATE_HTML_FILES = new Set(['admin.html', 'jugar-dionaea.html', 'jugar-vivero.html', 'smlich.html']);
+
+function syncHtmlSeasonalAttributes(html, settings) {
+  const seasonalValue = isHolidayActive(settings) ? (settings?.seasonal?.themeId || 'christmas') : 'off';
+  const garlandValue = isHolidayGarlandEnabled(settings) ? 'on' : 'off';
+  const snowValue = isHolidaySnowEnabled(settings) ? 'on' : 'off';
+
+  return html.replace(/<html\b([^>]*)>/i, (full, rawAttrs) => {
+    let attrs = rawAttrs
+      .replace(/\s+data-seasonal=(?:"[^"]*"|'[^']*')/gi, '')
+      .replace(/\s+data-garland=(?:"[^"]*"|'[^']*')/gi, '')
+      .replace(/\s+data-holiday-snow=(?:"[^"]*"|'[^']*')/gi, '');
+    attrs = `${attrs} data-seasonal="${seasonalValue}" data-garland="${garlandValue}" data-holiday-snow="${snowValue}"`;
+    return `<html${attrs}>`;
+  });
+}
 
 function injectPrerenderedRoot(html, renderedContent, fileName) {
   const rootPattern = /<div\s+id=["']root["']\s*>\s*<\/div>/i;
@@ -166,7 +186,8 @@ async function runPostBuildSeo() {
       const htmlPath = resolve(distDir, fileName);
       const sourceHtml = readFileSync(htmlPath, 'utf8');
       const rendered = ssrModule.renderPageHtml(fileName);
-      const updatedHtml = injectPrerenderedRoot(sourceHtml, rendered, fileName);
+      const syncedHtml = syncHtmlSeasonalAttributes(sourceHtml, defaultSiteSettings);
+      const updatedHtml = injectPrerenderedRoot(syncedHtml, rendered, fileName);
       writeFileSync(htmlPath, updatedHtml, 'utf8');
       console.log(`[seo] Prerenderizado dist/${fileName} (${rendered.length} bytes)`);
     }

@@ -13,6 +13,19 @@
   display: none !important;
 }
 
+/* Reglas defensivas fuera de [data-seasonal] para evitar CLS antes de hidratar */
+.holiday-hanging-baubles {
+  display: none;
+}
+
+.holiday-logo-hat,
+.holiday-price-hat,
+.holiday-snowfall,
+.holiday-banner__holly {
+  position: absolute;
+  pointer-events: none;
+}
+
 /* Paleta y atmósfera cálida de Fiestas */
 :root[data-seasonal="christmas"] {
   --holiday-crimson: #c92a2a;

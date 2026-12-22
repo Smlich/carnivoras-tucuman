@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { products as defaultProducts } from '../src/data/products.js';
+import { defaultSiteSettings } from '../src/data/site-defaults.js';
+import { isHolidayActive } from '../src/holiday/holiday-config.js';
 import {
   DEFAULT_SITE_URL,
   PUBLIC_SITEMAP_ROUTES,
@@ -201,6 +203,15 @@ function main() {
       !html.includes('/cuidados.html#agua'),
       `${fileName}: contiene ancla rota /cuidados.html#agua (usar /cuidados.html#riego)`,
     );
+
+    if (isHolidayActive(defaultSiteSettings)) {
+      const htmlTagMatch = /<html\b[^>]*>/i.exec(html);
+      const expectedSeasonal = defaultSiteSettings.seasonal?.themeId || 'christmas';
+      assert(
+        Boolean(htmlTagMatch && htmlTagMatch[0].includes(`data-seasonal="${expectedSeasonal}"`)),
+        `${fileName}: falta data-seasonal="${expectedSeasonal}" en <html> (causa CLS de hidratación en modo Navidad)`,
+      );
+    }
 
     const h1Count = [...html.matchAll(/<h1\b/gi)].length;
     assert(h1Count === 1, `${fileName}: debe tener exactamente 1 <h1> (tiene ${h1Count})`);

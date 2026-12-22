@@ -19,7 +19,7 @@ export default function HolidayHeroDecor({ compact = false }) {
         alt=""
         width="160"
         height="396"
-        loading={compact ? 'lazy' : 'eager'}
+        loading="lazy"
         decoding="async"
       />
     </picture>
@@ -44,6 +44,7 @@ export function HolidayPriceHat() {
         alt=""
         width="180"
         height="164"
+        loading="lazy"
         decoding="async"
       />
     </picture>
