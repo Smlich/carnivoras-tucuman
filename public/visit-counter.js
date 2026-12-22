@@ -121,12 +121,13 @@ function renderCounter(element, count, caption, state, { animate = false } = {})
   window.requestAnimationFrame(step);
 }
 
-function getEndpoint(element) {
-  return element.dataset.visitEndpoint || '/api/visits';
+function resolveEndpoint(element) {
+  const target = element || document.querySelector(COUNTER_SELECTOR);
+  return target?.dataset?.visitEndpoint || '/api/visits';
 }
 
-async function fetchVisitSummary(element, { register = false } = {}) {
-  const response = await fetch(getEndpoint(element), {
+async function fetchVisitSummary(endpoint, { register = false } = {}) {
+  const response = await fetch(endpoint, {
     method: register ? 'POST' : 'GET',
     headers: register ? { 'X-Counter-Request': '1' } : undefined,
     cache: 'no-store',
@@ -162,12 +163,14 @@ function waitUntilPageVisible() {
 }
 
 // Una sola consulta por carga de página, compartida por todos los contadores.
-// React reemplaza el footer prerenderizado, así que el elemento puede cambiar
-// después de que arrancó la consulta: cada elemento nuevo reutiliza el resultado.
+// El registro se dispara al cargar la pestaña visible sin esperar al footer;
+// IntersectionObserver solo controla cuándo mostrar y animar el número.
 let sharedLoad = null;
+let sharedResult = null;
 let lastSummary = null;
+let hasAnimatedReveal = false;
 
-async function loadSummary(element) {
+async function loadSummary(endpoint = resolveEndpoint()) {
   const readOnlyClient = isAutomatedClient();
   if (!readOnlyClient) {
     await waitUntilPageVisible();
@@ -177,7 +180,7 @@ async function loadSummary(element) {
   const shouldRegister = !readOnlyClient && !hasRecentVisit(freshStored);
 
   try {
-    const summary = await fetchVisitSummary(element, { register: shouldRegister });
+    const summary = await fetchVisitSummary(endpoint, { register: shouldRegister });
     const nowMs = Date.now();
     const prevLastCounted = freshStored?.lastCountedAt || 0;
     const nextLastCounted = summary.counted || summary.reason === 'session-active' || summary.reason === 'recent-visit'
@@ -192,34 +195,42 @@ async function loadSummary(element) {
       cachedAt: nowMs,
     });
 
-    return { summary, freshStored };
+    sharedResult = { summary, freshStored };
+    return sharedResult;
   } catch {
-    return { summary: null, freshStored };
+    sharedResult = { summary: null, freshStored };
+    return sharedResult;
   }
 }
 
+function ensureSharedLoad(element) {
+  if (!sharedLoad) {
+    sharedLoad = loadSummary(resolveEndpoint(element));
+  }
+  return sharedLoad;
+}
+
 async function syncCounter(element) {
-  if (lastSummary) {
+  if (lastSummary && hasAnimatedReveal) {
     renderCounter(element, lastSummary.count, formatLiveCaption(lastSummary), 'live', { animate: false });
     return;
   }
 
-  const stored = readStoredState();
+  const stored = sharedResult ? sharedResult.freshStored : readStoredState();
   if (stored !== null) {
     renderCounter(element, stored.count, 'sincronizando visitas…', 'cached', { animate: false });
   }
 
-  if (!sharedLoad) {
-    sharedLoad = loadSummary(element);
-  }
-  const { summary, freshStored } = await sharedLoad;
+  const { summary, freshStored } = await ensureSharedLoad(element);
 
   // Si React reemplazó el elemento mientras esperábamos, el nuevo se inicializa solo.
   if (!element.isConnected) return;
 
   if (summary) {
+    const shouldAnimate = !hasAnimatedReveal;
+    hasAnimatedReveal = true;
     lastSummary = summary;
-    renderCounter(element, summary.count, formatLiveCaption(summary), 'live', { animate: true });
+    renderCounter(element, summary.count, formatLiveCaption(summary), 'live', { animate: shouldAnimate });
   } else if (freshStored !== null) {
     renderCounter(element, freshStored.count, 'último registro guardado', 'cached', { animate: false });
   } else {
@@ -277,13 +288,13 @@ function initializeCounter(element) {
   if (element.dataset.initialized) return;
   element.dataset.initialized = 'true';
 
-  const stored = readStoredState();
+  const stored = sharedResult ? sharedResult.freshStored : readStoredState();
   element.dataset.visitState = stored !== null ? 'cached' : 'idle';
 
   scheduleAfterHydration(() => {
     if (!element.isConnected) return;
 
-    const latestStored = readStoredState();
+    const latestStored = sharedResult ? sharedResult.freshStored : readStoredState();
     if (latestStored !== null) {
       renderCounter(element, latestStored.count, 'sincronizando visitas…', 'cached', { animate: false });
     }
@@ -317,3 +328,8 @@ window.addEventListener('storage', handleCrossTabStorage);
 const observer = new MutationObserver(initializeCounters);
 observer.observe(document.documentElement, { childList: true, subtree: true });
 initializeCounters();
+
+// Registrar la visita apenas cargue la página (cuando la pestaña sea visible), sin esperar scroll al footer.
+scheduleAfterHydration(() => {
+  ensureSharedLoad();
+});
