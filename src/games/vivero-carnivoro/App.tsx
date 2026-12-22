@@ -43,6 +43,7 @@ import { LeaderboardScreen } from './ui/LeaderboardScreen';
 import { PauseModal } from './ui/PauseModal';
 import { SetupScreen } from './ui/SetupScreen';
 import { TitleScreen } from './ui/TitleScreen';
+import { CreatorIntroOverlay } from '../dionaea-strike/components/CreatorIntroOverlay';
 
 const INITIAL_HUD: HudSnapshot = {
   screen: 'TITLE',
@@ -126,17 +127,39 @@ function mapScreenToBodyState(screen: ScreenMode): string {
   return 'playing';
 }
 
+function shouldStartWithIntro(skipIntroProp = false): boolean {
+  if (skipIntroProp) return false;
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  const autostart = params.get('autostart');
+  const skipIntroParam = params.get('skipIntro');
+  if (autostart === '1' || autostart === 'true' || skipIntroParam === '1' || skipIntroParam === 'true') {
+    return false;
+  }
+  return true;
+}
+
 export interface ViveroCarnivoroGameProps {
   playerName?: string | null;
   isAdmin?: boolean;
   role?: string | null;
   useOnlineLeaderboard?: boolean;
+  assetBasePath?: string;
+  skipIntro?: boolean;
 }
 
 export default function App(props: ViveroCarnivoroGameProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<ViveroGameEngine | null>(null);
   const toastTimeoutRef = useRef<number | null>(null);
+
+  const [introOverlayMounted, setIntroOverlayMounted] = useState<boolean>(() =>
+    shouldStartWithIntro(props.skipIntro)
+  );
+  const [introActive, setIntroActive] = useState<boolean>(() =>
+    shouldStartWithIntro(props.skipIntro)
+  );
+  const [introExitRequested, setIntroExitRequested] = useState<boolean>(false);
 
   const leaderboard = useMemo(
     () => createLeaderboardService({ forceOnline: Boolean(props.useOnlineLeaderboard) }),
@@ -186,13 +209,13 @@ export default function App(props: ViveroCarnivoroGameProps = {}) {
 
   // Mirror state machine & accessibility modes onto DOM roots
   useEffect(() => {
-    document.body.dataset.state = mapScreenToBodyState(hud.screen);
+    document.body.dataset.state = introActive ? 'intro' : mapScreenToBodyState(hud.screen);
     document.body.dataset.liveBugs = String(hud.liveBugCount);
     if (hud.screen === 'TITLE') {
       setCheckpoint(loadRunCheckpoint());
       setDailyBest(loadDailyBestScore(dailySeedKey));
     }
-  }, [dailySeedKey, hud.liveBugCount, hud.screen]);
+  }, [dailySeedKey, hud.liveBugCount, hud.screen, introActive]);
 
   useEffect(() => {
     document.documentElement.dataset.colorblind = highContrast ? '1' : '0';
@@ -411,9 +434,31 @@ export default function App(props: ViveroCarnivoroGameProps = {}) {
     };
   }, [dailySeedKey, leaderboard]);
 
-  // Title keyboard handshake: Enter or Space starts setup/game
+  const handleIntroTransitionStart = useCallback(() => {
+    engineRef.current?.audio.unlock();
+  }, []);
+
+  const handleIntroRevealTitle = useCallback(() => {
+    setIntroActive(false);
+    engineRef.current?.audio.unlock();
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroOverlayMounted(false);
+    setIntroExitRequested(false);
+    setIntroActive(false);
+  }, []);
+
+  // Title & Intro keyboard handshake
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (introActive || introOverlayMounted) {
+        if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') {
+          e.preventDefault();
+          setIntroExitRequested(true);
+        }
+        return;
+      }
       if (hud.screen === 'TITLE' && !showAchievements && !showHerbario) {
         if (e.code === 'Enter' || e.code === 'Space') {
           e.preventDefault();
@@ -424,7 +469,7 @@ export default function App(props: ViveroCarnivoroGameProps = {}) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [hud.screen, showAchievements, showHerbario]);
+  }, [hud.screen, introActive, introOverlayMounted, showAchievements, showHerbario]);
 
   const handleToggleMutator = useCallback((id: MutatorId) => {
     setSelectedMutators((prev) =>
@@ -651,8 +696,21 @@ export default function App(props: ViveroCarnivoroGameProps = {}) {
         />
       )}
 
+      {/* Creator Intro Video & Cinematic Transition Curtain */}
+      {introOverlayMounted && (
+        <CreatorIntroOverlay
+          assetBasePath={props.assetBasePath ?? '/'}
+          initialMuted={muted}
+          volume={musicVolume}
+          exitRequested={introExitRequested}
+          onTransitionStart={handleIntroTransitionStart}
+          onRevealTitle={handleIntroRevealTitle}
+          onComplete={handleIntroComplete}
+        />
+      )}
+
       {/* Title Screen */}
-      {hud.screen === 'TITLE' && (
+      {hud.screen === 'TITLE' && !introActive && (
         <TitleScreen
           playerName={effectivePlayerName}
           personalBest={leaderboard.getPersonalBest()}

@@ -270,6 +270,7 @@ function ViveroPlayerWorkspace() {
           isAdmin={effectiveIsAdmin}
           role={effectiveIsAdmin ? 'admin' : 'player'}
           useOnlineLeaderboard
+          assetBasePath="/"
         />
       </Suspense>
     </div>

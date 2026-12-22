@@ -281,14 +281,89 @@ html[data-easy-reading='1'] .reading-sheet {
   animation: ctaSheen 4.6s ease-in-out infinite;
 }
 
+@keyframes introCurtainIn {
+  0% {
+    transform: translate3d(-118%, 0, 0) skewX(-14deg);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0) skewX(-14deg);
+  }
+}
+
+.animate-intro-curtain-in {
+  animation: introCurtainIn 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes introCurtainOut {
+  0% {
+    transform: translate3d(0%, 0, 0) skewX(-14deg);
+  }
+  16% {
+    transform: translate3d(4%, 0, 0) skewX(-14deg);
+  }
+  100% {
+    transform: translate3d(118%, 0, 0) skewX(-14deg);
+  }
+}
+
+.animate-intro-curtain-out {
+  animation: introCurtainOut 540ms cubic-bezier(0.32, 0, 0.18, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes introSpeedStreak {
+  0% {
+    opacity: 0;
+    transform: translate3d(-40%, 0, 0);
+  }
+  35% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(55%, 0, 0);
+  }
+}
+
+.animate-intro-streak {
+  animation: introSpeedStreak 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes introFlashPulse {
+  0% {
+    opacity: 0.46;
+  }
+  28% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-intro-flash {
+  animation: introFlashPulse 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
-  .title-cta-primary::after {
+  .title-cta-primary::after,
+  .animate-intro-curtain-in,
+  .animate-intro-curtain-out,
+  .animate-intro-streak,
+  .animate-intro-flash {
     animation: none;
   }
   .cartoon-btn {
     transition: none;
   }
+}
+
+body[data-state="intro"] .vivero-floating-nav {
+  display: none;
 }
 
 @media (pointer: coarse), (max-width: 1180px) {
