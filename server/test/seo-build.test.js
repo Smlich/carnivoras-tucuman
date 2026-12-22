@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import {
@@ -204,10 +204,56 @@ test('las 4 páginas HTML estáticas mantienen paridad de footer editorial, sell
     assert.ok(html.includes('data-seasonal="christmas"'), `${fileName}: falta data-seasonal="christmas" en <html>`);
     assert.ok(html.includes('data-seasonal-bar'), `${fileName}: falta [data-seasonal-bar]`);
     assert.ok(html.includes('holiday-garland'), `${fileName}: falta .holiday-garland`);
-    assert.ok(html.includes('/mobile-nav.js?v=4'), `${fileName}: falta script /mobile-nav.js?v=4`);
+    assert.ok(html.includes('/visit-counter.js?v=3'), `${fileName}: falta script /visit-counter.js?v=3`);
+    assert.ok(html.includes('/mobile-nav.js?v=5'), `${fileName}: falta script /mobile-nav.js?v=5`);
   }
 
   const terminosHtml = readFileSync(resolve(projectRoot, 'terminos.html'), 'utf8');
   assert.ok(terminosHtml.includes('id="zonas-entrega"'), 'terminos.html: falta sección id="zonas-entrega"');
   assert.ok(terminosHtml.includes('Yerba Buena y Tafí Viejo'), 'terminos.html: falta zona Yerba Buena y Tafí Viejo en #zonas-entrega');
+});
+
+test('todos los HTML versionan visit-counter.js y mobile-nav.js y su caché obliga a revalidar', () => {
+  const projectRoot = resolve(import.meta.dirname, '..', '..');
+  const htmlFiles = readdirSync(projectRoot).filter((file) => file.endsWith('.html'));
+  const scriptSrcRegex = /<script\b[^>]*\bsrc=["']([^"']*(?:visit-counter|mobile-nav)\.js[^"']*)["'][^>]*>/gi;
+
+  let visitCounterTags = 0;
+  let mobileNavTags = 0;
+
+  for (const fileName of htmlFiles) {
+    const html = readFileSync(resolve(projectRoot, fileName), 'utf8');
+    for (const match of html.matchAll(scriptSrcRegex)) {
+      const src = match[1];
+      assert.match(
+        src,
+        /^\/(?:visit-counter|mobile-nav)\.js\?v=\d+$/,
+        `${fileName}: el script "${src}" debe incluir versión explícita ?v=<número>`,
+      );
+      if (src.startsWith('/visit-counter.js')) {
+        assert.equal(src, '/visit-counter.js?v=3', `${fileName}: visit-counter.js debe usar ?v=3`);
+        visitCounterTags += 1;
+      }
+      if (src.startsWith('/mobile-nav.js')) {
+        assert.equal(src, '/mobile-nav.js?v=5', `${fileName}: mobile-nav.js debe usar ?v=5`);
+        mobileNavTags += 1;
+      }
+    }
+  }
+
+  assert.equal(visitCounterTags, PUBLIC_SITEMAP_ROUTES.length, 'Las 14 páginas públicas deben cargar /visit-counter.js?v=3');
+  assert.equal(mobileNavTags, 4, 'Las 4 páginas HTML estáticas deben cargar /mobile-nav.js?v=5');
+
+  const headersText = readFileSync(resolve(projectRoot, 'public/_headers'), 'utf8');
+  for (const scriptPath of ['/visit-counter.js', '/mobile-nav.js']) {
+    const escaped = scriptPath.replace('.', '\\.');
+    const block = new RegExp(`^${escaped}\\s*\\n\\s*Cache-Control:\\s*([^\\n]+)`, 'm').exec(headersText);
+    assert.ok(block, `public/_headers: falta regla para ${scriptPath}`);
+    assert.equal(block[1].trim(), 'public, max-age=0, must-revalidate', `public/_headers: caché inválida para ${scriptPath}`);
+  }
+
+  const appJs = readFileSync(resolve(projectRoot, 'server/src/app.js'), 'utf8');
+  const appCacheMatch = /endsWith\('\/visit-counter\.js'\)\s*\|\|\s*normalizedPath\.endsWith\('\/mobile-nav\.js'\)[\s\S]{0,160}?setHeader\('Cache-Control',\s*'([^']+)'\)/.exec(appJs);
+  assert.ok(appCacheMatch, 'server/src/app.js: falta regla Cache-Control para visit-counter.js y mobile-nav.js');
+  assert.equal(appCacheMatch[1], 'public, max-age=0, must-revalidate');
 });

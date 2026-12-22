@@ -171,7 +171,7 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
         } else if (normalizedPath.includes('/images/')) {
           response.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
         } else if (normalizedPath.endsWith('/visit-counter.js') || normalizedPath.endsWith('/mobile-nav.js')) {
-          response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          response.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         } else if (normalizedPath.endsWith('/admin.html') || normalizedPath.endsWith('/jugar-dionaea.html') || normalizedPath.endsWith('/jugar-vivero.html')) {
           response.setHeader('Cache-Control', 'no-store');
           response.setHeader('X-Robots-Tag', 'noindex, nofollow');
