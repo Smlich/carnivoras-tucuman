@@ -132,6 +132,7 @@ async function fetchVisitSummary(endpoint, { register = false } = {}) {
     headers: register ? { 'X-Counter-Request': '1' } : undefined,
     cache: 'no-store',
     credentials: 'same-origin',
+    priority: 'low',
   });
   if (!response.ok) {
     throw new Error('The shared visit counter is unavailable.');
@@ -284,6 +285,35 @@ function scheduleAfterHydration(callback) {
   };
 }
 
+function scheduleIdleVisitRegistration(callback) {
+  let idleId = null;
+  let timerId = null;
+
+  const schedule = () => {
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(() => callback(), { timeout: 1500 });
+    } else {
+      timerId = window.setTimeout(() => callback(), 200);
+    }
+  };
+
+  if (document.readyState === 'complete') {
+    schedule();
+  } else {
+    window.addEventListener('load', schedule, { once: true });
+  }
+
+  return () => {
+    window.removeEventListener('load', schedule);
+    if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(idleId);
+    }
+    if (timerId !== null) {
+      window.clearTimeout(timerId);
+    }
+  };
+}
+
 function initializeCounter(element) {
   if (element.dataset.initialized) return;
   element.dataset.initialized = 'true';
@@ -329,7 +359,7 @@ const observer = new MutationObserver(initializeCounters);
 observer.observe(document.documentElement, { childList: true, subtree: true });
 initializeCounters();
 
-// Registrar la visita apenas cargue la página (cuando la pestaña sea visible), sin esperar scroll al footer.
-scheduleAfterHydration(() => {
+// Registrar la visita apenas cargue la página en idle (cuando la pestaña sea visible), sin bloquear la ruta crítica.
+scheduleIdleVisitRegistration(() => {
   ensureSharedLoad();
 });
