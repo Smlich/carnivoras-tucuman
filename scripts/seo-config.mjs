@@ -1,5 +1,6 @@
 export const DEFAULT_SITE_URL = 'https://carnivorastucuman.com.ar';
 export const RETURN_POLICY_PATH = '/devoluciones.html';
+export const DEFAULT_OFFER_VALID_FROM = '2024-08-01';
 
 export const SPECIES_SITEMAP_ROUTES = [
   '/venus-atrapamoscas.html',
@@ -147,6 +148,7 @@ function buildProductSchemaItem(product, baseUrl, targetPageUrl, priceValidUntil
       '@type': 'Offer',
       priceCurrency: 'ARS',
       price: Number(product.price) || 0,
+      validFrom: DEFAULT_OFFER_VALID_FROM,
       priceValidUntil,
       itemCondition: 'https://schema.org/NewCondition',
       availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',

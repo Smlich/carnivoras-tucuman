@@ -80,6 +80,7 @@ test('SPECIES_SEO_PAGES cumple longitudes de SEO y genera JSON-LD válido por es
         `https://carnivorastucuman.com.ar/${species.slug}.html#${matching[0].id}`,
       );
       assert.equal(firstSpeciesProduct.offers.shippingDetails['@type'], 'OfferShippingDetails');
+      assert.match(firstSpeciesProduct.offers.validFrom, /^\d{4}-\d{2}-\d{2}$/);
       assert.match(firstSpeciesProduct.offers.priceValidUntil, /^\d{4}-\d{2}-\d{2}$/);
       assert.equal(
         firstSpeciesProduct.offers.hasMerchantReturnPolicy.merchantReturnLink,
@@ -98,6 +99,7 @@ test('buildCatalogCollectionJsonLd y buildLlmsTxt reflejan el catálogo base y e
   assert.equal(firstProduct.sku, products[0].id);
   assert.ok(firstProduct.image.endsWith('-960w.jpg'));
   assert.equal(firstProduct.offers.priceCurrency, 'ARS');
+  assert.match(firstProduct.offers.validFrom, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(firstProduct.offers.priceValidUntil, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(firstProduct.offers.url, `https://carnivorastucuman.com.ar/catalogo.html#${products[0].id}`);
   assert.equal(firstProduct.offers.shippingDetails['@type'], 'OfferShippingDetails');
@@ -133,6 +135,7 @@ test('buildHomeFeaturedProductsJsonLd y buildMerchantFeedXml exponen los product
     featured.itemListElement[0].item.offers.url,
     `https://carnivorastucuman.com.ar/#${defaultSiteSettings.featuredProductIds[0]}`,
   );
+  assert.match(featured.itemListElement[0].item.offers.validFrom, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(featured.itemListElement[0].item.offers.priceValidUntil, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(featured.itemListElement[0].item.image.endsWith('-960w.jpg'));
 

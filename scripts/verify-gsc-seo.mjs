@@ -91,6 +91,10 @@ function validateMerchantProduct(product, fileName, domIds, seenOfferUrls) {
   assert(offer.priceCurrency === 'ARS', `${label}: offers.priceCurrency debe ser ARS`);
   assert(typeof offer.price === 'number' && Number.isFinite(offer.price) && offer.price > 0, `${label}: offers.price debe ser numérico > 0`);
   assert(
+    typeof offer.validFrom === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(offer.validFrom),
+    `${label}: offers.validFrom debe ser fecha YYYY-MM-DD (${offer.validFrom})`,
+  );
+  assert(
     typeof offer.priceValidUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(offer.priceValidUntil),
     `${label}: offers.priceValidUntil debe ser fecha YYYY-MM-DD (${offer.priceValidUntil})`,
   );
