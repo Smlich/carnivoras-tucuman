@@ -1,9 +1,9 @@
 import { useSiteContent } from '../context/SiteContentContext';
-import { isHolidayActive } from './holiday-config.js';
+import { isChristmasTheme } from './holiday-config.js';
 
 export default function HolidayLogoHat({ size = 'header' }) {
   const { settings } = useSiteContent();
-  if (!isHolidayActive(settings)) {
+  if (!isChristmasTheme(settings)) {
     return null;
   }
 

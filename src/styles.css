@@ -1,4 +1,5 @@
 @import './holiday/holiday-christmas.css';
+@import './holiday/holiday-new-year.css';
 
 /* Fuentes autoalojadas WOFF2 (latin + latin-ext) y métricas de fallback para CLS 0 */
 @font-face {
@@ -5908,3 +5909,301 @@ h2 em {
     font-size: 13px;
   }
 }
+
+/* ==========================================================================
+   PULIDO EDITORIAL & UX DE CONVERSIÓN 2027
+   ========================================================================== */
+
+/* Micro-barra de confianza bajo CTA en Hero (desktop / tablet) */
+.hero__micro-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  color: rgba(232, 242, 222, .88);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.hero__micro-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero__micro-trust li span {
+  color: #f4d378;
+}
+
+/* Numeración editorial en tarjetas TrustStrip */
+.trust-strip__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.trust-strip__num {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.trust-strip__link,
+.trust-strip__card {
+  box-shadow: 0 4px 14px rgba(5, 22, 16, .04), inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+
+/* Barra de atajos rápidos por intención en Destacadas */
+.home-intent-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 22px;
+}
+
+.home-intent-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+.home-intent-pill:hover,
+.home-intent-pill:focus-visible {
+  transform: translateY(-1px);
+  border-color: var(--bog-abyss);
+  color: var(--bog-abyss);
+  background: var(--lime);
+}
+
+.home-intent-pill.is-highlight {
+  border-color: var(--bog-canopy);
+  color: #f4f7ec;
+  background: var(--bog-canopy);
+}
+
+.home-intent-pill.is-highlight:hover,
+.home-intent-pill.is-highlight:focus-visible {
+  border-color: var(--bog-abyss);
+  color: var(--bog-abyss);
+  background: var(--lime);
+}
+
+@media (max-width: 640px) {
+  .trust-strip__num {
+    display: none;
+  }
+
+  .home-intent-pills {
+    flex-wrap: nowrap;
+    margin: -2px 0 16px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .home-intent-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-intent-pill {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+}
+
+/* Barra de comando unificada del catálogo */
+.catalog-toolbar {
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 10px 26px rgba(5, 22, 16, .05), inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+
+.catalog-availability-toggle::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #9aa79f;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+
+.catalog-availability-toggle.is-active::before,
+.catalog-availability-toggle[aria-pressed="true"]::before {
+  background: #14532d;
+  box-shadow: 0 0 0 3px rgba(20, 83, 45, .2);
+}
+
+/* Ficha botánica elevada y CTA sólido de alta conversión */
+.product-card {
+  border-radius: 18px;
+  box-shadow: 0 8px 22px rgba(5, 22, 16, .055), inset 0 1px 0 rgba(255, 255, 255, .82);
+}
+
+.product-card__image-wrap::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 28%;
+  background: linear-gradient(to top, rgba(5, 22, 16, .22), transparent);
+  pointer-events: none;
+}
+
+.product-card__note {
+  padding: 7px 10px;
+  border-left: 3px solid var(--lime-deep);
+  border-radius: 0 8px 8px 0;
+  background: rgba(26, 109, 54, .06);
+}
+
+.product-card__price {
+  font-variant-numeric: tabular-nums;
+}
+
+.add-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-color: var(--bog-abyss);
+  color: #f6faed;
+  background: var(--bog-canopy);
+  box-shadow: 0 6px 14px rgba(5, 22, 16, .16);
+}
+
+.add-button:hover {
+  border-color: var(--bog-abyss);
+  color: var(--bog-abyss);
+  background: var(--lime);
+}
+
+.add-button.is-in-cart {
+  border-color: #166534;
+  color: #f6faed;
+  background: #166534;
+  box-shadow: 0 6px 14px rgba(22, 101, 52, .22);
+}
+
+.add-button.is-in-cart:hover {
+  border-color: var(--bog-abyss);
+  color: var(--bog-abyss);
+  background: var(--lime);
+}
+
+/* Pulido editorial del visor rápido */
+.catalog-viewer__price {
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-viewer__actions .button--dark {
+  box-shadow: 0 10px 24px rgba(183, 244, 62, .24);
+}
+
+/* Acordeón FAQ refinado */
+.home-faq__item[open] {
+  box-shadow: 0 12px 28px rgba(5, 22, 16, .08);
+}
+
+.home-faq__item summary:hover {
+  color: var(--lime-deep);
+}
+
+/* Franja de 3 pasos en CartDrawer */
+.cart-steps-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
+  margin: 12px 0 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  list-style: none;
+}
+
+.cart-steps-strip li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 2px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cart-steps-strip li strong {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--bog-abyss);
+  background: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Filas de carrito como fichas limpias */
+.cart-items {
+  display: grid;
+  gap: 10px;
+  padding-block: 8px;
+}
+
+.cart-item {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(5, 22, 16, .035);
+}
+
+.cart-cross-sell {
+  border-style: solid;
+  border-color: rgba(26, 109, 54, .28);
+  background: linear-gradient(135deg, var(--paper) 0%, #eff5e4 100%);
+}
+
+@media (max-width: 640px) {
+  .cart-drawer .cart-steps-strip {
+    margin: 8px 0 4px;
+    padding: 6px;
+  }
+
+  .cart-drawer .cart-item {
+    padding: 10px;
+    gap: 10px;
+  }
+}
+

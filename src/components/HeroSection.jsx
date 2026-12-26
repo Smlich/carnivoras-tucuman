@@ -148,6 +148,12 @@ export default function HeroSection() {
             </a>
           </div>
 
+          <ul className="hero__micro-trust" aria-label="Ventajas principales">
+            <li><span aria-hidden="true">★</span> 5,0 en Google Maps</li>
+            <li>Cultivo propio en Tucumán</li>
+            <li>Pagás recién al coordinar</li>
+          </ul>
+
           {settings.sections?.showHeroProof !== false && (
             <div className="hero__proof">
               <span className="hero__proof-tag">{settings.heroProofTag || 'TUC'}</span>

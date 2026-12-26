@@ -206,10 +206,10 @@ function main() {
 
     if (isHolidayActive(defaultSiteSettings)) {
       const htmlTagMatch = /<html\b[^>]*>/i.exec(html);
-      const expectedSeasonal = defaultSiteSettings.seasonal?.themeId || 'christmas';
+      const expectedSeasonal = defaultSiteSettings.seasonal?.themeId || 'new-year';
       assert(
         Boolean(htmlTagMatch && htmlTagMatch[0].includes(`data-seasonal="${expectedSeasonal}"`)),
-        `${fileName}: falta data-seasonal="${expectedSeasonal}" en <html> (causa CLS de hidratación en modo Navidad)`,
+        `${fileName}: falta data-seasonal="${expectedSeasonal}" en <html> (causa CLS de hidratación en modo estacional)`,
       );
     }
 

@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import { products as defaultProducts } from '../src/data/products.js';
 import { defaultSiteSettings } from '../src/data/site-defaults.js';
 import {
-  isHolidayActive,
+  getActiveSeasonalTheme,
   isHolidayGarlandEnabled,
   isHolidaySnowEnabled,
 } from '../src/holiday/holiday-config.js';
@@ -30,7 +30,7 @@ const distDir = resolve(projectRoot, 'dist');
 const PRIVATE_HTML_FILES = new Set(['admin.html', 'jugar-dionaea.html', 'jugar-vivero.html', 'smlich.html']);
 
 function syncHtmlSeasonalAttributes(html, settings) {
-  const seasonalValue = isHolidayActive(settings) ? (settings?.seasonal?.themeId || 'christmas') : 'off';
+  const seasonalValue = getActiveSeasonalTheme(settings);
   const garlandValue = isHolidayGarlandEnabled(settings) ? 'on' : 'off';
   const snowValue = isHolidaySnowEnabled(settings) ? 'on' : 'off';
 

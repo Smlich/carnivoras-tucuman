@@ -5,7 +5,7 @@ import CatalogImage from './CatalogImage';
 import HolidayGarland from '../holiday/HolidayGarland';
 import HolidayLogoHat from '../holiday/HolidayLogoHat';
 import HolidaySnowfall from '../holiday/HolidaySnowfall';
-import { isHolidayActive } from '../holiday/holiday-config';
+import { isHolidayActive, isNewYearTheme } from '../holiday/holiday-config';
 
 const viveroNavItems = [
   { id: 'inicio', label: 'Inicio', href: '/' },
@@ -171,7 +171,10 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
           </p>
           {isHolidayActive(settings) && (
             <p className="site-footer__holiday-note" data-holiday-only="">
-              <span aria-hidden="true">✦</span> Felices Fiestas desde Tucumán
+              <span aria-hidden="true">✦</span>{' '}
+              {isNewYearTheme(settings)
+                ? 'Feliz Año Nuevo 2027 desde Tucumán'
+                : 'Felices Fiestas desde Tucumán'}
             </p>
           )}
 

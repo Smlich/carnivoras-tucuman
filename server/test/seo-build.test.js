@@ -201,11 +201,11 @@ test('las 4 páginas HTML estáticas mantienen paridad de footer editorial, sell
     );
     assert.ok(footerHtml.includes('data-visit-counter'), `${fileName}: falta [data-visit-counter] en footer`);
     assert.ok(footerHtml.includes('data-scroll-top'), `${fileName}: falta [data-scroll-top] en footer`);
-    assert.ok(html.includes('data-seasonal="christmas"'), `${fileName}: falta data-seasonal="christmas" en <html>`);
+    assert.ok(html.includes('data-seasonal="new-year"'), `${fileName}: falta data-seasonal="new-year" en <html>`);
     assert.ok(html.includes('data-seasonal-bar'), `${fileName}: falta [data-seasonal-bar]`);
     assert.ok(html.includes('holiday-garland'), `${fileName}: falta .holiday-garland`);
     assert.ok(html.includes('/visit-counter.js?v=3'), `${fileName}: falta script /visit-counter.js?v=3`);
-    assert.ok(html.includes('/mobile-nav.js?v=5'), `${fileName}: falta script /mobile-nav.js?v=5`);
+    assert.ok(html.includes('/mobile-nav.js?v=6'), `${fileName}: falta script /mobile-nav.js?v=6`);
   }
 
   const terminosHtml = readFileSync(resolve(projectRoot, 'terminos.html'), 'utf8');
@@ -235,14 +235,14 @@ test('todos los HTML versionan visit-counter.js y mobile-nav.js y su caché obli
         visitCounterTags += 1;
       }
       if (src.startsWith('/mobile-nav.js')) {
-        assert.equal(src, '/mobile-nav.js?v=5', `${fileName}: mobile-nav.js debe usar ?v=5`);
+        assert.equal(src, '/mobile-nav.js?v=6', `${fileName}: mobile-nav.js debe usar ?v=6`);
         mobileNavTags += 1;
       }
     }
   }
 
   assert.equal(visitCounterTags, PUBLIC_SITEMAP_ROUTES.length, 'Las 14 páginas públicas deben cargar /visit-counter.js?v=3');
-  assert.equal(mobileNavTags, 4, 'Las 4 páginas HTML estáticas deben cargar /mobile-nav.js?v=5');
+  assert.equal(mobileNavTags, 4, 'Las 4 páginas HTML estáticas deben cargar /mobile-nav.js?v=6');
 
   const headersText = readFileSync(resolve(projectRoot, 'public/_headers'), 'utf8');
   for (const scriptPath of ['/visit-counter.js', '/mobile-nav.js']) {

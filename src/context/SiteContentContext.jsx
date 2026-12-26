@@ -5,7 +5,7 @@ import {
   mergeSiteSettings,
 } from '../data/site-defaults';
 import {
-  isHolidayActive,
+  getActiveSeasonalTheme,
   isHolidayGarlandEnabled,
   isHolidaySnowEnabled,
 } from '../holiday/holiday-config.js';
@@ -93,8 +93,7 @@ function applyThemeTokensToDocument(theme) {
 function applySeasonalToDocument(seasonal) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const active = isHolidayActive({ seasonal });
-  root.dataset.seasonal = active ? (seasonal?.themeId || 'christmas') : 'off';
+  root.dataset.seasonal = getActiveSeasonalTheme({ seasonal });
   root.dataset.garland = isHolidayGarlandEnabled({ seasonal }) ? 'on' : 'off';
   root.dataset.holidaySnow = isHolidaySnowEnabled({ seasonal }) ? 'on' : 'off';
 }

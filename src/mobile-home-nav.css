@@ -353,6 +353,7 @@
     letter-spacing: .02em;
   }
 
+  .hero-stage .hero__micro-trust,
   .hero-stage .hero__proof {
     display: none;
   }

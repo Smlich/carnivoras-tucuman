@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
+import { isHolidayActive, isNewYearTheme } from '../holiday/holiday-config';
 import { formatPrice } from '../utils/format-price';
 import { createOrderMessage, createWhatsAppUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
@@ -64,9 +65,8 @@ export default function CartDrawer({
   const hasUnavailableItems = items.some((item) => item.stockStatus === 'unavailable');
   const cartCopy = settings.cart || {};
   const seasonal = settings.seasonal || {};
-  const showGiftOption = seasonal.enabled !== false
-    && seasonal.themeId !== 'none'
-    && seasonal.cartGiftOptionEnabled !== false;
+  const isNewYear = isNewYearTheme(settings);
+  const showGiftOption = isHolidayActive(settings) && seasonal.cartGiftOptionEnabled !== false;
 
   const crossSellProduct = useMemo(() => {
     if (!Array.isArray(products) || items.length === 0 || typeof onAdd !== 'function') return null;
@@ -252,7 +252,9 @@ export default function CartDrawer({
 
   const trimmedName = customerName.trim();
   const trimmedNotes = customerNotes.trim();
-  const giftNote = 'Regalo de Fiestas (preparar para regalo)';
+  const giftNote = isNewYear
+    ? 'Regalo Año Nuevo / Reyes (preparar para regalo)'
+    : 'Regalo de Fiestas (preparar para regalo)';
   const effectiveNotes = (
     showGiftOption && isGiftOrder
       ? (trimmedNotes ? `${giftNote} · ${trimmedNotes}` : giftNote)
@@ -332,6 +334,11 @@ export default function CartDrawer({
           </div>
         ) : (
           <>
+            <ol className="cart-steps-strip" aria-label="Cómo continúa tu pedido">
+              <li><strong>1</strong><span>Tu selección</span></li>
+              <li><strong>2</strong><span>Entrega</span></li>
+              <li><strong>3</strong><span>WhatsApp sin pago</span></li>
+            </ol>
             <ul className="cart-items">
               {items.map((item) => (
                 <li className="cart-item" key={item.id}>
@@ -475,13 +482,22 @@ export default function CartDrawer({
                   onClick={() => setIsGiftOrder((value) => !value)}
                 >
                   <span className="cart-gift-toggle__icon" aria-hidden="true">
-                    <picture className="cart-gift-toggle__render">
-                      <source type="image/webp" srcSet="/images/holiday/ornament-bauble.webp" />
-                      <img src="/images/holiday/ornament-bauble.png" alt="" width="22" height="28" loading="lazy" decoding="async" />
-                    </picture>
+                    {isNewYear ? (
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                        <path
+                          d="M12 2.5 14.7 9.3 21.5 12 14.7 14.7 12 21.5 9.3 14.7 2.5 12 9.3 9.3 12 2.5Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    ) : (
+                      <picture className="cart-gift-toggle__render">
+                        <source type="image/webp" srcSet="/images/holiday/ornament-bauble.webp" />
+                        <img src="/images/holiday/ornament-bauble.png" alt="" width="22" height="28" loading="lazy" decoding="async" />
+                      </picture>
+                    )}
                   </span>
                   <span className="cart-gift-toggle__copy">
-                    <strong>Es para regalar en estas Fiestas</strong>
+                    <strong>{isNewYear ? 'Es para regalar (Año Nuevo / Reyes)' : 'Es para regalar en estas Fiestas'}</strong>
                     <small>Avisamos por WhatsApp para prepararla para regalo</small>
                   </span>
                   <span className="cart-gift-toggle__state">{isGiftOrder ? 'Activo ✓' : 'Sumar'}</span>

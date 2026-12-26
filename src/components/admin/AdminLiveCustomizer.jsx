@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { THEME_PRESETS, defaultSiteSettings, mergeSiteSettings } from '../../data/site-defaults';
 import { saveAdminSettings } from '../../services/admin-api';
-import { isHolidayActive } from '../../holiday/holiday-config.js';
+import {
+  CHRISTMAS_SEASONAL_PRESET,
+  NEW_YEAR_SEASONAL_PRESET,
+  SEASONAL_CAMPAIGN_EPOCH,
+  isHolidayActive,
+} from '../../holiday/holiday-config.js';
 import './admin-live-customizer.css';
 
 const TABS = [
@@ -527,48 +532,90 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
             {activeTab === 'theme' && (
               <>
                 <div className="live-customizer-group">
-                  <h3>Campaña Fiestas / Modo Navideño</h3>
-                  {isHolidayActive(draft) ? (
+                  <h3>Campaña Estacional · Año Nuevo 2027 / Fiestas</h3>
+                  <button
+                    type="button"
+                    className={isHolidayActive(draft) && draft.seasonal?.themeId === 'new-year' ? 'live-customizer-save' : 'live-customizer-btn-secondary'}
+                    onClick={() => updateDraft((p) => ({
+                      ...p,
+                      seasonal: {
+                        ...NEW_YEAR_SEASONAL_PRESET,
+                        enabled: true,
+                        themeId: 'new-year',
+                        campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                      },
+                    }))}
+                  >
+                    ✦ Activar Año Nuevo 2027 (1 clic)
+                  </button>
+                  <button
+                    type="button"
+                    className={isHolidayActive(draft) && draft.seasonal?.themeId === 'christmas' ? 'live-customizer-save' : 'live-customizer-btn-secondary'}
+                    onClick={() => updateDraft((p) => ({
+                      ...p,
+                      seasonal: {
+                        ...CHRISTMAS_SEASONAL_PRESET,
+                        enabled: true,
+                        themeId: 'christmas',
+                        campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                      },
+                    }))}
+                  >
+                    Modo Navidad (1 clic)
+                  </button>
+                  {isHolidayActive(draft) && (
                     <button
                       type="button"
                       className="live-customizer-btn-secondary"
                       onClick={() => updateDraft((p) => ({
                         ...p,
-                        seasonal: { ...p.seasonal, enabled: false },
-                      }))}
-                    >
-                      Quitar temática de Navidad (1 clic)
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="live-customizer-save"
-                      onClick={() => updateDraft((p) => ({
-                        ...p,
                         seasonal: {
                           ...p.seasonal,
-                          enabled: true,
-                          themeId: p.seasonal?.themeId === 'none' ? 'christmas' : (p.seasonal?.themeId || 'christmas'),
+                          enabled: false,
+                          campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
                         },
                       }))}
                     >
-                      Activar temática de Navidad
+                      Apagar campaña estacional (1 clic)
                     </button>
                   )}
+                  <label className="live-customizer-field">
+                    <span>Tema estacional activo</span>
+                    <select
+                      value={draft.seasonal?.enabled === false ? 'none' : (draft.seasonal?.themeId || 'new-year')}
+                      onChange={(e) => {
+                        const nextTheme = e.target.value;
+                        updateDraft((p) => ({
+                          ...p,
+                          seasonal: {
+                            ...p.seasonal,
+                            enabled: nextTheme !== 'none',
+                            themeId: nextTheme,
+                            campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                          },
+                        }));
+                      }}
+                    >
+                      <option value="new-year">Año Nuevo 2027 (Champán &amp; Yungas)</option>
+                      <option value="christmas">Navidad Botánica</option>
+                      <option value="none">Desactivado</option>
+                    </select>
+                  </label>
                   <label className="live-customizer-check">
                     <input
                       type="checkbox"
-                      checked={Boolean(draft.seasonal?.enabled)}
+                      checked={Boolean(draft.seasonal?.enabled) && draft.seasonal?.themeId !== 'none'}
                       onChange={(e) => updateDraft((p) => ({
                         ...p,
                         seasonal: {
                           ...p.seasonal,
                           enabled: e.target.checked,
-                          themeId: e.target.checked && p.seasonal?.themeId === 'none' ? 'christmas' : (p.seasonal?.themeId || 'christmas'),
+                          themeId: e.target.checked && p.seasonal?.themeId === 'none' ? 'new-year' : (p.seasonal?.themeId || 'new-year'),
+                          campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
                         },
                       }))}
                     />
-                    <span>Activar campaña de Fiestas</span>
+                    <span>Activar campaña estacional</span>
                   </label>
                   <label className="live-customizer-check">
                     <input
@@ -590,7 +637,7 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                         seasonal: { ...p.seasonal, snowEnabled: e.target.checked },
                       }))}
                     />
-                    <span>Nieve y destellos suaves</span>
+                    <span>Destellos champán / nieve suave</span>
                   </label>
                   <label className="live-customizer-check">
                     <input
@@ -601,7 +648,7 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                         seasonal: { ...p.seasonal, catalogGiftBadgeEnabled: e.target.checked },
                       }))}
                     />
-                    <span>Etiqueta de regalo en Catálogo</span>
+                    <span>Etiqueta estacional en Catálogo</span>
                   </label>
                   <label className="live-customizer-check">
                     <input

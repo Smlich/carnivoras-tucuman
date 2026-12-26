@@ -1,0 +1,931 @@
+/* ==========================================================================
+   MODO AÑO NUEVO 2027 ("CHAMPÁN & YUNGAS") — MÓDULO CSS DESACOPLADO
+   Se activa cuando <html data-seasonal="new-year">.
+   Para apagar en 1 clic: Admin → Campaña 2027 / Fiestas → Apagar campaña.
+   ========================================================================== */
+
+:root[data-seasonal="new-year"] {
+  --ny-gold: #e8c468;
+  --ny-gold-deep: #c99d3b;
+  --ny-champagne: #f7e3a8;
+  --ny-pearl: #fff6dc;
+  --ny-obsidian: #051610;
+  --ny-canopy: #0b261c;
+  --paper: #f5f3e7;
+  --surface: #fcfbf4;
+}
+
+/* Header y logo 100 % limpios sin gorro navideño ni padding extra */
+:root[data-seasonal="new-year"] .holiday-logo-hat,
+:root[data-seasonal="new-year"] .holiday-price-hat,
+:root[data-seasonal="new-year"] .holiday-hanging-baubles,
+:root[data-seasonal="new-year"] .holiday-banner__holly {
+  display: none !important;
+}
+
+:root[data-seasonal="new-year"] .site-header {
+  border-bottom-color: rgba(232, 196, 104, .26);
+  background: rgba(245, 243, 231, .95);
+}
+
+:root[data-seasonal="new-year"] .eyebrow--light .eyebrow__line {
+  background: var(--ny-gold);
+}
+
+/* Barra superior Año Nuevo 2027 */
+:root[data-seasonal="new-year"] .announcement-bar--holiday {
+  border-bottom: 1px solid rgba(232, 196, 104, .34);
+  color: #f4f2e6;
+  background: linear-gradient(90deg, #04130d 0%, #0a251a 50%, #04130d 100%);
+}
+
+:root[data-seasonal="new-year"] .announcement-bar--holiday .announcement-bar__sep {
+  color: var(--ny-gold);
+}
+
+:root[data-seasonal="new-year"] .announcement-bar--holiday [data-seasonal-announcement] {
+  display: contents;
+}
+
+:root[data-seasonal="new-year"] .announcement-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border: 1px solid rgba(247, 227, 168, .65);
+  border-radius: 999px;
+  color: #071a12;
+  background: linear-gradient(135deg, #f7e3a8 0%, #e4be5c 100%);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:root[data-seasonal="new-year"] .announcement-bar__spark {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #071a12;
+}
+
+@media (max-width: 640px) {
+  :root[data-seasonal="new-year"] .announcement-bar.announcement-bar--holiday {
+    padding: 6px 12px;
+    font-size: 11px;
+    line-height: 1.32;
+  }
+
+  :root[data-seasonal="new-year"] .announcement-bar.announcement-bar--holiday .announcement-bar__inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px 10px;
+    min-width: 0;
+  }
+
+  :root[data-seasonal="new-year"] .announcement-bar.announcement-bar--holiday .announcement-bar__item {
+    display: inline-flex;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  :root[data-seasonal="new-year"] .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(n+3):nth-child(-n+4) {
+    display: inline-flex;
+  }
+
+  :root[data-seasonal="new-year"] .announcement-bar.announcement-bar--holiday .announcement-bar__sep {
+    display: none;
+  }
+}
+
+/* Guirnalda cálida champán, perla y bronce (sin focos rojos navideños) */
+:root[data-seasonal="new-year"] .holiday-garland {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 22px;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(90deg, #04130d 0%, #0b261c 50%, #04130d 100%);
+}
+
+:root[data-seasonal="new-year"] .holiday-garland--header {
+  border-bottom: 1px solid rgba(232, 196, 104, .26);
+}
+
+:root[data-seasonal="new-year"] .holiday-garland--footer {
+  border-top: 1px solid rgba(232, 196, 104, .26);
+}
+
+:root[data-seasonal="new-year"] .holiday-garland:empty {
+  height: 6px;
+  border-bottom: 1px solid rgba(232, 196, 104, .24);
+}
+
+:root[data-seasonal="new-year"] .holiday-garland__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-seasonal="new-year"] .holiday-garland__cord {
+  stroke: #5c4b22;
+}
+
+:root[data-seasonal="new-year"] .holiday-garland__caps rect {
+  fill: #8d7130;
+}
+
+:root[data-seasonal="new-year"] .holiday-bulb--gold {
+  fill: #f7e3a8;
+  filter: drop-shadow(0 0 3.5px rgba(247, 227, 168, .85));
+}
+
+:root[data-seasonal="new-year"] .holiday-bulb--ruby {
+  fill: #e2b955;
+  filter: drop-shadow(0 0 3px rgba(226, 185, 85, .8));
+}
+
+:root[data-seasonal="new-year"] .holiday-bulb--warm {
+  fill: #fff6dc;
+  filter: drop-shadow(0 0 4px rgba(255, 246, 220, .88));
+}
+
+:root[data-seasonal="new-year"] .holiday-bulb--pine {
+  fill: #f1d37a;
+  filter: drop-shadow(0 0 3px rgba(241, 211, 122, .75));
+}
+
+@keyframes ny-bulb-glow {
+  0%, 100% { opacity: .62; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-seasonal="new-year"] .holiday-bulb--a {
+    animation: ny-bulb-glow 3.1s ease-in-out 0s infinite;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-bulb--b {
+    animation: ny-bulb-glow 3.6s ease-in-out -1.2s infinite;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-bulb--c {
+    animation: ny-bulb-glow 4.1s ease-in-out -2.4s infinite;
+  }
+}
+
+@media (max-width: 640px) {
+  :root[data-seasonal="new-year"] .holiday-garland {
+    height: 16px;
+  }
+}
+
+/* Motas ascendentes de luminiscencia champán (no nieve blanca) */
+:root[data-seasonal="new-year"] .holiday-snowfall {
+  --ny-rise-dist: 660px;
+  --ny-peak-opacity: .48;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root[data-seasonal="new-year"] .holiday-snowfall--banner {
+  --ny-rise-dist: 280px;
+  --ny-peak-opacity: .42;
+}
+
+:root[data-seasonal="new-year"] .holiday-snowfall--footer {
+  --ny-rise-dist: 560px;
+  --ny-peak-opacity: .32;
+}
+
+@media (max-width: 640px) {
+  :root[data-seasonal="new-year"] .holiday-snowfall {
+    --ny-peak-opacity: .34;
+  }
+}
+
+:root[data-seasonal="new-year"] .holiday-snow__flake {
+  position: absolute;
+  bottom: -14px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  opacity: 0;
+  background: radial-gradient(circle, #fff4cf 0%, #e8c468 58%, rgba(232, 196, 104, 0) 100%);
+  box-shadow: 0 0 6px rgba(247, 227, 168, .55);
+  will-change: transform, opacity;
+  animation: ny-spark-rise 12s ease-in-out infinite;
+}
+
+:root[data-seasonal="new-year"] .holiday-snow__flake.is-sm {
+  width: 3px;
+  height: 3px;
+}
+
+:root[data-seasonal="new-year"] .holiday-snow__flake.is-md {
+  width: 5px;
+  height: 5px;
+}
+
+:root[data-seasonal="new-year"] .holiday-snow__flake.is-gold {
+  width: 5.5px;
+  height: 5.5px;
+  background: radial-gradient(circle, #fff9e5 0%, #f0cd71 55%, rgba(232, 196, 104, 0) 100%);
+  box-shadow: 0 0 9px rgba(232, 196, 104, .75);
+}
+
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(1)  { left: 4%;  --ny-drift: 14px;  animation-duration: 10.2s; animation-delay: -2.1s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(2)  { left: 10%; --ny-drift: -12px; animation-duration: 13.4s; animation-delay: -7.4s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(3)  { left: 16%; --ny-drift: 10px;  animation-duration: 9.6s;  animation-delay: -4.3s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(4)  { left: 22%; --ny-drift: -14px; animation-duration: 14.8s; animation-delay: -9.8s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(5)  { left: 28%; --ny-drift: 16px;  animation-duration: 11.4s; animation-delay: -1.6s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(6)  { left: 34%; --ny-drift: -16px; animation-duration: 13.9s; animation-delay: -6.2s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(7)  { left: 41%; --ny-drift: 12px;  animation-duration: 9.1s;  animation-delay: -3.5s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(8)  { left: 47%; --ny-drift: -10px; animation-duration: 12.6s; animation-delay: -8.9s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(9)  { left: 53%; --ny-drift: 14px;  animation-duration: 10.8s; animation-delay: -5.1s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(10) { left: 59%; --ny-drift: -12px; animation-duration: 15.1s; animation-delay: -11.2s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(11) { left: 66%; --ny-drift: 18px;  animation-duration: 9.9s;  animation-delay: -2.8s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(12) { left: 72%; --ny-drift: -16px; animation-duration: 13.5s; animation-delay: -6.7s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(13) { left: 78%; --ny-drift: 10px;  animation-duration: 11.7s; animation-delay: -4.9s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(14) { left: 84%; --ny-drift: -12px; animation-duration: 12.9s; animation-delay: -9.1s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(15) { left: 90%; --ny-drift: 12px;  animation-duration: 9.4s;  animation-delay: -1.2s; }
+:root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(16) { left: 95%; --ny-drift: -14px; animation-duration: 14.3s; animation-delay: -7.9s; }
+
+@keyframes ny-spark-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(.7);
+  }
+  15% {
+    opacity: var(--ny-peak-opacity, .48);
+  }
+  80% {
+    opacity: calc(var(--ny-peak-opacity, .48) * .68);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ny-drift, 14px), calc(var(--ny-rise-dist, 660px) * -1), 0) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-seasonal="new-year"] .holiday-snow__flake {
+    animation: none;
+    opacity: .22;
+    will-change: auto;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(4n+1) { bottom: 18%; }
+  :root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(4n+2) { bottom: 42%; }
+  :root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(4n+3) { bottom: 66%; }
+  :root[data-seasonal="new-year"] .holiday-snow__flake:nth-child(4n)   { bottom: 84%; }
+}
+
+/* Atmósfera obsidiana + champán en Hero, PageBanner y Footer */
+:root[data-seasonal="new-year"] .hero-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(232, 196, 104, .18), transparent 44%),
+    radial-gradient(ellipse at 14% 82%, rgba(201, 157, 59, .1), transparent 38%),
+    radial-gradient(ellipse at 82% 92%, rgba(183, 244, 62, .08), transparent 42%),
+    linear-gradient(155deg, #04130d 0%, var(--bog-canopy) 58%, #071b13 100%);
+}
+
+:root[data-seasonal="new-year"] .page-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom-color: rgba(232, 196, 104, .34);
+  background-image:
+    linear-gradient(to right, rgba(232, 196, 104, .04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 196, 104, .04) 1px, transparent 1px),
+    radial-gradient(ellipse at 84% 12%, rgba(232, 196, 104, .16), transparent 46%),
+    linear-gradient(155deg, #04130d 0%, var(--bog-canopy) 60%, #071c14 100%);
+}
+
+:root[data-seasonal="new-year"] .site-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top-color: rgba(232, 196, 104, .3);
+  background:
+    radial-gradient(ellipse at 16% 6%, rgba(232, 196, 104, .12), transparent 48%),
+    radial-gradient(ellipse at 88% 24%, rgba(183, 244, 62, .06), transparent 42%),
+    linear-gradient(175deg, var(--bog-canopy) 0%, #04130d 55%, #030d09 100%);
+}
+
+:root[data-seasonal="new-year"] .hero,
+:root[data-seasonal="new-year"] .page-banner__inner,
+:root[data-seasonal="new-year"] .site-footer > :not(.holiday-snowfall):not(.holiday-garland) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Marco champán editorial en el arco del Hero */
+:root[data-seasonal="new-year"] .hero__plate {
+  border-color: rgba(232, 196, 104, .52);
+  box-shadow:
+    0 32px 68px rgba(0, 0, 0, .52),
+    0 0 0 1px rgba(232, 196, 104, .14),
+    inset 0 1px 0 rgba(247, 227, 168, .32);
+}
+
+:root[data-seasonal="new-year"] .hero__photo-frame {
+  border-color: rgba(232, 196, 104, .38);
+}
+
+/* Contador con sello inline "✦ 2027" (cero desborde superior en móvil) */
+:root[data-seasonal="new-year"] .price-freeze {
+  position: relative;
+  border-color: rgba(232, 196, 104, .42);
+  border-top: 2px solid var(--ny-gold);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(247, 227, 168, .14);
+}
+
+:root[data-seasonal="new-year"] .price-freeze__unit strong {
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-seasonal="new-year"] .price-freeze__header {
+  padding-right: 68px;
+}
+
+:root[data-seasonal="new-year"] .holiday-price-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid rgba(247, 227, 168, .68);
+  border-radius: 999px;
+  color: #071a12;
+  background: linear-gradient(135deg, #f7e3a8 0%, #e4be5c 100%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  line-height: 1.25;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(232, 196, 104, .22);
+}
+
+:root[data-seasonal="new-year"] .holiday-price-badge__spark {
+  font-size: 9px;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  :root[data-seasonal="new-year"] .price-freeze {
+    padding-right: 64px;
+  }
+
+  :root[data-seasonal="new-year"] .price-freeze__header {
+    padding-right: 0;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-price-badge {
+    top: 50%;
+    right: 8px;
+    padding: 2px 7px;
+    font-size: 9px;
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 374px) {
+  :root[data-seasonal="new-year"] .price-freeze {
+    padding-right: 10px;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-price-badge {
+    display: none;
+  }
+}
+
+/* Colgantes botánicos champán 2027 (solo desktop ancho) */
+.holiday-ny-pendants {
+  display: none;
+}
+
+@media (min-width: 1120px) {
+  :root[data-seasonal="new-year"] .holiday-ny-pendants__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-ny-pendants--compact {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: max(28px, calc((100% - 1200px) / 2));
+    display: block;
+    width: 68px;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .42));
+  }
+}
+
+@media (min-width: 1280px) {
+  :root[data-seasonal="new-year"] .holiday-ny-pendants:not(.holiday-ny-pendants--compact) {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 22px;
+    display: block;
+    width: 78px;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .42));
+  }
+}
+
+@media (min-width: 1400px) {
+  :root[data-seasonal="new-year"] .holiday-ny-pendants:not(.holiday-ny-pendants--compact) {
+    right: max(28px, calc((100% - 1340px) / 2));
+    width: 90px;
+  }
+}
+
+/* Nota festiva discreta en el footer */
+:root[data-seasonal="new-year"] .site-footer__holiday-note {
+  margin: 0;
+  color: var(--ny-champagne);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+/* Showcase Año Nuevo 2027 */
+:root[data-seasonal="new-year"] .holiday-banner {
+  padding-block: clamp(22px, 3.6vw, 40px);
+  background: var(--paper);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner--compact {
+  padding-block: clamp(16px, 2.4vw, 24px) 0;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3.5vw, 38px);
+  overflow: hidden;
+  padding: clamp(22px, 3.8vw, 40px);
+  border: 1.5px solid rgba(232, 196, 104, .46);
+  border-radius: 26px;
+  color: #f6f4e8;
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(232, 196, 104, .22), transparent 46%),
+    radial-gradient(ellipse at 8% 92%, rgba(183, 244, 62, .08), transparent 44%),
+    linear-gradient(142deg, #04130d 0%, #0b261c 56%, #071b13 100%);
+  box-shadow:
+    0 24px 56px rgba(5, 22, 16, .2),
+    inset 0 0 0 1px rgba(247, 227, 168, .12),
+    inset 0 1px 0 rgba(247, 227, 168, .24);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner--compact .holiday-banner__card {
+  padding: clamp(18px, 2.8vw, 26px);
+  border-radius: 22px;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__ny-emblem {
+  display: none;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ny-champagne);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__eyebrow-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--ny-gold);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__title {
+  margin: 0;
+  max-width: 24ch;
+  color: #fbfaf2;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 4.4vw, 2.55rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner--compact .holiday-banner__title {
+  font-size: clamp(1.32rem, 3.2vw, 1.9rem);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__title em {
+  margin-inline: .06em;
+  color: var(--ny-champagne);
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__lead {
+  margin: 0;
+  max-width: 60ch;
+  color: #d8e5da;
+  font-size: clamp(14px, 1.25vw, 15.5px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__pillars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__pillar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(232, 196, 104, .3);
+  border-radius: 12px;
+  color: #f4f2e6;
+  background: rgba(232, 196, 104, .07);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__pillar::before {
+  content: '✦';
+  flex-shrink: 0;
+  color: var(--ny-gold);
+  font-size: 11px;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__delivery {
+  margin: 2px 0 0;
+  color: #cbdcd0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__side {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__visual-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__visual {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(232, 196, 104, .48);
+  border-radius: 18px;
+  background: #061811;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, .4), 0 0 28px rgba(232, 196, 104, .1);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__visual picture,
+:root[data-seasonal="new-year"] .holiday-banner__visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__visual--compact {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  margin-inline: auto;
+  border-radius: 16px;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__visual--compact picture,
+:root[data-seasonal="new-year"] .holiday-banner__visual--compact img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-btn);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__btn:hover {
+  transform: translateY(-1px);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__btn--primary {
+  border: 1.5px solid #f7e3a8;
+  color: #061811;
+  background: linear-gradient(135deg, #f7e3a8 0%, #e5c05e 100%);
+  box-shadow: 0 10px 24px rgba(232, 196, 104, .26);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__btn--primary:hover {
+  border-color: var(--lime);
+  color: #061811;
+  background: var(--lime);
+  box-shadow: 0 12px 26px rgba(183, 244, 62, .26);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__btn--secondary {
+  border: 1.5px solid rgba(247, 227, 168, .5);
+  color: #f6f4e8;
+  background: rgba(5, 22, 16, .52);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner__btn--secondary:hover {
+  border-color: var(--ny-gold);
+  color: var(--ny-champagne);
+  background: rgba(232, 196, 104, .14);
+}
+
+:root[data-seasonal="new-year"] .holiday-banner :focus-visible {
+  outline: 3px solid var(--ny-gold);
+  outline-offset: 3px;
+}
+
+@media (min-width: 521px) and (max-width: 1023px) {
+  :root[data-seasonal="new-year"] .holiday-banner--compact .holiday-banner__side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner__visual--compact {
+    width: 124px;
+    height: 124px;
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  :root[data-seasonal="new-year"] .holiday-banner__eyebrow {
+    padding-right: 112px;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner__ny-emblem {
+    position: absolute;
+    z-index: 3;
+    top: 16px;
+    right: 20px;
+    display: block;
+    width: 98px;
+    color: var(--ny-champagne);
+    opacity: .88;
+    pointer-events: none;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner__pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner--compact .holiday-banner__actions {
+    justify-content: flex-start;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner__btn {
+    width: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root[data-seasonal="new-year"] .holiday-banner__card {
+    grid-template-columns: minmax(0, 1.32fr) minmax(300px, .84fr);
+    align-items: center;
+    padding-top: 48px;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner--compact .holiday-banner__card {
+    grid-template-columns: minmax(0, 1.25fr) minmax(360px, .92fr);
+    padding-top: 42px;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner--compact .holiday-banner__side {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner__visual--compact {
+    width: 132px;
+    height: 132px;
+    margin-inline: 0;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner__actions {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :root[data-seasonal="new-year"] .holiday-banner--compact .holiday-banner__actions {
+    justify-content: center;
+  }
+}
+
+/* Etiqueta "Ideal 2027 · Reyes" en ProductCard */
+:root[data-seasonal="new-year"] .product-card__gift-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 7px;
+  border: 1px solid rgba(169, 126, 28, .38);
+  border-radius: 5px;
+  color: #5c4105;
+  background: linear-gradient(135deg, rgba(247, 227, 168, .55), rgba(232, 196, 104, .22));
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Toggle "Es para regalar (Año Nuevo / Reyes)" en CartDrawer */
+:root[data-seasonal="new-year"] .cart-gift-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1.5px solid rgba(169, 126, 28, .36);
+  border-radius: 12px;
+  color: var(--ink);
+  background: linear-gradient(135deg, #fcfaf0 0%, #f7f1db 100%);
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle:hover {
+  border-color: #a97e1c;
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle__icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  color: #5c4105;
+  background: rgba(232, 196, 104, .28);
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle__copy {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle__copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle__copy small {
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle__state {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1px solid rgba(169, 126, 28, .38);
+  border-radius: 999px;
+  color: #5c4105;
+  background: rgba(255, 255, 255, .82);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle.is-active {
+  border-color: var(--ny-gold);
+  color: #f6f4e8;
+  background: #0b261c;
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle.is-active .cart-gift-toggle__icon {
+  color: #061811;
+  background: linear-gradient(135deg, #f7e3a8 0%, #e4be5c 100%);
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle.is-active .cart-gift-toggle__copy small {
+  color: #d6e4d8;
+}
+
+:root[data-seasonal="new-year"] .cart-gift-toggle.is-active .cart-gift-toggle__state {
+  border-color: var(--ny-champagne);
+  color: #061811;
+  background: var(--ny-champagne);
+}
+
+@media (max-width: 640px) {
+  :root[data-seasonal="new-year"] .cart-drawer .cart-gift-toggle {
+    gap: 8px;
+    padding: 9px 10px;
+  }
+}

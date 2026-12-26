@@ -1,5 +1,5 @@
 import { useSiteContent } from '../context/SiteContentContext';
-import { isHolidayActive } from '../holiday/holiday-config';
+import { isHolidayActive, isNewYearTheme } from '../holiday/holiday-config';
 import { formatPrice } from '../utils/format-price';
 import { createContactUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
@@ -23,6 +23,7 @@ export default function ProductCard({
   const { settings } = useSiteContent();
   const isOutOfStock = product.stockStatus === 'unavailable';
   const seasonal = settings.seasonal || {};
+  const isNewYear = isNewYearTheme(settings);
   const showGiftTag = isHolidayActive(settings)
     && seasonal.catalogGiftBadgeEnabled !== false
     && !isOutOfStock
@@ -66,7 +67,7 @@ export default function ProductCard({
             <span className={`product-card__stock-pill ${stockPill.modifier}`}>{stockPill.label}</span>
             {showGiftTag && (
               <span className="product-card__gift-tag" data-holiday-only="">
-                <span aria-hidden="true">✦</span> Regalo de Fiestas
+                <span aria-hidden="true">✦</span> {isNewYear ? 'Ideal 2027 · Reyes' : 'Regalo de Fiestas'}
               </span>
             )}
           </div>

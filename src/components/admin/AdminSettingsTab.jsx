@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
 import { THEME_PRESETS, defaultSiteSettings, mergeSiteSettings } from '../../data/site-defaults';
 import { saveAdminSettings } from '../../services/admin-api';
-import { isHolidayActive } from '../../holiday/holiday-config.js';
+import {
+  CHRISTMAS_SEASONAL_PRESET,
+  NEW_YEAR_SEASONAL_PRESET,
+  SEASONAL_CAMPAIGN_EPOCH,
+  isHolidayActive,
+} from '../../holiday/holiday-config.js';
 
 const SUB_TABS = [
   { id: 'negocio', label: 'Negocio y Redes' },
-  { id: 'fiestas', label: 'Campaña Fiestas' },
+  { id: 'fiestas', label: 'Campaña 2027 / Fiestas' },
   { id: 'estetica', label: 'Estética y Colores' },
   { id: 'barras', label: 'Barras y Menú' },
   { id: 'portada', label: 'Portada y Pasos' },
@@ -176,53 +181,99 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
           <section className="admin-panel">
             <div className="admin-panel__head">
               <div>
-                <h2>Campaña Fiestas / Modo Navideño</h2>
-                <p>Activá o desactivá en un clic los elementos estacionales y editá los textos de campaña.</p>
+                <h2>Campaña Estacional · Año Nuevo 2027 / Fiestas</h2>
+                <p>Alterná en un clic entre Año Nuevo 2027, Navidad Botánica o desactivá la campaña estacional.</p>
               </div>
               <button
                 type="button"
                 className="admin-btn-secondary"
-                onClick={() => updateSeasonal({ ...defaultSiteSettings.seasonal })}
+                onClick={() => updateSeasonal({ ...NEW_YEAR_SEASONAL_PRESET })}
               >
-                Restaurar textos Fiestas
+                Restaurar textos 2027
               </button>
             </div>
 
             <div className="admin-form-actions">
-              {holidayOn ? (
+              <button
+                type="button"
+                className={holidayOn && seasonal.themeId === 'new-year' ? 'button button--dark' : 'admin-btn-secondary'}
+                onClick={() => updateSeasonal({
+                  ...NEW_YEAR_SEASONAL_PRESET,
+                  enabled: true,
+                  themeId: 'new-year',
+                  campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                })}
+              >
+                ✦ Activar Año Nuevo 2027 (1 clic)
+              </button>
+              <button
+                type="button"
+                className={holidayOn && seasonal.themeId === 'christmas' ? 'button button--dark' : 'admin-btn-secondary'}
+                onClick={() => updateSeasonal({
+                  ...CHRISTMAS_SEASONAL_PRESET,
+                  enabled: true,
+                  themeId: 'christmas',
+                  campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                })}
+              >
+                Modo Navidad (1 clic)
+              </button>
+              {holidayOn && (
                 <button
                   type="button"
                   className="admin-btn-danger"
-                  onClick={() => updateSeasonal({ enabled: false })}
-                >
-                  Quitar temática de Navidad (1 clic)
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="button button--dark"
                   onClick={() => updateSeasonal({
-                    enabled: true,
-                    themeId: seasonal.themeId === 'none' ? 'christmas' : (seasonal.themeId || 'christmas'),
+                    enabled: false,
+                    campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
                   })}
                 >
-                  Activar temática de Navidad
+                  Apagar campaña estacional (1 clic)
                 </button>
               )}
               <small>Luego hacé clic en «Guardar toda la configuración del sitio» para publicar el cambio.</small>
             </div>
 
-            <div className="admin-featured-grid" style={{ marginBottom: '16px' }}>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>Tema estacional activo</span>
+                <select
+                  value={seasonal.enabled === false ? 'none' : (seasonal.themeId || 'new-year')}
+                  onChange={(e) => {
+                    const nextTheme = e.target.value;
+                    if (nextTheme === 'none') {
+                      updateSeasonal({
+                        enabled: false,
+                        themeId: 'none',
+                        campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                      });
+                    } else {
+                      updateSeasonal({
+                        enabled: true,
+                        themeId: nextTheme,
+                        campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                      });
+                    }
+                  }}
+                >
+                  <option value="new-year">Año Nuevo 2027 (Champán &amp; Yungas)</option>
+                  <option value="christmas">Navidad Botánica</option>
+                  <option value="none">Desactivado</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="admin-featured-grid">
               <label className="admin-checkbox">
                 <input
                   type="checkbox"
-                  checked={Boolean(seasonal.enabled)}
+                  checked={Boolean(seasonal.enabled) && seasonal.themeId !== 'none'}
                   onChange={(e) => updateSeasonal({
                     enabled: e.target.checked,
-                    themeId: e.target.checked && seasonal.themeId === 'none' ? 'christmas' : (seasonal.themeId || 'christmas'),
+                    themeId: e.target.checked && seasonal.themeId === 'none' ? 'new-year' : (seasonal.themeId || 'new-year'),
+                    campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
                   })}
                 />
-                <span>Activar campaña de Fiestas</span>
+                <span>Activar campaña estacional</span>
               </label>
               <label className="admin-checkbox">
                 <input
@@ -238,7 +289,7 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                   checked={seasonal.snowEnabled !== false}
                   onChange={(e) => updateSeasonal({ snowEnabled: e.target.checked })}
                 />
-                <span>Nieve y destellos suaves</span>
+                <span>Destellos champán / nieve suave</span>
               </label>
               <label className="admin-checkbox">
                 <input
@@ -246,7 +297,7 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                   checked={Boolean(seasonal.catalogGiftBadgeEnabled)}
                   onChange={(e) => updateSeasonal({ catalogGiftBadgeEnabled: e.target.checked })}
                 />
-                <span>Etiqueta de regalo en Catálogo</span>
+                <span>Etiqueta estacional en Catálogo</span>
               </label>
               <label className="admin-checkbox">
                 <input

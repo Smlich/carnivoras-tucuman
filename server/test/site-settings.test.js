@@ -546,10 +546,12 @@ test('THEME_PRESETS incluye navidad-botanica y mergeSiteSettings hidrata seasona
     surfaceBg: '#fcfaf2',
     inkColor: '#0a2017',
   });
+  assert.ok(THEME_PRESETS['ano-nuevo-2027']);
 
   assert.equal(defaultSiteSettings.seasonal.enabled, true);
-  assert.equal(defaultSiteSettings.seasonal.themeId, 'christmas');
-  assert.equal(defaultSiteSettings.seasonal.badge, 'Especial Fiestas');
+  assert.equal(defaultSiteSettings.seasonal.themeId, 'new-year');
+  assert.equal(defaultSiteSettings.seasonal.campaignEpoch, '2027-new-year');
+  assert.equal(defaultSiteSettings.seasonal.badge, 'Año Nuevo 2027');
   assert.equal(defaultSiteSettings.seasonal.primaryCtaHref, '/catalogo.html?categoria=combos');
   assert.equal(defaultSiteSettings.seasonal.garlandEnabled, true);
   assert.equal(defaultSiteSettings.seasonal.snowEnabled, true);
@@ -570,9 +572,43 @@ test('THEME_PRESETS incluye navidad-botanica y mergeSiteSettings hidrata seasona
   assert.equal(partialSeasonal.seasonal.badge, 'Especial Reyes');
   assert.equal(partialSeasonal.seasonal.garlandEnabled, false);
   assert.equal(partialSeasonal.seasonal.snowEnabled, true);
-  assert.equal(partialSeasonal.seasonal.themeId, 'christmas');
+  assert.equal(partialSeasonal.seasonal.themeId, 'new-year');
   assert.equal(partialSeasonal.seasonal.deliveryNote, defaultSiteSettings.seasonal.deliveryNote);
   assert.equal(partialSeasonal.seasonal.cartGiftOptionEnabled, true);
+
+  const legacyUntouchedChristmas = mergeSiteSettings({
+    seasonal: {
+      enabled: true,
+      themeId: 'christmas',
+      badge: 'Especial Fiestas',
+      snowEnabled: false,
+    },
+  });
+  assert.equal(legacyUntouchedChristmas.seasonal.themeId, 'new-year');
+  assert.equal(legacyUntouchedChristmas.seasonal.campaignEpoch, '2027-new-year');
+  assert.equal(legacyUntouchedChristmas.seasonal.badge, 'Año Nuevo 2027');
+  assert.equal(legacyUntouchedChristmas.seasonal.snowEnabled, false);
+
+  const explicitAdminChristmas = mergeSiteSettings({
+    seasonal: {
+      enabled: true,
+      themeId: 'christmas',
+      campaignEpoch: '2027-new-year',
+      badge: 'Especial Fiestas',
+    },
+  });
+  assert.equal(explicitAdminChristmas.seasonal.themeId, 'christmas');
+  assert.equal(explicitAdminChristmas.seasonal.badge, 'Especial Fiestas');
+
+  const explicitAdminOff = mergeSiteSettings({
+    seasonal: {
+      enabled: false,
+      themeId: 'christmas',
+      badge: 'Especial Fiestas',
+    },
+  });
+  assert.equal(explicitAdminOff.seasonal.enabled, false);
+  assert.equal(explicitAdminOff.seasonal.themeId, 'christmas');
 });
 
 test('siteSettingsSchema hidrata seasonal en payload heredado y PUT /api/admin/settings persiste seasonal.enabled: false', async () => {

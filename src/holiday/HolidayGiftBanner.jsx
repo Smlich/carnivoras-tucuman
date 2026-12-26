@@ -1,6 +1,6 @@
 import { useSiteContent } from '../context/SiteContentContext';
 import { createContactUrl } from '../utils/whatsapp';
-import { isHolidayActive } from './holiday-config.js';
+import { isHolidayActive, isNewYearTheme } from './holiday-config.js';
 
 function getSafeHref(value, fallback) {
   const trimmed = String(value || '').trim();
@@ -24,19 +24,27 @@ export default function HolidayGiftBanner({
     return null;
   }
 
+  const isNewYear = isNewYearTheme(settings);
   const seasonal = settings.seasonal || {};
   const isCompact = variant === 'compact';
-  const eyebrow = seasonal.eyebrow || 'Especial Fiestas · Tucumán';
-  const titlePrefix = seasonal.titlePrefix || 'Regalá una planta carnívora';
+  const eyebrow = seasonal.eyebrow || (isNewYear ? 'Temporada 2027 · Vivero en Tucumán' : 'Especial Fiestas · Tucumán');
+  const titlePrefix = seasonal.titlePrefix || (isNewYear ? 'Empezá el 2027 con una carnívora' : 'Regalá una planta carnívora');
   const titleEmphasis = seasonal.titleEmphasis || 'viva y real.';
-  const lead = seasonal.lead
-    || 'Una idea original para Navidad y Reyes: ejemplares aclimatados en Tucumán, guía ilustrada incluida y entrega coordinada por WhatsApp.';
-  const primaryLabel = seasonal.primaryCtaLabel || 'Ver combos para regalar';
+  const lead = seasonal.lead || (
+    isNewYear
+      ? 'Renová tu escritorio, balcón o patio este Año Nuevo (o sorprendé en Reyes): ejemplares aclimatados en Tucumán, guía ilustrada incluida y atención directa por WhatsApp.'
+      : 'Una idea original para Navidad y Reyes: ejemplares aclimatados en Tucumán, guía ilustrada incluida y entrega coordinada por WhatsApp.'
+  );
+  const primaryLabel = seasonal.primaryCtaLabel || (isNewYear ? 'Ver combos para empezar 2027' : 'Ver combos para regalar');
   const primaryHref = getSafeHref(seasonal.primaryCtaHref, '/catalogo.html?categoria=combos');
   const isExternalPrimary = /^https:\/\//i.test(primaryHref);
-  const secondaryLabel = seasonal.secondaryCtaLabel || 'Consultar regalo por WhatsApp';
+  const secondaryLabel = seasonal.secondaryCtaLabel || (isNewYear ? 'Consultar por WhatsApp' : 'Consultar regalo por WhatsApp');
   const whatsappGiftUrl = createContactUrl(
-    seasonal.whatsappGiftMessage || 'Hola, quiero consultar opciones de plantas carnívoras para regalar en estas Fiestas.',
+    seasonal.whatsappGiftMessage || (
+      isNewYear
+        ? 'Hola, quiero consultar opciones de plantas carnívoras para empezar el 2027 o regalar en Reyes.'
+        : 'Hola, quiero consultar opciones de plantas carnívoras para regalar en estas Fiestas.'
+    ),
     settings,
   );
   const deliveryNote = seasonal.deliveryNote
@@ -57,17 +65,36 @@ export default function HolidayGiftBanner({
     >
       <div className="page-shell">
         <div className="holiday-banner__card">
-          <picture className="holiday-banner__holly" data-holiday-only="" aria-hidden="true">
-            <source type="image/webp" srcSet="/images/holiday/holly-corner.webp" />
-            <img
-              src="/images/holiday/holly-corner.png"
-              alt=""
-              width="140"
-              height="138"
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
+          {isNewYear ? (
+            <div className="holiday-banner__ny-emblem" data-holiday-only="" aria-hidden="true">
+              <svg viewBox="0 0 112 44" fill="none">
+                <path d="M12 22 L15 13 L18 22 L27 25 L18 28 L15 37 L12 28 L3 25 Z" fill="currentColor" opacity="0.88" />
+                <text
+                  x="34"
+                  y="29"
+                  fill="currentColor"
+                  fontFamily="JetBrains Mono, monospace"
+                  fontSize="18"
+                  fontWeight="700"
+                  letterSpacing="0.12em"
+                >
+                  2027
+                </text>
+              </svg>
+            </div>
+          ) : (
+            <picture className="holiday-banner__holly" data-holiday-only="" aria-hidden="true">
+              <source type="image/webp" srcSet="/images/holiday/holly-corner.webp" />
+              <img
+                src="/images/holiday/holly-corner.png"
+                alt=""
+                width="140"
+                height="138"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          )}
           <div className="holiday-banner__copy">
             <p className="holiday-banner__eyebrow">
               <svg className="holiday-banner__eyebrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -83,10 +110,10 @@ export default function HolidayGiftBanner({
             {!isCompact && (
               <ul className="holiday-banner__pillars">
                 <li className="holiday-banner__pillar">
-                  <strong>Presentación lista para regalar</strong>
+                  <strong>{isNewYear ? 'Aclimatadas al verano tucumano' : 'Presentación lista para regalar'}</strong>
                 </li>
                 <li className="holiday-banner__pillar">
-                  <strong>Guía botánica incluida</strong>
+                  <strong>{isNewYear ? 'Guía botánica paso a paso' : 'Guía botánica incluida'}</strong>
                 </li>
                 <li className="holiday-banner__pillar">
                   <strong>Retiro sin cargo o Uber</strong>
@@ -100,40 +127,76 @@ export default function HolidayGiftBanner({
           <div className="holiday-banner__side">
             {isCompact ? (
               <div className="holiday-banner__visual holiday-banner__visual--compact">
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcSet="/images/holiday/navidad-regalo-ornamentos-360w.webp 360w, /images/holiday/navidad-regalo-ornamentos-480w.webp 480w"
-                    sizes="(max-width: 767px) 112px, 148px"
-                  />
-                  <img
-                    src="/images/holiday/navidad-regalo-ornamentos-480w.jpg"
-                    alt="Caja de regalo navideña con adornos rojos y dorados y ramas de pino"
-                    width="480"
-                    height="480"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-              </div>
-            ) : (
-              <div className="holiday-banner__visual-wrap">
-                <figure className="holiday-banner__visual">
+                {isNewYear ? (
                   <picture>
                     <source
                       type="image/webp"
-                      srcSet="/images/holiday/navidad-venus-regalo-480w.webp 480w, /images/holiday/navidad-venus-regalo-720w.webp 720w"
-                      sizes="(max-width: 1023px) calc(100vw - 68px), 340px"
+                      srcSet="/images/holiday/ano-nuevo-regalo-360w.webp 360w, /images/holiday/ano-nuevo-regalo-480w.webp 480w"
+                      sizes="(max-width: 767px) 112px, 148px"
                     />
                     <img
-                      src="/images/holiday/navidad-venus-regalo-720w.jpg"
-                      alt="Venus atrapamoscas en maceta verde con moño rojo, gorro de Navidad y adornos navideños"
-                      width="720"
-                      height="540"
+                      src="/images/holiday/ano-nuevo-regalo-480w.jpg"
+                      alt="Presentación de regalo botánico con cinta dorada champán junto a planta carnívora Drosera"
+                      width="480"
+                      height="480"
                       loading="lazy"
                       decoding="async"
                     />
                   </picture>
+                ) : (
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcSet="/images/holiday/navidad-regalo-ornamentos-360w.webp 360w, /images/holiday/navidad-regalo-ornamentos-480w.webp 480w"
+                      sizes="(max-width: 767px) 112px, 148px"
+                    />
+                    <img
+                      src="/images/holiday/navidad-regalo-ornamentos-480w.jpg"
+                      alt="Caja de regalo navideña con adornos rojos y dorados y ramas de pino"
+                      width="480"
+                      height="480"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                )}
+              </div>
+            ) : (
+              <div className="holiday-banner__visual-wrap">
+                <figure className="holiday-banner__visual">
+                  {isNewYear ? (
+                    <picture>
+                      <source
+                        type="image/webp"
+                        srcSet="/images/holiday/ano-nuevo-venus-480w.webp 480w, /images/holiday/ano-nuevo-venus-720w.webp 720w"
+                        sizes="(max-width: 1023px) calc(100vw - 68px), 340px"
+                      />
+                      <img
+                        src="/images/holiday/ano-nuevo-venus-720w.jpg"
+                        alt="Venus atrapamoscas viva en maceta cerámica oscura con cinta dorada champán y etiqueta 2027"
+                        width="720"
+                        height="540"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  ) : (
+                    <picture>
+                      <source
+                        type="image/webp"
+                        srcSet="/images/holiday/navidad-venus-regalo-480w.webp 480w, /images/holiday/navidad-venus-regalo-720w.webp 720w"
+                        sizes="(max-width: 1023px) calc(100vw - 68px), 340px"
+                      />
+                      <img
+                        src="/images/holiday/navidad-venus-regalo-720w.jpg"
+                        alt="Venus atrapamoscas en maceta verde con moño rojo, gorro de Navidad y adornos navideños"
+                        width="720"
+                        height="540"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  )}
                 </figure>
               </div>
             )}

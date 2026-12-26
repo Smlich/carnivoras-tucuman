@@ -1,9 +1,22 @@
 import { galleryItems } from './gallery.js';
 import { games } from './games.js';
 import { products } from './products.js';
-import { HOLIDAY_CAMPAIGN_DEFAULT_ENABLED } from '../holiday/holiday-config.js';
+import {
+  NEW_YEAR_SEASONAL_PRESET,
+} from '../holiday/holiday-config.js';
 
 export const THEME_PRESETS = {
+  'ano-nuevo-2027': {
+    label: 'Año Nuevo 2027 (Champán & Yungas)',
+    primaryDark: '#051610',
+    primaryCanopy: '#0b261c',
+    accentLime: '#c8f547',
+    accentPrimary: '#1a6d36',
+    accentCrimson: '#c98a2c',
+    paperBg: '#f5f3e7',
+    surfaceBg: '#fcfbf4',
+    inkColor: '#0a2017',
+  },
   'yungas-editorial': {
     label: 'Yungas Editorial (Original)',
     primaryDark: '#051610',
@@ -140,25 +153,7 @@ export const defaultSiteSettings = {
     showVisitCounter: true,
     floatingWhatsAppEnabled: true,
   },
-  seasonal: {
-    enabled: HOLIDAY_CAMPAIGN_DEFAULT_ENABLED,
-    themeId: 'christmas',
-    badge: 'Especial Fiestas',
-    announcementText: 'Regalá una carnívora viva estas Fiestas · Retiro en San Miguel y envíos por Uber',
-    eyebrow: 'Especial Fiestas · Tucumán',
-    titlePrefix: 'Regalá una planta carnívora',
-    titleEmphasis: 'viva y real.',
-    lead: 'Una idea original para Navidad y Reyes: ejemplares aclimatados en Tucumán, guía ilustrada incluida y entrega coordinada por WhatsApp.',
-    primaryCtaLabel: 'Ver combos para regalar',
-    primaryCtaHref: '/catalogo.html?categoria=combos',
-    secondaryCtaLabel: 'Consultar regalo por WhatsApp',
-    whatsappGiftMessage: 'Hola, quiero consultar opciones de plantas carnívoras para regalar en estas Fiestas.',
-    deliveryNote: 'Retiro sin cargo en Asunción 1474 (San Miguel de Tucumán) y envíos por Uber en Gran Tucumán.',
-    garlandEnabled: true,
-    snowEnabled: true,
-    catalogGiftBadgeEnabled: true,
-    cartGiftOptionEnabled: true,
-  },
+  seasonal: { ...NEW_YEAR_SEASONAL_PRESET },
   home: {
     featuredEyebrow: 'Destacadas del vivero',
     featuredTitlePrefix: 'Ejemplares ideales para',
@@ -412,7 +407,25 @@ export function mergeSiteSettings(stored) {
     theme: mergePlainObject(defaultSiteSettings.theme, stored.theme),
     navLabels: mergePlainObject(defaultSiteSettings.navLabels, stored.navLabels),
     sections: mergePlainObject(defaultSiteSettings.sections, stored.sections),
-    seasonal: mergePlainObject(defaultSiteSettings.seasonal, stored.seasonal),
+    seasonal: (() => {
+      const rawSeasonal = stored.seasonal && typeof stored.seasonal === 'object' ? stored.seasonal : null;
+      if (
+        rawSeasonal
+        && !rawSeasonal.campaignEpoch
+        && rawSeasonal.enabled !== false
+        && rawSeasonal.themeId === 'christmas'
+        && (!rawSeasonal.badge || rawSeasonal.badge === 'Especial Fiestas')
+      ) {
+        return {
+          ...defaultSiteSettings.seasonal,
+          garlandEnabled: rawSeasonal.garlandEnabled ?? true,
+          snowEnabled: rawSeasonal.snowEnabled ?? true,
+          catalogGiftBadgeEnabled: rawSeasonal.catalogGiftBadgeEnabled ?? true,
+          cartGiftOptionEnabled: rawSeasonal.cartGiftOptionEnabled ?? true,
+        };
+      }
+      return mergePlainObject(defaultSiteSettings.seasonal, rawSeasonal);
+    })(),
     home: {
       ...defaultSiteSettings.home,
       ...storedHome,

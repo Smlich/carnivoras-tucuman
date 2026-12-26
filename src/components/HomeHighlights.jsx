@@ -124,7 +124,10 @@ export default function HomeHighlights({
                         rel={isExternal ? 'noopener noreferrer' : undefined}
                       >
                         <span className="trust-strip__head">
-                          <span className="trust-strip__badge">{item.badge}</span>
+                          <span className="trust-strip__meta">
+                            <span className="trust-strip__num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                            <span className="trust-strip__badge">{item.badge}</span>
+                          </span>
                           <span className="trust-strip__arrow" aria-hidden="true">{isExternal ? '↗' : '→'}</span>
                         </span>
                         <strong>{item.title}</strong>
@@ -132,7 +135,10 @@ export default function HomeHighlights({
                       </a>
                     ) : (
                       <div className="trust-strip__card">
-                        <span className="trust-strip__badge">{item.badge}</span>
+                        <span className="trust-strip__meta">
+                          <span className="trust-strip__num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                          <span className="trust-strip__badge">{item.badge}</span>
+                        </span>
                         <strong>{item.title}</strong>
                         <p>{item.detail}</p>
                       </div>
@@ -160,6 +166,14 @@ export default function HomeHighlights({
               {home.featuredAside || `Seleccionamos ${featuredProducts.length} opciones clave del vivero. En el catálogo completo podés buscar y filtrar todo el stock.`}
             </p>
           </div>
+
+          <nav className="home-intent-pills" aria-label="Accesos rápidos al catálogo">
+            <a className="home-intent-pill is-highlight" href="/catalogo.html?categoria=combos">Combos para empezar</a>
+            <a className="home-intent-pill" href="/catalogo.html?categoria=venus">Venus atrapamoscas</a>
+            <a className="home-intent-pill" href="/catalogo.html?categoria=otras">Otras especies fáciles</a>
+            <a className="home-intent-pill" href="/catalogo.html?categoria=especiales">Cultivares de colección</a>
+            <a className="home-intent-pill" href="/catalogo.html?disponibles=1">Disponibles hoy</a>
+          </nav>
 
           <div className="product-grid">
             {featuredProducts.map((product, index) => (

@@ -214,9 +214,22 @@ function applyThemeTokens(theme) {
 
 function applySeasonalState(settings) {
   const root = document.documentElement;
-  const seasonal = settings.seasonal && typeof settings.seasonal === 'object' ? settings.seasonal : {};
+  const rawSeasonal = settings.seasonal && typeof settings.seasonal === 'object' ? settings.seasonal : {};
+  const isLegacyUntouchedChristmas = !rawSeasonal.campaignEpoch
+    && rawSeasonal.enabled !== false
+    && rawSeasonal.themeId === 'christmas'
+    && (!rawSeasonal.badge || rawSeasonal.badge === 'Especial Fiestas');
+  const seasonal = isLegacyUntouchedChristmas
+    ? {
+        ...rawSeasonal,
+        themeId: 'new-year',
+        campaignEpoch: '2027-new-year',
+        badge: 'Año Nuevo 2027',
+        announcementText: 'Empezá el 2027 cultivando vida real · Retiro sin cargo en San Miguel y envíos por Uber',
+      }
+    : rawSeasonal;
   const isActive = seasonal.enabled !== false && seasonal.themeId !== 'none';
-  root.dataset.seasonal = isActive ? (seasonal.themeId || 'christmas') : 'off';
+  root.dataset.seasonal = isActive ? (seasonal.themeId === 'christmas' ? 'christmas' : 'new-year') : 'off';
   root.dataset.garland = isActive && seasonal.garlandEnabled !== false ? 'on' : 'off';
 
   const showAnnouncementBar = isActive && settings.sections?.showAnnouncementBar !== false;
@@ -228,6 +241,12 @@ function applySeasonalState(settings) {
       bar.style.display = 'none';
     }
   });
+
+  if (typeof seasonal.badge === 'string' && seasonal.badge.trim()) {
+    document.querySelectorAll('[data-seasonal-badge]').forEach((el) => {
+      el.textContent = seasonal.badge.trim();
+    });
+  }
 
   if (typeof seasonal.announcementText === 'string' && seasonal.announcementText.trim()) {
     const parts = seasonal.announcementText.trim().split(/\s*·\s*/).filter(Boolean);
