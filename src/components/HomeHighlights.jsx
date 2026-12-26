@@ -4,6 +4,7 @@ import { SPECIES_SEO_PAGES } from '../data/species-seo';
 import GoogleReviewsSection from './GoogleReviewsSection';
 import HolidayGiftBanner from './HolidayGiftBanner';
 import HowToBuySection from './HowToBuySection';
+import LocalServiceStrip from './LocalServiceStrip';
 import ProductCard from './ProductCard';
 
 const CatalogLightbox = lazy(() => import('./CatalogLightbox'));
@@ -220,6 +221,8 @@ export default function HomeHighlights({
           aside={home.howToBuyAside || 'Sin registros obligatorios ni cobros automáticos: primero confirmamos stock real y te ayudamos a elegir.'}
         />
       )}
+
+      <LocalServiceStrip />
 
       {sections.showSpeciesStrip !== false && (
         <section className="species-quick-strip" aria-labelledby="species-strip-title">

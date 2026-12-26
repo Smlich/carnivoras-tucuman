@@ -153,6 +153,11 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
   app.use('/api', productsLimiter, createPublicSiteRouter({ isProduction, auth, appEnv, fetchImpl }));
 
   if (isProduction) {
+    for (const alias of ['/venus', '/venus/', '/venus.html', '/dionaea', '/dionaea/', '/dionaea.html']) {
+      app.get(alias, (request, response) => {
+        response.redirect(301, '/venus-atrapamoscas.html');
+      });
+    }
     for (const page of ['catalogo', 'vivero', 'cuidados', 'venus-atrapamoscas', 'drosera', 'sarracenia', 'nepenthes', 'pinguicula', 'juegos', 'jugar-dionaea', 'jugar-vivero', 'contacto', 'admin', 'privacidad', 'terminos', 'devoluciones', 'smlich']) {
       app.get([`/${page}`, `/${page}/`], (request, response) => {
         response.redirect(301, `/${page}.html`);

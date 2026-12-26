@@ -186,8 +186,8 @@ function main() {
     const titleText = titleMatch ? titleMatch[1].trim() : '';
     assert(Boolean(titleText), `${fileName}: falta <title> no vacío`);
     assert(
-      titleText.length >= 20 && titleText.length <= 65,
-      `${fileName}: <title> fuera de rango óptimo 20–65 caracteres (${titleText.length}: "${titleText}")`,
+      titleText.length >= 45 && titleText.length <= 60,
+      `${fileName}: <title> fuera de rango óptimo 45–60 caracteres (${titleText.length}: "${titleText}")`,
     );
 
     const descMatch = /<meta\s+[^>]*name=["']description["'][^>]*content=["']([^"']+)["'][^>]*>/i.exec(html)
@@ -195,8 +195,8 @@ function main() {
     const descText = descMatch ? descMatch[1].trim() : '';
     assert(Boolean(descText), `${fileName}: falta <meta name="description">`);
     assert(
-      descText.length >= 90 && descText.length <= 165,
-      `${fileName}: meta description fuera de rango 90–165 caracteres (${descText.length})`,
+      descText.length >= 120 && descText.length <= 160,
+      `${fileName}: meta description fuera de rango 120–160 caracteres (${descText.length})`,
     );
 
     assert(
@@ -238,9 +238,37 @@ function main() {
       }
     }
 
+    if (fileName !== 'index.html') {
+      const breadcrumbSchema = parsedSchemas.find((item) => item['@type'] === 'BreadcrumbList');
+      assert(
+        Boolean(breadcrumbSchema && Array.isArray(breadcrumbSchema.itemListElement) && breadcrumbSchema.itemListElement.length >= 2),
+        `${fileName}: falta schema BreadcrumbList válido`,
+      );
+    }
+
+    const plainTextCheck = html.replace(/<[^>]+>/g, '');
+    assert(
+      !plainTextCheck.includes('InicioCatálogo'),
+      `${fileName}: navegación concatenada sin separación semántica ("InicioCatálogo")`,
+    );
+    assert(
+      !/ESP\.\s*\d+(?:Disponible|Sin stock|Consultar stock)/i.test(plainTextCheck),
+      `${fileName}: badges de producto concatenados sin espacio ni <li>`,
+    );
+
     if (fileName === 'index.html') {
       const storeSchema = parsedSchemas.find((item) => item['@type'] === 'GardenStore');
       assert(Boolean(storeSchema), 'index.html: falta schema GardenStore');
+      assert(
+        Boolean(
+          Array.isArray(storeSchema?.openingHoursSpecification)
+            && storeSchema.openingHoursSpecification.length >= 1
+            && storeSchema.openingHoursSpecification[0]?.['@type'] === 'OpeningHoursSpecification'
+            && storeSchema.openingHoursSpecification[0]?.opens
+            && storeSchema.openingHoursSpecification[0]?.closes,
+        ),
+        'index.html: GardenStore.openingHoursSpecification inválido o faltante',
+      );
       assert(
         storeSchema?.hasMerchantReturnPolicy?.['@type'] === 'MerchantReturnPolicy'
           && storeSchema?.hasMerchantReturnPolicy?.applicableCountry === 'AR'
@@ -326,6 +354,13 @@ function main() {
     /from\s*=\s*"\/devoluciones"[\s\S]*?to\s*=\s*"\/devoluciones\.html"[\s\S]*?status\s*=\s*301/m.test(netlifyToml),
     'netlify.toml: falta redirect 301 de /devoluciones a /devoluciones.html',
   );
+  for (const aliasRoute of ['/venus', '/venus.html', '/dionaea', '/dionaea.html']) {
+    const escapedAlias = aliasRoute.replace('.', '\\.');
+    assert(
+      new RegExp(`from\\s*=\\s*"${escapedAlias}"[\\s\\S]*?to\\s*=\\s*"\\/venus-atrapamoscas\\.html"[\\s\\S]*?status\\s*=\\s*301`, 'm').test(netlifyToml),
+      `netlify.toml: falta redirect 301 de ${aliasRoute} a /venus-atrapamoscas.html`,
+    );
+  }
 
   const headersText = readFileSync(resolve(projectRoot, 'public/_headers'), 'utf8');
   assert(!/Strict-Transport-Security:[^\n]*preload/i.test(headersText), 'public/_headers: no incluir preload en HSTS');

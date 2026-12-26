@@ -3,7 +3,7 @@ import { AuthProvider, useAuth } from '../context/AuthContext';
 import { SiteContentProvider, useSiteContent } from '../context/SiteContentContext';
 import { useCart } from '../hooks/use-cart';
 import { formatPrice } from '../utils/format-price';
-import { createContactUrl } from '../utils/whatsapp';
+import { createContactUrl, createWhatsAppUrl } from '../utils/whatsapp';
 import AnnouncementBar from './AnnouncementBar';
 import PreviewBanner from './PreviewBanner';
 import SiteFooter from './SiteFooter';
@@ -17,7 +17,7 @@ function prefetchCartDrawer() {
 }
 
 function StorefrontShell({ currentPage, currentSpeciesSlug = '', children }) {
-  const { isAdmin, adminModeEnabled } = useAuth();
+  const { user, isAdmin, adminModeEnabled } = useAuth();
   const { products, settings } = useSiteContent();
   const cart = useCart(products);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -96,6 +96,25 @@ function StorefrontShell({ currentPage, currentSpeciesSlug = '', children }) {
     [cart.items],
   );
 
+  const hasUnavailableCartItems = useMemo(() => {
+    const byId = new Map(products.map((product) => [product.id, product]));
+    return cart.items.some((item) => {
+      const latest = byId.get(item.id);
+      const status = latest?.stockStatus ?? item.stockStatus;
+      return status === 'unavailable';
+    });
+  }, [cart.items, products]);
+
+  const directWhatsAppUrl = useMemo(
+    () => createWhatsAppUrl(cart.items, settings, {
+      name: user?.name || '',
+      email: user?.email || '',
+      provider: user?.provider || '',
+      googleRegistered: user?.provider === 'google',
+    }),
+    [cart.items, settings, user],
+  );
+
   function announceAddedProduct(product) {
     setAnnouncement(`${product.name} se agregó al pedido.`);
     window.clearTimeout(announcementTimerRef.current);
@@ -138,28 +157,51 @@ function StorefrontShell({ currentPage, currentSpeciesSlug = '', children }) {
       </div>
 
       {showFloatingCart && (
-        <div className="floating-cart-bar" role="region" aria-label="Resumen rápido de tu pedido">
+        <div className="floating-cart-bar" role="region" aria-label="Resumen rápido de tu pedido" data-nosnippet="">
           <div className="floating-cart-bar__info">
             <span className="floating-cart-bar__count">
               {cart.count} {cart.count === 1 ? 'planta' : 'plantas'} en tu pedido
             </span>
             <strong className="floating-cart-bar__total">{formatPrice(cartTotal)}</strong>
           </div>
-          <button
-            type="button"
-            className="button button--dark floating-cart-bar__cta"
-            onClick={openCart}
-            onPointerEnter={prefetchCartDrawer}
-            onFocus={prefetchCartDrawer}
-          >
-            Ver mi pedido <span aria-hidden="true">→</span>
-          </button>
+          <div className="floating-cart-bar__actions">
+            <button
+              type="button"
+              className="floating-cart-bar__edit"
+              onClick={openCart}
+              onPointerEnter={prefetchCartDrawer}
+              onFocus={prefetchCartDrawer}
+            >
+              Ver detalle
+            </button>
+            {hasUnavailableCartItems ? (
+              <button
+                type="button"
+                className="button button--dark floating-cart-bar__cta"
+                onClick={openCart}
+                onPointerEnter={prefetchCartDrawer}
+                onFocus={prefetchCartDrawer}
+              >
+                Revisar pedido <span aria-hidden="true">→</span>
+              </button>
+            ) : (
+              <a
+                className="button button--dark floating-cart-bar__cta floating-cart-bar__wa"
+                href={directWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Pedir por WhatsApp <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
         </div>
       )}
 
       {showFloatingWhatsApp && (
         <a
           className="floating-whatsapp"
+          data-nosnippet=""
           href={createContactUrl(settings.whatsappDefaultMessage, settings)}
           target="_blank"
           rel="noopener noreferrer"

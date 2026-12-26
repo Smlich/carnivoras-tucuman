@@ -13,7 +13,7 @@ function JuegosPageContent() {
         currentLabel={settings.navLabels?.juegos || 'Juegos'}
         eyebrow={pageCopy.eyebrow || 'Beneficio para clientes'}
         title={<>{pageCopy.titlePrefix || 'Juegos gratis del'} <em>{pageCopy.titleEmphasis || 'vivero.'}</em></>}
-        lead={pageCopy.lead || 'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y Vivero Carnívoro y competir en el ranking.'}
+        lead={pageCopy.lead || 'Probá gratis en modo invitado Dionaea Strike y Vivero Carnívoro sin registrarte, o iniciá sesión con Google o correo para guardar tu puntaje en el ranking.'}
       />
       <GamesSection showHeading={false} />
     </>

@@ -25,6 +25,7 @@ export default function AnnouncementBar() {
         className="announcement-bar announcement-bar--holiday"
         data-holiday-only=""
         data-seasonal-bar=""
+        data-nosnippet=""
         role="region"
         aria-label="Avisos de Fiestas del vivero"
       >
@@ -41,10 +42,10 @@ export default function AnnouncementBar() {
               <path d="M8 1 9.8 6.2 15 8l-5.2 1.8L8 15l-1.8-5.2L1 8l5.2-1.8L8 1Z" />
             </svg>
             <span>{seasonal.badge || 'Especial Fiestas'}</span>
-          </span>
+          </span>{' '}
           {displayItems.map((item, idx) => (
             <Fragment key={`${idx}-${item}`}>
-              {idx > 0 && <span className="announcement-bar__sep" aria-hidden="true">·</span>}
+              {idx > 0 && <>{' '}<span className="announcement-bar__sep" aria-hidden="true">·</span>{' '}</>}
               <span className="announcement-bar__item">{item}</span>
             </Fragment>
           ))}
@@ -56,13 +57,16 @@ export default function AnnouncementBar() {
   if (items.length === 0) return null;
 
   return (
-    <div className="announcement-bar" role="region" aria-label="Avisos del vivero">
+    <div className="announcement-bar" data-nosnippet="" role="region" aria-label="Avisos del vivero">
       <div className="page-shell announcement-bar__inner">
         {items.map((item, idx) => (
-          <span className="announcement-bar__item" key={`${idx}-${item}`}>
-            {idx > 0 && <span className="announcement-bar__sep" aria-hidden="true">·</span>}
-            <span>{item}</span>
-          </span>
+          <Fragment key={`${idx}-${item}`}>
+            {idx > 0 && ' '}
+            <span className="announcement-bar__item">
+              {idx > 0 && <><span className="announcement-bar__sep" aria-hidden="true">·</span>{' '}</>}
+              <span>{item}</span>
+            </span>
+          </Fragment>
         ))}
       </div>
     </div>

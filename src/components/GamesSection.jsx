@@ -27,7 +27,7 @@ function resolveGameSrc(game, { role, isAdmin, playerName }) {
   }
 }
 
-function GameCard({ game, index = 0, locked, isPlaying, isAdmin, playerName, role, onTogglePlay }) {
+function GameCard({ game, index = 0, locked, guestMode = false, isPlaying, isAdmin, playerName, role, onTogglePlay }) {
   const iframeRef = useRef(null);
   const currentOrigin = getCurrentOrigin();
   const iframeSrc = !locked ? resolveGameSrc(game, { role, isAdmin, playerName }) : null;
@@ -42,7 +42,7 @@ function GameCard({ game, index = 0, locked, isPlaying, isAdmin, playerName, rol
   })();
   const launchHref = isDedicatedLauncher ? new URL(iframeSrc, currentOrigin).pathname : iframeSrc;
   const statusLabel = game.status === 'playable'
-    ? 'Disponible'
+    ? (guestMode ? 'Modo invitado gratis' : 'Disponible')
     : game.status === 'admin-only'
       ? 'Solo administrador'
       : 'Próximamente';
@@ -114,7 +114,7 @@ function GameCard({ game, index = 0, locked, isPlaying, isAdmin, playerName, rol
         <a className="game-card__media game-card__media--interactive" href={launchHref} aria-label={`Jugar a ${game.title}`}>
           {coverImg}
           <span className="game-card__media-pill" aria-hidden="true">
-            {isAdmin ? 'Entrar (Admin) ↗' : 'Entrar al juego ↗'}
+            {isAdmin ? 'Entrar (Admin) ↗' : (guestMode ? 'Jugar como invitado ↗' : 'Entrar al juego ↗')}
           </span>
         </a>
       )}
@@ -123,7 +123,7 @@ function GameCard({ game, index = 0, locked, isPlaying, isAdmin, playerName, rol
         <button type="button" className="game-card__media game-card__media--interactive" onClick={() => onTogglePlay(game.slug)} aria-label={`Abrir ${game.title}`}>
           {coverImg}
           <span className="game-card__media-pill" aria-hidden="true">
-            {isPlaying ? 'Cerrar juego' : 'Entrar al juego'}
+            {isPlaying ? 'Cerrar juego' : (guestMode ? 'Jugar como invitado' : 'Entrar al juego')}
           </span>
         </button>
       )}
@@ -154,13 +154,13 @@ function GameCard({ game, index = 0, locked, isPlaying, isAdmin, playerName, rol
 
       {!locked && isPlayable && isDedicatedLauncher && (
         <a className="button button--dark" href={launchHref}>
-          {isAdmin ? 'Jugar con Modo Admin' : 'Jugar ahora'} <span aria-hidden="true">↗</span>
+          {isAdmin ? 'Jugar con Modo Admin' : (guestMode ? 'Jugar gratis (modo invitado)' : 'Jugar ahora')} <span aria-hidden="true">↗</span>
         </a>
       )}
 
       {!locked && isPlayable && !isDedicatedLauncher && (
         <button className="button button--dark" type="button" aria-expanded={isPlaying} onClick={() => onTogglePlay(game.slug)}>
-          {isPlaying ? 'Cerrar juego' : (isAdmin && game.status !== 'playable' ? 'Probar vista Admin ahora' : 'Jugar ahora')}
+          {isPlaying ? 'Cerrar juego' : (isAdmin && game.status !== 'playable' ? 'Probar vista Admin ahora' : (guestMode ? 'Jugar gratis (modo invitado)' : 'Jugar ahora'))}
         </button>
       )}
 
@@ -333,11 +333,23 @@ export default function GamesSection({ showHeading = true }) {
     content = (
       <>
         <div className="games-section__grid">
-          {gamesPreview.map((game, index) => <GameCard key={game.id || game.slug} game={game} index={index} locked />)}
+          {gamesPreview.map((game, index) => (
+            <GameCard
+              key={game.id || game.slug}
+              game={game}
+              index={index}
+              locked={false}
+              guestMode
+              playerName="Invitado"
+              role="player"
+              isPlaying={playingSlug === game.slug}
+              onTogglePlay={togglePlay}
+            />
+          ))}
         </div>
         <div className="games-section__cta">
           <p className="games-section__note">
-            Los juegos son gratuitos para clientes registrados. Muy pronto habilitaremos el ingreso para desbloquear esta sección.
+            Podés probar los juegos gratis al instante en modo invitado. Muy pronto habilitaremos el ingreso opcional para guardar puntajes en el ranking.
           </p>
         </div>
       </>
@@ -346,11 +358,25 @@ export default function GamesSection({ showHeading = true }) {
     content = (
       <>
         <div className="games-section__grid">
-          {gamesPreview.map((game, index) => <GameCard key={game.id || game.slug} game={game} index={index} locked />)}
+          {gamesPreview.map((game, index) => (
+            <GameCard
+              key={game.id || game.slug}
+              game={game}
+              index={index}
+              locked={false}
+              guestMode
+              playerName="Invitado"
+              role="player"
+              isPlaying={playingSlug === game.slug}
+              onTogglePlay={togglePlay}
+            />
+          ))}
         </div>
         <div className="games-section__cta">
           <div className="games-auth-panel">
-            <p>Iniciá sesión con tu cuenta o creá una gratis con tu correo para desbloquear los juegos.</p>
+            <p>
+              <strong>Ya podés jugar gratis en modo invitado.</strong> ¿Querés guardar tu récord en el ranking oficial online? Iniciá sesión gratis con tu cuenta o correo (opcional).
+            </p>
             {(googleAvailable || facebookAvailable) && (
               <div className="games-auth-panel__providers">
                 {googleAvailable && (
@@ -458,7 +484,7 @@ export default function GamesSection({ showHeading = true }) {
               <p className="eyebrow"><span className="eyebrow__line" /> Zona de juegos gratis</p>
               <h2 id="games-title">Jugá mientras <em>tus plantas crecen.</em></h2>
             </div>
-            <p className="section-heading__aside">Un regalo para quienes inician sesión con su cuenta: juegos gratuitos creados por nosotros.</p>
+            <p className="section-heading__aside">Probá gratis en modo invitado sin registrarte, o iniciá sesión con Google para guardar puntajes en el ranking.</p>
           </div>
         ) : (
           <h2 className="visually-hidden">Juegos disponibles</h2>

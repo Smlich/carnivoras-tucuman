@@ -20,6 +20,7 @@ export const NEW_YEAR_SEASONAL_PRESET = {
   garlandEnabled: true,
   snowEnabled: true,
   catalogGiftBadgeEnabled: true,
+  catalogGiftBadgeLabel: 'Ideal 2027 · Reyes',
   cartGiftOptionEnabled: true,
 };
 
@@ -41,6 +42,7 @@ export const CHRISTMAS_SEASONAL_PRESET = {
   garlandEnabled: true,
   snowEnabled: true,
   catalogGiftBadgeEnabled: true,
+  catalogGiftBadgeLabel: 'Regalo de Fiestas',
   cartGiftOptionEnabled: true,
 };
 
@@ -73,4 +75,13 @@ export function isHolidaySnowEnabled(settings) {
 
 export function isHolidayGarlandEnabled(settings) {
   return isHolidayActive(settings) && settings?.seasonal?.garlandEnabled !== false;
+}
+
+/** Devuelve la etiqueta promocional activa para tarjetas destacadas del catálogo desde la config estacional. */
+export function getCatalogGiftBadgeLabel(settings) {
+  const customLabel = String(settings?.seasonal?.catalogGiftBadgeLabel || '').trim();
+  if (customLabel) return customLabel;
+  return isChristmasTheme(settings)
+    ? CHRISTMAS_SEASONAL_PRESET.catalogGiftBadgeLabel
+    : NEW_YEAR_SEASONAL_PRESET.catalogGiftBadgeLabel;
 }

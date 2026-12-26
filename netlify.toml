@@ -82,6 +82,30 @@
   force = true
 
 [[redirects]]
+  from = "/venus"
+  to = "/venus-atrapamoscas.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/venus.html"
+  to = "/venus-atrapamoscas.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dionaea"
+  to = "/venus-atrapamoscas.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dionaea.html"
+  to = "/venus-atrapamoscas.html"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/drosera"
   to = "/drosera.html"
   status = 301

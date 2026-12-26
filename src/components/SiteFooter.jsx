@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { createContactUrl } from '../utils/whatsapp';
@@ -75,7 +76,7 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
   const freezeStartYear = freezeYearMatch ? freezeYearMatch[1] : '2024';
 
   return (
-    <footer className="site-footer" id="pie-pagina">
+    <footer className="site-footer" id="pie-pagina" data-nosnippet="">
       <HolidayGarland variant="footer" />
       <HolidaySnowfall variant="footer" />
       <div className="site-footer__trust">
@@ -239,56 +240,79 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
 
         <nav className="site-footer__col" aria-labelledby="footer-nav-vivero">
           <h2 className="site-footer__col-title" id="footer-nav-vivero">Vivero y tienda</h2>
-          <div className="site-footer__links site-footer__col-links">
-            {viveroNavItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={currentPage === item.id && !currentSpeciesSlug ? 'page' : undefined}
-              >
-                {navLabels[item.id] || item.label}
-              </a>
+          <ul className="site-footer__links site-footer__col-links">
+            {viveroNavItems.map((item, idx) => (
+              <Fragment key={item.href}>
+                {idx > 0 && ' '}
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={currentPage === item.id && !currentSpeciesSlug ? 'page' : undefined}
+                  >
+                    {navLabels[item.id] || item.label}
+                  </a>
+                </li>
+              </Fragment>
             ))}
-            {isAdmin && <a href="/admin.html">Admin</a>}
-          </div>
+            {isAdmin && (
+              <>
+                {' '}
+                <li><a href="/admin.html">Admin</a></li>
+              </>
+            )}
+          </ul>
         </nav>
 
         <nav className="site-footer__col site-footer__species-col" aria-labelledby="footer-nav-species">
           <h2 className="site-footer__col-title" id="footer-nav-species" data-footer-species-label>
             {speciesHeading}
           </h2>
-          <div className="site-footer__col-links">
-            {speciesPages.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={currentSpeciesSlug === item.slug ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
+          <ul className="site-footer__col-links">
+            {speciesPages.map((item, idx) => (
+              <Fragment key={item.href}>
+                {idx > 0 && ' '}
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={currentSpeciesSlug === item.slug ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              </Fragment>
             ))}
-          </div>
+          </ul>
         </nav>
 
         <nav className="site-footer__col site-footer__legal-col" aria-labelledby="footer-nav-legal">
           <h2 className="site-footer__col-title" id="footer-nav-legal">Compra segura y legal</h2>
-          <div className="site-footer__col-links">
-            {legalLinks.map((item) => (
-              <a key={item.href} href={item.href}>
-                {item.label}
-              </a>
+          <ul className="site-footer__col-links">
+            {legalLinks.map((item, idx) => (
+              <Fragment key={item.href}>
+                {idx > 0 && ' '}
+                <li>
+                  <a href={item.href}>
+                    {item.label}
+                  </a>
+                </li>
+              </Fragment>
             ))}
             {reviewsHref && (
-              <a
-                data-footer-reviews
-                href={reviewsHref}
-                target={isExternalReviews ? '_blank' : undefined}
-                rel={isExternalReviews ? 'noopener noreferrer' : undefined}
-              >
-                {footerCopy.reviewsLabel || 'Reseñas en Google'} <span aria-hidden="true">↗</span>
-              </a>
+              <>
+                {' '}
+                <li>
+                  <a
+                    data-footer-reviews
+                    href={reviewsHref}
+                    target={isExternalReviews ? '_blank' : undefined}
+                    rel={isExternalReviews ? 'noopener noreferrer' : undefined}
+                  >
+                    {footerCopy.reviewsLabel || 'Reseñas en Google'} <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              </>
             )}
-          </div>
+          </ul>
           <p className="site-footer__legal-note">
             Retiro en San Miguel de Tucumán · Envíos en Yerba Buena, Tafí Viejo y Gran Tucumán.
           </p>

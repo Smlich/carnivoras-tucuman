@@ -1,5 +1,5 @@
 import '../mobile-home-nav.css';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import AccountMenu from './AccountMenu';
@@ -94,7 +94,7 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
   }, [isMenuOpen]);
 
   return (
-    <header className="site-header" ref={headerRef}>
+    <header className="site-header" ref={headerRef} data-nosnippet="">
       <div className="site-header__inner page-shell">
         <a className="brand" href="/">
           <span className="brand__logo-wrap">
@@ -122,25 +122,36 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
           className={'main-nav' + (isMenuOpen ? ' is-open' : '')}
           aria-label="Navegación principal"
         >
-          {dynamicNavLinks.map((link) => (
-            <a
-              key={link.id}
-              href={link.href}
-              aria-current={currentPage === link.id ? 'page' : undefined}
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {link.label}
-            </a>
-          ))}
-          {isAdmin && (
-            <a
-              className="main-nav__admin-mobile"
-              href="/admin.html"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Panel Admin
-            </a>
-          )}
+          <ul className="main-nav__list">
+            {dynamicNavLinks.map((link, idx) => (
+              <Fragment key={link.id}>
+                {idx > 0 && ' '}
+                <li>
+                  <a
+                    href={link.href}
+                    aria-current={currentPage === link.id ? 'page' : undefined}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              </Fragment>
+            ))}
+            {isAdmin && (
+              <>
+                {' '}
+                <li>
+                  <a
+                    className="main-nav__admin-mobile"
+                    href="/admin.html"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Panel Admin
+                  </a>
+                </li>
+              </>
+            )}
+          </ul>
           {hasAdminAccess && (
             <button
               type="button"
@@ -195,18 +206,22 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
       </div>
 
       <nav className="mobile-quick-nav" aria-label="Acceso rápido móvil">
-        <div className="page-shell mobile-quick-nav__inner">
-          {quickNavLinks.map((item) => (
-            <a
-              key={item.id}
-              className={'mobile-quick-nav__pill' + (item.isCta ? ' mobile-quick-nav__cta' : '')}
-              href={item.href}
-              aria-current={currentPage === item.id ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
+        <ul className="page-shell mobile-quick-nav__inner">
+          {quickNavLinks.map((item, idx) => (
+            <Fragment key={item.id}>
+              {idx > 0 && ' '}
+              <li className="mobile-quick-nav__item">
+                <a
+                  className={'mobile-quick-nav__pill' + (item.isCta ? ' mobile-quick-nav__cta' : '')}
+                  href={item.href}
+                  aria-current={currentPage === item.id ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            </Fragment>
           ))}
-        </div>
+        </ul>
       </nav>
       <HolidayGarland variant="header" />
     </header>

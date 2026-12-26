@@ -95,6 +95,7 @@ export default function HeroSection() {
               ref={helpButtonRef}
               type="button"
               className="eyebrow__help"
+              data-nosnippet=""
               aria-label={heroLatInfoTitle}
               aria-expanded={isLatInfoOpen}
               aria-controls="lat-info-popover"
@@ -103,7 +104,7 @@ export default function HeroSection() {
               ?
             </button>
             {isLatInfoOpen && (
-              <div className="eyebrow-popover" id="lat-info-popover" role="region" aria-label="Información sobre latitud">
+              <div className="eyebrow-popover" id="lat-info-popover" role="region" aria-label="Información sobre latitud" data-nosnippet="">
                 <strong>{heroLatInfoTitle}</strong>
                 <p>{heroLatInfoText}</p>
               </div>
@@ -116,7 +117,7 @@ export default function HeroSection() {
           <p className="hero__lead">{heroLead}</p>
 
           {settings.priceFreezeEnabled && (
-            <div className="price-freeze" aria-live="polite">
+            <div className="price-freeze" aria-live="polite" data-nosnippet="">
               <HolidayPriceHat />
               <div className="price-freeze__header">
                 <span className="price-freeze__tag">{priceFreezeTag}</span>
@@ -148,7 +149,7 @@ export default function HeroSection() {
             </a>
           </div>
 
-          <ul className="hero__micro-trust" aria-label="Ventajas principales">
+          <ul className="hero__micro-trust" aria-label="Ventajas principales" data-nosnippet="">
             <li><span aria-hidden="true">★</span> 5,0 en Google Maps</li>
             <li>Cultivo propio en Tucumán</li>
             <li>Pagás recién al coordinar</li>

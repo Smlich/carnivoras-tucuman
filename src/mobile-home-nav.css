@@ -73,8 +73,10 @@
     gap: 8px;
     min-width: 0;
     max-width: 100%;
+    margin-block: 0;
     padding-block: 7px;
-    padding-inline-end: 1.5rem;
+    padding-inline: 0 1.5rem;
+    list-style: none;
     scroll-padding-inline: 2.25rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -98,6 +100,11 @@
 
   .site-header .mobile-quick-nav__inner::-webkit-scrollbar {
     display: none;
+  }
+
+  .site-header .mobile-quick-nav__item {
+    display: flex;
+    flex: 0 0 auto;
   }
 
   .site-header .mobile-quick-nav__pill {

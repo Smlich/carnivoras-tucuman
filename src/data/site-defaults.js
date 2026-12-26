@@ -74,6 +74,15 @@ export const THEME_PRESETS = {
   },
 };
 
+export const STORE_LOCAL_SERVICE_INFO = {
+  hoursSummary: 'Lunes a domingos de 09:00 a 20:00 h (consultas por WhatsApp y retiros con horario coordinado)',
+  opens: '09:00',
+  closes: '20:00',
+  pickupAddress: 'Asunción 1474, San Miguel de Tucumán',
+  pickupNote: 'Retiro sin cargo coordinando horario previo por WhatsApp para revisar tu planta en mano.',
+  deliveryZones: 'Yerba Buena, Tafí Viejo, Banda del Río Salí y Gran Tucumán (envío en el día por Uber).',
+};
+
 export const defaultSiteSettings = {
   storeName: 'Carnívoras Tucumán',
   brandSubtitle: 'Tucumán',
@@ -96,10 +105,10 @@ export const defaultSiteSettings = {
   heroEyebrow: 'Coordenadas · Tucumán 26.8° S',
   heroLatInfoTitle: '¿Qué significa Tucumán 26.8° S?',
   heroLatInfoText: 'Es la latitud sur de San Miguel de Tucumán. Indica nuestra radiación solar subtropical e inviernos moderados.',
-  heroTitlePrefix: 'Plantas carnívoras',
-  heroTitleEmphasis: 'REALES',
-  heroTitleSuffix: 'y al mismo precio desde 2024.',
-  heroLead: 'Ejemplares vigorosos adaptados al clima tucumano, con guía práctica de cuidado y asesoramiento por WhatsApp.',
+  heroTitlePrefix: 'Plantas carnívoras en',
+  heroTitleEmphasis: 'Tucumán,',
+  heroTitleSuffix: 'reales y al mismo precio desde 2024.',
+  heroLead: 'Vivero propio con plantas aclimatadas desde $4.000 y Combo inicial a $13.000. Retiro sin cargo en San Miguel de Tucumán, envíos a Yerba Buena y guía por WhatsApp.',
   heroImage: '/images/gallery/jarro-con-gotas.jpeg',
   heroImageAlt: 'Trampa verde lima de Nepenthes cubierta de gotas de agua en el vivero.',
   heroPlateCode: 'YUNGAS 26°48′S',
@@ -254,7 +263,7 @@ export const defaultSiteSettings = {
       },
       {
         title: 'Zona de juegos gratis',
-        description: 'Jugá gratis en línea a Dionaea Strike y Vivero Carnívoro con tu cuenta gratuita de Google o correo electrónico.',
+        description: 'Probá gratis Dionaea Strike y Vivero Carnívoro en modo invitado, o iniciá sesión con Google o correo para el ranking.',
         href: '/juegos.html',
         cta: 'Explorar juegos',
       },
@@ -303,7 +312,7 @@ export const defaultSiteSettings = {
       eyebrow: 'Beneficio para clientes',
       titlePrefix: 'Juegos gratis del',
       titleEmphasis: 'vivero.',
-      lead: 'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y Vivero Carnívoro y competir en el ranking.',
+      lead: 'Probá gratis en modo invitado Dionaea Strike y Vivero Carnívoro sin registrarte, o iniciá sesión con Google o correo para guardar tu puntaje en el ranking.',
     },
     contacto: {
       eyebrow: 'Atención personalizada',
@@ -378,8 +387,15 @@ function mergePlainObject(base, patch) {
   return next;
 }
 
-const LEGACY_JUEGOS_LEAD = 'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y competir en el ranking.';
-const LEGACY_JUEGOS_CARD_DESC = 'Jugá gratis en línea a Dionaea Strike con tu cuenta gratuita de Google o correo electrónico.';
+const LEGACY_JUEGOS_LEADS = new Set([
+  'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y competir en el ranking.',
+  'Ingresá con Google o correo electrónico para jugar gratis en línea a Dionaea Strike y Vivero Carnívoro y competir en el ranking.',
+]);
+const LEGACY_JUEGOS_CARD_DESCS = new Set([
+  'Jugá gratis en línea a Dionaea Strike con tu cuenta gratuita de Google o correo electrónico.',
+  'Jugá gratis en línea a Dionaea Strike y Vivero Carnívoro con tu cuenta gratuita de Google o correo electrónico.',
+]);
+const LEGACY_HERO_LEAD = 'Ejemplares vigorosos adaptados al clima tucumano, con guía práctica de cuidado y asesoramiento por WhatsApp.';
 
 /** Fusiona un objeto parcial guardado de settings con todos los valores por defecto actuales. */
 export function mergeSiteSettings(stored) {
@@ -391,13 +407,24 @@ export function mergeSiteSettings(stored) {
   const storedPages = stored.pages && typeof stored.pages === 'object' ? stored.pages : {};
   const storedContact = storedPages.contacto && typeof storedPages.contacto === 'object' ? storedPages.contacto : {};
   const mergedJuegosPage = mergePlainObject(defaultSiteSettings.pages.juegos, storedPages.juegos);
-  if (mergedJuegosPage.lead === LEGACY_JUEGOS_LEAD) {
+  if (LEGACY_JUEGOS_LEADS.has(mergedJuegosPage.lead)) {
     mergedJuegosPage.lead = defaultSiteSettings.pages.juegos.lead;
+  }
+
+  const upgradedHero = {};
+  if (stored.heroTitlePrefix === 'Plantas carnívoras' && stored.heroTitleEmphasis === 'REALES') {
+    upgradedHero.heroTitlePrefix = defaultSiteSettings.heroTitlePrefix;
+    upgradedHero.heroTitleEmphasis = defaultSiteSettings.heroTitleEmphasis;
+    upgradedHero.heroTitleSuffix = defaultSiteSettings.heroTitleSuffix;
+  }
+  if (stored.heroLead === LEGACY_HERO_LEAD) {
+    upgradedHero.heroLead = defaultSiteSettings.heroLead;
   }
 
   return {
     ...defaultSiteSettings,
     ...stored,
+    ...upgradedHero,
     announcementItems: Array.isArray(stored.announcementItems) && stored.announcementItems.length > 0
       ? stored.announcementItems
       : defaultSiteSettings.announcementItems,
@@ -441,7 +468,7 @@ export function mergeSiteSettings(stored) {
         : defaultSiteSettings.home.howToBuySteps,
       directoryCards: Array.isArray(storedHome.directoryCards) && storedHome.directoryCards.length > 0
         ? storedHome.directoryCards.map((card) => (
-          card && typeof card === 'object' && card.href === '/juegos.html' && card.description === LEGACY_JUEGOS_CARD_DESC
+          card && typeof card === 'object' && card.href === '/juegos.html' && LEGACY_JUEGOS_CARD_DESCS.has(card.description)
             ? { ...card, description: defaultSiteSettings.home.directoryCards[3].description }
             : card
         ))

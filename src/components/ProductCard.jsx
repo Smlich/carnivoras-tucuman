@@ -1,5 +1,5 @@
 import { useSiteContent } from '../context/SiteContentContext';
-import { isHolidayActive, isNewYearTheme } from '../holiday/holiday-config';
+import { getCatalogGiftBadgeLabel, isHolidayActive } from '../holiday/holiday-config';
 import { formatPrice } from '../utils/format-price';
 import { createContactUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
@@ -23,7 +23,7 @@ export default function ProductCard({
   const { settings } = useSiteContent();
   const isOutOfStock = product.stockStatus === 'unavailable';
   const seasonal = settings.seasonal || {};
-  const isNewYear = isNewYearTheme(settings);
+  const giftBadgeLabel = getCatalogGiftBadgeLabel(settings);
   const showGiftTag = isHolidayActive(settings)
     && seasonal.catalogGiftBadgeEnabled !== false
     && !isOutOfStock
@@ -56,21 +56,26 @@ export default function ProductCard({
             fetchPriority={imageFetchPriority}
             decoding="async"
           />
-          <span className="product-card__zoom" aria-hidden="true">Ampliar ↗</span>
+          <span className="product-card__zoom" aria-hidden="true" data-nosnippet="">Ampliar ↗</span>
         </button>
-        <span className="product-card__badge">{product.categoryLabel}</span>
+        <span className="product-card__badge" data-nosnippet="">{product.categoryLabel}</span>
       </div>
       <div className="product-card__body">
         <div className="product-card__meta">
-          <div className="product-card__tags">
-            <span className="product-card__index">{specimenCode}</span>
-            <span className={`product-card__stock-pill ${stockPill.modifier}`}>{stockPill.label}</span>
+          <ul className="product-card__tags" data-nosnippet="" aria-label="Estado del ejemplar">
+            <li className="product-card__tag-item"><span className="product-card__index">{specimenCode}</span></li>{' '}
+            <li className="product-card__tag-item"><span className={`product-card__stock-pill ${stockPill.modifier}`}>{stockPill.label}</span></li>
             {showGiftTag && (
-              <span className="product-card__gift-tag" data-holiday-only="">
-                <span aria-hidden="true">✦</span> {isNewYear ? 'Ideal 2027 · Reyes' : 'Regalo de Fiestas'}
-              </span>
+              <>
+                {' '}
+                <li className="product-card__tag-item">
+                  <span className="product-card__gift-tag" data-holiday-only="">
+                    <span aria-hidden="true">✦</span> {giftBadgeLabel}
+                  </span>
+                </li>
+              </>
             )}
-          </div>
+          </ul>
           <p className="product-card__species">{product.species}</p>
         </div>
         <h3>{product.name}</h3>
@@ -81,6 +86,7 @@ export default function ProductCard({
         <button
           className="product-card__detail-link"
           type="button"
+          data-nosnippet=""
           aria-haspopup="dialog"
           aria-label={'Ver ficha de ' + product.name}
           onClick={() => onInspect(product)}
@@ -95,6 +101,7 @@ export default function ProductCard({
               href={restockUrl}
               target="_blank"
               rel="noopener noreferrer"
+              data-nosnippet=""
               aria-label={'Consultar próxima tanda de ' + product.name + ' por WhatsApp'}
             >
               Consultar próxima tanda <span aria-hidden="true">↗</span>
@@ -103,6 +110,7 @@ export default function ProductCard({
             <button
               className={'add-button' + (quantityInCart > 0 ? ' is-in-cart' : '')}
               type="button"
+              data-nosnippet=""
               onClick={() => onAdd(product)}
               aria-label={
                 quantityInCart > 0

@@ -118,6 +118,7 @@ const seasonalSettingsSchema = z.object({
   garlandEnabled: z.boolean().default(true),
   snowEnabled: z.boolean().default(true),
   catalogGiftBadgeEnabled: z.boolean().default(true),
+  catalogGiftBadgeLabel: z.string().trim().min(2).max(48).default('Ideal 2027 · Reyes'),
   cartGiftOptionEnabled: z.boolean().default(true),
 });
 

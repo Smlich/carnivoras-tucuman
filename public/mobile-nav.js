@@ -53,7 +53,14 @@ if (toggleButton && navMenu) {
       mobileAdminLink.className = 'main-nav__admin-mobile';
       mobileAdminLink.href = '/admin.html';
       mobileAdminLink.textContent = 'Panel Admin';
-      navMenu.appendChild(mobileAdminLink);
+      const navList = navMenu.querySelector('.main-nav__list');
+      if (navList) {
+        const li = document.createElement('li');
+        li.appendChild(mobileAdminLink);
+        navList.appendChild(li);
+      } else {
+        navMenu.appendChild(mobileAdminLink);
+      }
     }
 
     const headerActions = document.querySelector('.site-header__actions');
@@ -71,7 +78,13 @@ if (toggleButton && navMenu) {
       const footerAdminLink = document.createElement('a');
       footerAdminLink.href = '/admin.html';
       footerAdminLink.textContent = 'Admin';
-      footerLinks.appendChild(footerAdminLink);
+      if (footerLinks.tagName?.toUpperCase() === 'UL') {
+        const li = document.createElement('li');
+        li.appendChild(footerAdminLink);
+        footerLinks.appendChild(li);
+      } else {
+        footerLinks.appendChild(footerAdminLink);
+      }
     }
   } catch {
     // Silencioso para visitantes sin sesión de administrador.
