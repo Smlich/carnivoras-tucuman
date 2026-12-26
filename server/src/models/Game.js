@@ -22,6 +22,8 @@ const gameSchema = new mongoose.Schema({
   platform: { type: String, default: 'Google AI Studio', trim: true, maxlength: 80 },
   embedUrl: { type: String, default: null, trim: true },
   adminEmbedUrl: { type: String, default: null, trim: true },
+  coverImage: { type: String, default: null, trim: true },
+  coverAlt: { type: String, default: '', trim: true, maxlength: 200 },
   aspectRatio: { type: String, default: '16 / 9', trim: true, maxlength: 20 },
   badge: { type: String, default: 'Gratis con Google', trim: true, maxlength: 50 },
   adminProps: { type: mongoose.Schema.Types.Mixed, default: {} },

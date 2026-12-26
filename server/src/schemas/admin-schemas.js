@@ -474,6 +474,8 @@ export const gamePayloadSchema = z.object({
   platform: z.string().trim().min(2).max(80).default('Google AI Studio'),
   embedUrl: optionalSafeUrl,
   adminEmbedUrl: optionalSafeUrl,
+  coverImage: optionalSafeUrl,
+  coverAlt: z.string().trim().max(200).optional().default(''),
   aspectRatio: z.string().trim().regex(/^\d+\s*\/\s*\d+$/, 'Usá formato tipo "16 / 9".').default('16 / 9'),
   badge: z.string().trim().min(2).max(50).default('Gratis con Google'),
   adminProps: z.record(z.string(), z.unknown()).default({}),

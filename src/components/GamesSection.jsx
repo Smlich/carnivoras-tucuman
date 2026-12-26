@@ -27,7 +27,7 @@ function resolveGameSrc(game, { role, isAdmin, playerName }) {
   }
 }
 
-function GameCard({ game, locked, isPlaying, isAdmin, playerName, role, onTogglePlay }) {
+function GameCard({ game, index = 0, locked, isPlaying, isAdmin, playerName, role, onTogglePlay }) {
   const iframeRef = useRef(null);
   const currentOrigin = getCurrentOrigin();
   const iframeSrc = !locked ? resolveGameSrc(game, { role, isAdmin, playerName }) : null;
@@ -88,6 +88,18 @@ function GameCard({ game, locked, isPlaying, isAdmin, playerName, role, onToggle
     return () => window.removeEventListener('message', handleMessage);
   }, [isPlaying, iframeSrc, isSameOriginFrame, resolvedOrigin, sendPlayerContext]);
 
+  const coverImg = game.coverImage ? (
+    <img
+      src={game.coverImage}
+      alt={game.coverAlt || `Menú principal de ${game.title}`}
+      width={960}
+      height={540}
+      decoding="async"
+      fetchPriority={index === 0 ? 'high' : undefined}
+      loading={index >= 2 ? 'lazy' : undefined}
+    />
+  ) : null;
+
   return (
     <article className={'game-card' + (locked ? ' is-locked' : '') + (isAdmin ? ' is-admin-view' : '')}>
       <div className="game-card__header">
@@ -97,6 +109,34 @@ function GameCard({ game, locked, isPlaying, isAdmin, playerName, role, onToggle
           <span className="game-card__status">{statusLabel}</span>
         </div>
       </div>
+
+      {coverImg && !locked && isPlayable && isDedicatedLauncher && (
+        <a className="game-card__media game-card__media--interactive" href={launchHref} aria-label={`Jugar a ${game.title}`}>
+          {coverImg}
+          <span className="game-card__media-pill" aria-hidden="true">
+            {isAdmin ? 'Entrar (Admin) ↗' : 'Entrar al juego ↗'}
+          </span>
+        </a>
+      )}
+
+      {coverImg && !locked && isPlayable && !isDedicatedLauncher && (
+        <button type="button" className="game-card__media game-card__media--interactive" onClick={() => onTogglePlay(game.slug)} aria-label={`Abrir ${game.title}`}>
+          {coverImg}
+          <span className="game-card__media-pill" aria-hidden="true">
+            {isPlaying ? 'Cerrar juego' : 'Entrar al juego'}
+          </span>
+        </button>
+      )}
+
+      {coverImg && (locked || !isPlayable) && (
+        <div className="game-card__media">
+          {coverImg}
+          <span className="game-card__media-pill game-card__media-pill--locked" aria-hidden="true">
+            {locked ? 'Iniciá sesión para entrar' : statusLabel}
+          </span>
+        </div>
+      )}
+
       <h3>{game.title}</h3>
       <p>{game.description}</p>
       <p className="game-card__platform">Creado en {game.platform}</p>
@@ -272,10 +312,11 @@ export default function GamesSection({ showHeading = true }) {
             )}
           </div>
           <div className="games-section__grid">
-            {visibleGames.map((game) => (
+            {visibleGames.map((game, index) => (
               <GameCard
                 key={game.id || game.slug}
                 game={game}
+                index={index}
                 locked={false}
                 isAdmin={effectiveIsAdmin}
                 playerName={unlocked.playerName}
@@ -292,7 +333,7 @@ export default function GamesSection({ showHeading = true }) {
     content = (
       <>
         <div className="games-section__grid">
-          {gamesPreview.map((game) => <GameCard key={game.id || game.slug} game={game} locked />)}
+          {gamesPreview.map((game, index) => <GameCard key={game.id || game.slug} game={game} index={index} locked />)}
         </div>
         <div className="games-section__cta">
           <p className="games-section__note">
@@ -305,7 +346,7 @@ export default function GamesSection({ showHeading = true }) {
     content = (
       <>
         <div className="games-section__grid">
-          {gamesPreview.map((game) => <GameCard key={game.id || game.slug} game={game} locked />)}
+          {gamesPreview.map((game, index) => <GameCard key={game.id || game.slug} game={game} index={index} locked />)}
         </div>
         <div className="games-section__cta">
           <div className="games-auth-panel">

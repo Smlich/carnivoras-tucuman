@@ -1,9 +1,16 @@
+import { games as defaultGames } from '../../../src/data/games.js';
+
+const defaultGameCoversBySlug = new Map(
+  defaultGames.map((game) => [game.slug, { coverImage: game.coverImage ?? null, coverAlt: game.coverAlt ?? '' }]),
+);
+
 export function sanitizeGamesForViewer(gamesList = [], { isAdmin = false } = {}) {
   const ordered = [...gamesList].sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0));
 
   return ordered
     .filter((game) => isAdmin || game.status !== 'admin-only')
     .map((game) => {
+      const defaultCover = defaultGameCoversBySlug.get(game.slug);
       const sanitized = {
         id: game.id || game.slug,
         slug: game.slug,
@@ -14,6 +21,8 @@ export function sanitizeGamesForViewer(gamesList = [], { isAdmin = false } = {})
         requiredProviders: Array.isArray(game.requiredProviders) ? game.requiredProviders : ['google'],
         platform: game.platform || 'Google AI Studio',
         embedUrl: game.embedUrl ?? null,
+        coverImage: game.coverImage || defaultCover?.coverImage || null,
+        coverAlt: game.coverAlt || defaultCover?.coverAlt || '',
         aspectRatio: game.aspectRatio || '16 / 9',
         badge: game.badge || 'Gratis con Google',
       };
@@ -38,6 +47,8 @@ export function sanitizePublicGamesPreview(gamesList = []) {
     requiredProviders: game.requiredProviders,
     platform: game.platform,
     embedUrl: game.status === 'playable' ? game.embedUrl : null,
+    coverImage: game.coverImage,
+    coverAlt: game.coverAlt,
     aspectRatio: game.aspectRatio,
     badge: game.badge,
   }));

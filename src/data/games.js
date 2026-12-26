@@ -12,6 +12,8 @@ export const games = [
     platform: 'Carnívoras Tucumán · React + Canvas 2D',
     embedUrl: '/jugar-dionaea.html',
     adminEmbedUrl: '/jugar-dionaea.html',
+    coverImage: '/images/games/dionaea-strike-menu.webp',
+    coverAlt: 'Menú principal de Dionaea Strike — Carnívora vs Moscas Alien',
     adminProps: {
       adminMode: true,
       configPanel: true,
@@ -32,6 +34,8 @@ export const games = [
     platform: 'Carnívoras Tucumán · React + Canvas 2D',
     embedUrl: '/jugar-vivero.html',
     adminEmbedUrl: '/jugar-vivero.html',
+    coverImage: '/images/games/vivero-carnivoro-menu.webp',
+    coverAlt: 'Menú principal de Vivero Carnívoro — El Ataque de las Moscas',
     adminProps: {
       adminMode: true,
       debugTools: true,

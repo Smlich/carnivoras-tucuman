@@ -140,6 +140,8 @@ function mapDbGame(doc) {
     platform: doc.platform || 'Google AI Studio',
     embedUrl: doc.embedUrl ?? null,
     adminEmbedUrl: doc.adminEmbedUrl ?? null,
+    coverImage: doc.coverImage ?? null,
+    coverAlt: doc.coverAlt ?? '',
     aspectRatio: doc.aspectRatio || '16 / 9',
     badge: doc.badge || 'Gratis con Google',
     adminProps: doc.adminProps ?? {},

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createApp } from '../src/app.js';
 import { toPublicGameScore } from '../src/schemas/game-runtime-schemas.js';
+import { sanitizePublicGamesPreview } from '../src/utils/game-visibility.js';
 import { startTestServer } from './helpers/http.js';
 
 function createFakeAuth(sessionData) {
@@ -47,6 +48,34 @@ test('una sesión válida desbloquea la lista de juegos', async (context) => {
     result.data.map((game) => game.slug),
     ['dionaea-strike', 'vivero-carnivoro'],
   );
+  assert.equal(result.data[0].coverImage, '/images/games/dionaea-strike-menu.webp');
+  assert.ok(result.data[0].coverAlt.length > 0);
+  assert.equal(result.data[1].coverImage, '/images/games/vivero-carnivoro-menu.webp');
+  assert.ok(result.data[1].coverAlt.length > 0);
+});
+
+test('sanitizePublicGamesPreview completa coverImage y coverAlt por defecto en juegos heredados', () => {
+  const preview = sanitizePublicGamesPreview([
+    {
+      slug: 'dionaea-strike',
+      title: 'Dionaea Strike',
+      description: 'Arcade aéreo.',
+      status: 'playable',
+      embedUrl: '/jugar-dionaea.html',
+    },
+    {
+      slug: 'vivero-carnivoro',
+      title: 'Vivero Carnívoro',
+      description: 'Defendé tu vivero.',
+      status: 'playable',
+      embedUrl: '/jugar-vivero.html',
+    },
+  ]);
+
+  assert.equal(preview[0].coverImage, '/images/games/dionaea-strike-menu.webp');
+  assert.ok(preview[0].coverAlt.includes('Dionaea Strike'));
+  assert.equal(preview[1].coverImage, '/images/games/vivero-carnivoro-menu.webp');
+  assert.ok(preview[1].coverAlt.includes('Vivero Carnívoro'));
 });
 
 test('POST y GET /api/games/vivero-carnivoro/scores persisten levelReached 20 y petId ranita_tucu', async (context) => {
