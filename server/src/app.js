@@ -111,7 +111,7 @@ export function createApp({ auth = null, authProviders = [], env: appEnv = env, 
   const gamesLimiter = createRateLimiter({ max: rateLimits.gamesMax ?? 60 });
   const visitsLimiter = createRateLimiter({ max: rateLimits.visitsMax ?? 20 });
   const ordersLimiter = createRateLimiter({ windowMs: 5 * 60_000, max: rateLimits.ordersMax ?? 15 });
-  const assistantLimiter = createRateLimiter({ windowMs: rateLimits.assistantWindowMs ?? 10 * 60_000, max: rateLimits.assistantMax ?? 8 });
+  const assistantLimiter = createRateLimiter({ windowMs: rateLimits.assistantWindowMs ?? 10 * 60_000, max: rateLimits.assistantMax ?? 24 });
   const adminLimiter = createRateLimiter({ max: rateLimits.adminMax ?? 120 });
 
   app.get('/api/auth/status', authStatusLimiter, (request, response) => {

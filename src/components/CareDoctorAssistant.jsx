@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { store } from '../config/store';
+import { defaultAdminProducts } from '../data/site-defaults';
 import {
   askCareAssistant,
   compressImageForAssistant,
@@ -47,8 +48,18 @@ const SEVERITY_LABELS = {
   urgente: 'Acción prioritaria hoy',
 };
 
+function fetchSiteDataOnce() {
+  return fetch('/api/site-data', {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+  })
+    .then((res) => (res.ok ? res.json().catch(() => null) : null))
+    .catch(() => null);
+}
+
 export default function CareDoctorAssistant() {
   const [settings, setSettings] = useState(store);
+  const [catalogProducts, setCatalogProducts] = useState(defaultAdminProducts);
   const [assistantEnabled, setAssistantEnabled] = useState(null);
   const [species, setSpecies] = useState('');
   const [locationContext, setLocationContext] = useState('');
@@ -58,6 +69,7 @@ export default function CareDoctorAssistant() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [diagnosis, setDiagnosis] = useState(null);
+  const abortControllerRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -70,18 +82,25 @@ export default function CareDoctorAssistant() {
 
       try {
         if (!window.__ctSiteDataPromise) {
-          window.__ctSiteDataPromise = fetch('/api/site-data', {
-            headers: { Accept: 'application/json' },
-            cache: 'no-store',
-          })
-            .then((res) => (res.ok ? res.json().catch(() => null) : null))
-            .catch(() => null);
+          window.__ctSiteDataPromise = fetchSiteDataOnce();
         }
-        const payload = await window.__ctSiteDataPromise;
+        let payload = await window.__ctSiteDataPromise;
+        if (!payload) {
+          window.__ctSiteDataPromise = null;
+          const retryPromise = fetchSiteDataOnce();
+          window.__ctSiteDataPromise = retryPromise;
+          payload = await retryPromise;
+          if (!payload) {
+            window.__ctSiteDataPromise = null;
+          }
+        }
         if (!active) return;
 
         if (payload?.data?.settings) {
           setSettings({ ...store, ...payload.data.settings });
+        }
+        if (Array.isArray(payload?.data?.products) && payload.data.products.length > 0) {
+          setCatalogProducts(payload.data.products);
         }
         if (typeof payload?.data?.assistantEnabled === 'boolean') {
           setAssistantEnabled(payload.data.assistantEnabled);
@@ -100,6 +119,10 @@ export default function CareDoctorAssistant() {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => () => {
+    abortControllerRef.current?.abort();
   }, []);
 
   useEffect(() => () => {
@@ -129,9 +152,13 @@ export default function CareDoctorAssistant() {
   }
 
   function applyQuickSymptom(preset) {
-    if (preset.species) setSpecies(preset.species);
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setIsLoading(false);
+    setSpecies(preset.species || '');
     setQuestion(preset.question);
     setErrorMessage('');
+    setDiagnosis(null);
   }
 
   async function handleSubmit(event) {
@@ -141,6 +168,10 @@ export default function CareDoctorAssistant() {
       return;
     }
 
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setIsLoading(true);
     setErrorMessage('');
     try {
@@ -149,12 +180,20 @@ export default function CareDoctorAssistant() {
         species,
         locationContext: locationContext.trim(),
         image: encodedImage,
+        catalogProducts,
+        preferLocal: assistantEnabled === false,
+        signal: controller.signal,
       });
+      if (abortControllerRef.current !== controller || controller.signal.aborted) return;
       setDiagnosis(result);
     } catch (error) {
+      if (error?.name === 'AbortError' || controller.signal.aborted) return;
       setErrorMessage(error.message || 'No pudimos consultar al asistente en este momento.');
     } finally {
-      setIsLoading(false);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+        setIsLoading(false);
+      }
     }
   }
 
@@ -165,6 +204,7 @@ export default function CareDoctorAssistant() {
     locationContext.trim() ? `Condiciones: ${locationContext.trim()}.` : '',
   ].filter(Boolean).join(' ');
   const whatsappUrl = createContactUrl(whatsappText, settings);
+  const isLocalDiagnosis = diagnosis?.mode === 'local-guide';
 
   return (
     <div className="care-doctor">
@@ -184,11 +224,11 @@ export default function CareDoctorAssistant() {
       {assistantEnabled === false && (
         <div className="care-doctor__notice" role="status">
           <div>
-            <strong>Orientación directa por WhatsApp disponible ahora</strong>
-            <p>El diagnóstico automático está temporalmente en pausa, pero podés enviarnos tu duda y una foto directo al vivero.</p>
+            <strong>Protocolo botánico del vivero activo las 24 hs</strong>
+            <p>El análisis con IA en la nube está en pausa por el momento, pero podés enviar tu consulta igual y recibir orientación inmediata del vivero.</p>
           </div>
-          <a className="button button--dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-            Consultar por WhatsApp <span aria-hidden="true">↗</span>
+          <a className="button button--light" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+            Enviar foto por WhatsApp <span aria-hidden="true">↗</span>
           </a>
         </div>
       )}
@@ -197,7 +237,7 @@ export default function CareDoctorAssistant() {
         <div className="care-doctor__row">
           <label className="care-doctor__field">
             <span>Especie aproximada</span>
-            <select value={species} onChange={(e) => setSpecies(e.target.value)}>
+            <select value={species} onChange={(e) => setSpecies(e.target.value)} disabled={isLoading}>
               {SPECIES_OPTIONS.map((opt) => (
                 <option key={opt.value || 'empty'} value={opt.value}>{opt.label}</option>
               ))}
@@ -210,6 +250,7 @@ export default function CareDoctorAssistant() {
               maxLength={120}
               value={locationContext}
               onChange={(e) => setLocationContext(e.target.value)}
+              disabled={isLoading}
               placeholder="Ej. Balcón en Yerba Buena, sol de mañana, agua de lluvia"
             />
           </label>
@@ -223,6 +264,7 @@ export default function CareDoctorAssistant() {
             required
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
+            disabled={isLoading}
             placeholder="Contanos si ves hojas negras, falta de gotas, sustrato seco, dudas de sol en Tucumán…"
           />
         </label>
@@ -230,13 +272,13 @@ export default function CareDoctorAssistant() {
         <div className="care-doctor__actions">
           <div className="care-doctor__upload-wrap">
             <label className="care-doctor__upload-btn">
-              <span>{encodedImage ? 'Cambiar foto de tu planta' : 'Adjuntar foto (opcional, JPG/PNG/WebP)'}</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} disabled={isLoading} />
+              <span>{encodedImage ? 'Cambiar foto de tu planta' : 'Adjuntar foto (opcional, máx. 15 MB)'}</span>
+              <input type="file" accept="image/*" onChange={handlePhotoChange} disabled={isLoading} />
             </label>
             {photoPreviewUrl && (
               <div className="care-doctor__photo-preview">
                 <img src={photoPreviewUrl} alt="Vista previa de la planta consultada" width="64" height="64" />
-                <button type="button" className="care-doctor__remove-photo" onClick={clearPhoto}>
+                <button type="button" className="care-doctor__remove-photo" onClick={clearPhoto} disabled={isLoading}>
                   Quitar foto
                 </button>
               </div>
@@ -246,7 +288,7 @@ export default function CareDoctorAssistant() {
           <button
             type="submit"
             className="button button--dark"
-            disabled={isLoading || assistantEnabled === false}
+            disabled={isLoading}
             aria-busy={isLoading}
           >
             {isLoading ? 'Analizando consulta…' : 'Consultar al Doctor de carnívoras'}
@@ -268,6 +310,16 @@ export default function CareDoctorAssistant() {
           <div className="care-doctor__result-head">
             <span className={'care-doctor__badge care-doctor__badge--' + diagnosis.severity}>
               {SEVERITY_LABELS[diagnosis.severity] || SEVERITY_LABELS.atencion}
+            </span>
+            <span
+              className={
+                'care-doctor__mode-badge' +
+                (isLocalDiagnosis ? ' care-doctor__mode-badge--local' : '')
+              }
+            >
+              {isLocalDiagnosis
+                ? 'Protocolo botánico del vivero · Respuesta inmediata'
+                : 'Diagnóstico IA · Vivero Tucumán'}
             </span>
             <h3>Orientación botánica del vivero</h3>
           </div>
@@ -313,7 +365,11 @@ export default function CareDoctorAssistant() {
               <h3>Si querés sumar otra planta o repuesto</h3>
               <div className="care-doctor__product-grid">
                 {diagnosis.recommendedProducts.map((product) => (
-                  <a key={product.id} className="care-doctor__product-card" href="/catalogo.html">
+                  <a
+                    key={product.id}
+                    className="care-doctor__product-card"
+                    href={`/catalogo.html#${encodeURIComponent(product.id)}`}
+                  >
                     <div>
                       <strong>{product.name}</strong>
                       <span>{product.note}</span>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createApp } from '../src/app.js';
+import { parseEnvironment } from '../src/config/env.js';
 import { startTestServer } from './helpers/http.js';
 
 const productionEnv = {
@@ -218,4 +219,68 @@ test('Express expone /api/assistant/status y /api/assistant/care con Gemini mock
     body: JSON.stringify({ gameTitle: 'Hack', player: {}, species: {}, enemies: {}, waves: [{}], bosses: [{}] }),
   });
   assert.equal(unauthAdminCfg.status, 503);
+});
+
+test('parseEnvironment conserva GEMINI_FALLBACK_MODELS y Express lo reenvía en failover de /api/assistant/care', async (context) => {
+  const minimalParsed = parseEnvironment({
+    NODE_ENV: 'test',
+    GEMINI_FALLBACK_MODELS: 'gemini-3.1-flash-lite,gemini-2.5-flash-lite',
+  });
+  assert.equal(minimalParsed.GEMINI_FALLBACK_MODELS, 'gemini-3.1-flash-lite,gemini-2.5-flash-lite');
+
+  const parsedEnv = parseEnvironment({
+    NODE_ENV: 'test',
+    GEMINI_API_KEY: 'AIzaSyExpressMockKey12345',
+    GEMINI_MODEL: 'gemini-primary-test',
+    GEMINI_FALLBACK_MODELS: 'gemini-3.1-flash-lite,gemini-2.5-flash-lite',
+  });
+
+  const requestedModels = [];
+  const origin = await startTestServer(createApp({
+    env: parsedEnv,
+    fetchImpl: async (url) => {
+      const modelSegment = String(url).split('/models/')[1] || String(url);
+      requestedModels.push(modelSegment);
+      if (modelSegment !== 'gemini-2.5-flash-lite:generateContent') {
+        return {
+          ok: false,
+          status: 404,
+          text: async () => 'model not found',
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{
+            content: {
+              parts: [{
+                text: JSON.stringify({
+                  severity: 'leve',
+                  summary: 'Respondió el modelo de respaldo configurado.',
+                  possibleCauses: ['Falta de luz solar directa'],
+                  steps: ['Sumá horas de sol gradualmente.'],
+                  avoid: ['No fertilices la maceta'],
+                  tucumanTip: 'En Tucumán evitá el sol fuerte del mediodía en verano.',
+                  recommendedProductIds: [],
+                }),
+              }],
+            },
+          }],
+        }),
+      };
+    },
+  }), context);
+
+  const careRes = await fetch(`${origin}/api/assistant/care`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question: 'Mi Venus perdió color rojo en las trampas' }),
+  });
+  assert.equal(careRes.status, 200);
+  assert.equal((await careRes.json()).data.severity, 'leve');
+  assert.deepEqual(requestedModels, [
+    'gemini-primary-test:generateContent',
+    'gemini-3.1-flash-lite:generateContent',
+    'gemini-2.5-flash-lite:generateContent',
+  ]);
 });

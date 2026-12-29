@@ -1,9 +1,62 @@
+import {
+  buildLocalCatalogRecommendations,
+  normalizeMatchToken,
+  resolveCatalogProductMatch,
+} from '../../../src/utils/botanical-assistant-fallback.js';
+
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-export const DEFAULT_PUBLIC_DAILY_LIMIT = 120;
+export const DEFAULT_GEMINI_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+];
+export const DEFAULT_PUBLIC_DAILY_LIMIT = 300;
 export const DEFAULT_ADMIN_DAILY_LIMIT = 80;
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MODEL_NAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,64}$/i;
+const RETIRED_MODEL_PATTERN = /^gemini-(?:1\.|2\.0)/i;
+const RESPONSE_CACHE_TTL_MS = 10 * 60_000;
+const RESPONSE_CACHE_MAX_ENTRIES = 120;
+
+const responseCache = new Map();
+
+export function clearAssistantResponseCache() {
+  responseCache.clear();
+}
+
+function getCachedResponse(cacheKey) {
+  const entry = responseCache.get(cacheKey);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    responseCache.delete(cacheKey);
+    return null;
+  }
+  responseCache.delete(cacheKey);
+  responseCache.set(cacheKey, entry);
+  return structuredClone(entry.value);
+}
+
+function setCachedResponse(cacheKey, value) {
+  if (responseCache.has(cacheKey)) {
+    responseCache.delete(cacheKey);
+  }
+  while (responseCache.size >= RESPONSE_CACHE_MAX_ENTRIES) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    responseCache.delete(oldestKey);
+  }
+  responseCache.set(cacheKey, {
+    value: structuredClone(value),
+    expiresAt: Date.now() + RESPONSE_CACHE_TTL_MS,
+  });
+}
+
+function buildCatalogSignature(eligibleCatalog) {
+  return eligibleCatalog
+    .map((product) => `${product.id}:${product.price ?? ''}:${product.stockStatus || 'ask'}`)
+    .join('|');
+}
 
 export class AssistantServiceError extends Error {
   constructor(status, code, message) {
@@ -18,9 +71,49 @@ export function isGeminiConfigured(envConfig = {}) {
   return Boolean(typeof envConfig.GEMINI_API_KEY === 'string' && envConfig.GEMINI_API_KEY.trim().length >= 10);
 }
 
+function sanitizePrimaryModel(model) {
+  const candidate = typeof model === 'string' ? model.trim() : '';
+  if (!candidate || !MODEL_NAME_PATTERN.test(candidate) || RETIRED_MODEL_PATTERN.test(candidate)) {
+    return DEFAULT_GEMINI_MODEL;
+  }
+  return candidate;
+}
+
 export function getGeminiModel(envConfig = {}) {
-  const candidate = typeof envConfig.GEMINI_MODEL === 'string' ? envConfig.GEMINI_MODEL.trim() : '';
-  return candidate && MODEL_NAME_PATTERN.test(candidate) ? candidate : DEFAULT_GEMINI_MODEL;
+  return sanitizePrimaryModel(envConfig.GEMINI_MODEL);
+}
+
+export function resolveGeminiModelChain(model, envConfig = {}) {
+  const primary = sanitizePrimaryModel(model ?? envConfig?.GEMINI_MODEL);
+  const rawFallbacks = envConfig?.GEMINI_FALLBACK_MODELS || process.env.GEMINI_FALLBACK_MODELS;
+
+  let fallbackCandidates = DEFAULT_GEMINI_FALLBACK_MODELS;
+  if (typeof rawFallbacks === 'string' && rawFallbacks.trim()) {
+    const parsed = rawFallbacks
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item && MODEL_NAME_PATTERN.test(item) && !RETIRED_MODEL_PATTERN.test(item));
+    if (parsed.length > 0) {
+      fallbackCandidates = parsed;
+    }
+  } else if (Array.isArray(rawFallbacks) && rawFallbacks.length > 0) {
+    const parsed = rawFallbacks
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter((item) => item && MODEL_NAME_PATTERN.test(item) && !RETIRED_MODEL_PATTERN.test(item));
+    if (parsed.length > 0) {
+      fallbackCandidates = parsed;
+    }
+  }
+
+  const seen = new Set();
+  const chain = [];
+  for (const candidate of [primary, ...fallbackCandidates]) {
+    const key = candidate.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    chain.push(candidate);
+  }
+  return chain;
 }
 
 export function getGeminiDailyLimit(envConfig = {}) {
@@ -37,13 +130,79 @@ export function getArgentinaDateKey(date = new Date()) {
   return new Date(argentinaMs).toISOString().slice(0, 10);
 }
 
-function stripJsonCodeFences(rawText) {
-  const trimmed = String(rawText || '').trim();
-  if (!trimmed.startsWith('```')) return trimmed;
-  return trimmed
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```$/, '')
-    .trim();
+export function extractBalancedJsonObject(rawText) {
+  const text = String(rawText ?? '');
+  let searchFrom = 0;
+
+  while (searchFrom < text.length) {
+    const start = text.indexOf('{', searchFrom);
+    if (start === -1) break;
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let out = '';
+    let matchedEnd = -1;
+
+    for (let i = start; i < text.length; i += 1) {
+      const ch = text[i];
+      const code = ch.charCodeAt(0);
+
+      if (inString) {
+        if (escaped) {
+          out += ch;
+          escaped = false;
+        } else if (ch === '\\') {
+          out += ch;
+          escaped = true;
+        } else if (ch === '"') {
+          out += ch;
+          inString = false;
+        } else if (code < 0x20) {
+          if (ch === '\n') out += '\\n';
+          else if (ch === '\r') out += '\\r';
+          else if (ch === '\t') out += '\\t';
+          else if (ch === '\b') out += '\\b';
+          else if (ch === '\f') out += '\\f';
+          else out += `\\u${code.toString(16).padStart(4, '0')}`;
+        } else {
+          out += ch;
+        }
+      } else {
+        if (ch === '"') {
+          out += ch;
+          inString = true;
+        } else if (ch === '{') {
+          depth += 1;
+          out += ch;
+        } else if (ch === '}') {
+          depth -= 1;
+          out += ch;
+          if (depth === 0) {
+            matchedEnd = i;
+            break;
+          }
+        } else {
+          out += ch;
+        }
+      }
+    }
+
+    if (matchedEnd !== -1) {
+      try {
+        const parsed = JSON.parse(out);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch {
+        // Seguir buscando si el primer bloque entre llaves no era JSON válido (ej. prosa previa).
+      }
+    }
+
+    searchFrom = start + 1;
+  }
+
+  throw new SyntaxError('No balanced JSON object found in model output.');
 }
 
 function clampString(value, maxLength, fallback = '') {
@@ -90,32 +249,80 @@ function hydratePublicProduct(product) {
   };
 }
 
-function isGemini35OrNewer(modelName) {
-  return /^gemini-3\.[5-9]/i.test(String(modelName || '').trim());
+function shouldOmitTemperature(modelName) {
+  return /^gemini-3\.(?:[5-9]|\d{2})/i.test(String(modelName || '').trim());
+}
+
+function getThinkingConfigForModel(modelName) {
+  const normalized = String(modelName || '').trim().toLowerCase();
+  if (/^gemini-3\.[7-9]/.test(normalized)) {
+    return { thinkingLevel: 'LOW' };
+  }
+  if (/^gemini-3\.(?:1|5|6)/.test(normalized) || /^gemini-3-flash/.test(normalized)) {
+    return { thinkingLevel: 'MINIMAL' };
+  }
+  if (/^gemini-2\.5/.test(normalized)) {
+    return { thinkingBudget: 0 };
+  }
+  return null;
+}
+
+function buildGenerationConfig({
+  modelName,
+  responseSchema,
+  maxOutputTokens,
+  temperature,
+  stripOptionalConfig = false,
+}) {
+  const config = {
+    responseMimeType: 'application/json',
+    responseSchema,
+    maxOutputTokens,
+  };
+
+  let sentOptionalConfig = false;
+  if (!stripOptionalConfig) {
+    if (!shouldOmitTemperature(modelName) && typeof temperature === 'number') {
+      config.temperature = temperature;
+      sentOptionalConfig = true;
+    }
+    const thinkingConfig = getThinkingConfigForModel(modelName);
+    if (thinkingConfig) {
+      config.thinkingConfig = thinkingConfig;
+      sentOptionalConfig = true;
+    }
+  }
+
+  return { generationConfig: config, sentOptionalConfig };
 }
 
 export async function callGeminiJson({
   apiKey,
   model = DEFAULT_GEMINI_MODEL,
+  envConfig = {},
+  fallbackModels,
   systemInstruction,
   userText,
   image = null,
   responseSchema,
-  maxOutputTokens = 1024,
+  maxOutputTokens = 2048,
   temperature = 0.35,
-  retryDelayMs = 350,
+  retryDelayMs = 150,
+  totalTimeoutMs = 8_200,
   fetchImpl = globalThis.fetch,
 }) {
   if (!apiKey || typeof fetchImpl !== 'function') {
     throw new AssistantServiceError(503, 'ASSISTANT_UNAVAILABLE', 'El asistente no está disponible en este momento.');
   }
 
-  const safeModel = MODEL_NAME_PATTERN.test(String(model || '').trim())
-    ? String(model).trim()
-    : DEFAULT_GEMINI_MODEL;
+  const effectiveEnv = fallbackModels
+    ? { ...envConfig, GEMINI_FALLBACK_MODELS: Array.isArray(fallbackModels) ? fallbackModels.join(',') : fallbackModels }
+    : envConfig;
+  const modelChain = resolveGeminiModelChain(model, effectiveEnv);
 
+  const hasImagePart = Boolean(image?.contentType && image?.dataBase64);
   const parts = [{ text: String(userText || '') }];
-  if (image?.contentType && image?.dataBase64) {
+  if (hasImagePart) {
     parts.push({
       inlineData: {
         mimeType: image.contentType,
@@ -124,96 +331,137 @@ export async function callGeminiJson({
     });
   }
 
-  const generationConfig = {
-    responseMimeType: 'application/json',
-    responseSchema,
-    maxOutputTokens,
-    ...(!isGemini35OrNewer(safeModel) && typeof temperature === 'number' ? { temperature } : {}),
-  };
+  const transientRetryStatuses = new Set([502, 503, 504]);
+  const startedAt = Date.now();
+  let lastStatus = 502;
 
-  const requestBody = JSON.stringify({
-    systemInstruction: {
-      parts: [{ text: String(systemInstruction || '') }],
-    },
-    contents: [
-      {
-        role: 'user',
-        parts,
-      },
-    ],
-    generationConfig,
-  });
+  for (let modelIndex = 0; modelIndex < modelChain.length; modelIndex += 1) {
+    const currentModel = modelChain[modelIndex];
+    let usedTransientRetry = false;
+    let usedConfigHealRetry = false;
+    let stripOptionalConfig = false;
 
-  const retryableStatuses = new Set([500, 502, 503, 504]);
-  let response;
-
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      response = await fetchImpl(`${GEMINI_API_BASE}/${encodeURIComponent(safeModel)}:generateContent`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': String(apiKey).trim(),
-        },
-        body: requestBody,
-        signal: AbortSignal.timeout(22_000),
-      });
-    } catch (networkError) {
-      if (attempt === 0) {
-        if (retryDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-        continue;
+    while (true) {
+      const remainingMs = totalTimeoutMs - (Date.now() - startedAt);
+      if (remainingMs <= 150) {
+        modelIndex = modelChain.length;
+        break;
       }
-      console.error('Gemini API network error:', { model: safeModel, message: networkError?.message || 'network failure' });
-      throw new AssistantServiceError(502, 'ASSISTANT_ERROR', 'No pudimos conectar con el asistente botánico. Probá nuevamente en unos segundos.');
-    }
 
-    if (!response.ok && retryableStatuses.has(response.status) && attempt === 0) {
-      if (retryDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-      continue;
+      const attemptTimeoutMs = Math.max(200, Math.min(remainingMs, hasImagePart ? 6_200 : 4_800));
+      const { generationConfig, sentOptionalConfig } = buildGenerationConfig({
+        modelName: currentModel,
+        responseSchema,
+        maxOutputTokens,
+        temperature,
+        stripOptionalConfig,
+      });
+
+      const requestBody = JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: String(systemInstruction || '') }],
+        },
+        contents: [
+          {
+            role: 'user',
+            parts,
+          },
+        ],
+        generationConfig,
+      });
+
+      let response;
+      try {
+        response = await fetchImpl(`${GEMINI_API_BASE}/${encodeURIComponent(currentModel)}:generateContent`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': String(apiKey).trim(),
+          },
+          body: requestBody,
+          signal: AbortSignal.timeout(attemptTimeoutMs),
+        });
+      } catch (networkError) {
+        lastStatus = 502;
+        const remainingAfter = totalTimeoutMs - (Date.now() - startedAt);
+        if (modelIndex === 0 && !usedTransientRetry && remainingAfter > 3_000) {
+          usedTransientRetry = true;
+          if (retryDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+          continue;
+        }
+        console.error('Gemini API network error:', { model: currentModel, message: networkError?.message || 'network failure' });
+        break;
+      }
+
+      if (!response.ok) {
+        let detail = '';
+        try {
+          const errText = await response.text?.();
+          detail = String(errText || '').slice(0, 240);
+        } catch {
+          detail = '';
+        }
+        console.error('Gemini API upstream error:', { status: response.status, model: currentModel, detail });
+        lastStatus = response.status;
+
+        if (response.status === 401 || response.status === 403) {
+          throw new AssistantServiceError(503, 'ASSISTANT_UNAVAILABLE', 'El asistente botánico no está disponible temporalmente.');
+        }
+
+        if (response.status === 400 && sentOptionalConfig && !usedConfigHealRetry) {
+          usedConfigHealRetry = true;
+          stripOptionalConfig = true;
+          continue;
+        }
+
+        if (transientRetryStatuses.has(response.status) && modelIndex === 0 && !usedTransientRetry) {
+          const remainingAfter = totalTimeoutMs - (Date.now() - startedAt);
+          if (remainingAfter > 3_000) {
+            usedTransientRetry = true;
+            if (retryDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+            continue;
+          }
+        }
+
+        // Fail over immediately on 404, 429, 500, unresolved 400, or after primary retry.
+        break;
+      }
+
+      let payload;
+      try {
+        payload = await response.json();
+      } catch {
+        lastStatus = 502;
+        break;
+      }
+
+      const candidate = payload?.candidates?.[0];
+      const finishReason = candidate?.finishReason;
+      const candidateParts = candidate?.content?.parts;
+      const rawText = Array.isArray(candidateParts)
+        ? candidateParts.map((part) => (!part?.thought && typeof part?.text === 'string' ? part.text : '')).join('\n')
+        : '';
+
+      if (finishReason === 'MAX_TOKENS' || !rawText.trim()) {
+        console.error('Gemini API incomplete candidate:', { model: currentModel, finishReason: finishReason || 'EMPTY' });
+        lastStatus = 502;
+        break;
+      }
+
+      try {
+        return extractBalancedJsonObject(rawText);
+      } catch {
+        console.error('Gemini API invalid JSON output:', { model: currentModel, preview: rawText.slice(0, 160) });
+        lastStatus = 502;
+        break;
+      }
     }
-    break;
   }
 
-  if (!response.ok) {
-    let detail = '';
-    try {
-      const errText = await response.text?.();
-      detail = String(errText || '').slice(0, 240);
-    } catch {
-      detail = '';
-    }
-    console.error('Gemini API upstream error:', { status: response.status, model: safeModel, detail });
-
-    if (response.status === 429) {
-      throw new AssistantServiceError(429, 'ASSISTANT_BUSY', 'El asistente está recibiendo muchas consultas. Esperá un momento o escribinos por WhatsApp.');
-    }
-    if (response.status === 401 || response.status === 403) {
-      throw new AssistantServiceError(503, 'ASSISTANT_UNAVAILABLE', 'El asistente botánico no está disponible temporalmente.');
-    }
-    throw new AssistantServiceError(502, 'ASSISTANT_ERROR', 'No pudimos procesar la consulta botánica en este momento.');
+  if (lastStatus === 429) {
+    throw new AssistantServiceError(429, 'ASSISTANT_BUSY', 'El asistente está recibiendo muchas consultas. Esperá un momento o escribinos por WhatsApp.');
   }
-
-  let payload;
-  try {
-    payload = await response.json();
-  } catch {
-    throw new AssistantServiceError(502, 'ASSISTANT_ERROR', 'El asistente devolvió una respuesta inválida.');
-  }
-
-  const candidateParts = payload?.candidates?.[0]?.content?.parts;
-  const rawText = Array.isArray(candidateParts)
-    ? candidateParts.map((part) => (!part?.thought && typeof part?.text === 'string' ? part.text : '')).join('\n')
-    : '';
-
-  if (!rawText.trim()) {
-    throw new AssistantServiceError(502, 'ASSISTANT_ERROR', 'No recibimos una respuesta completa del asistente.');
-  }
-
-  try {
-    return JSON.parse(stripJsonCodeFences(rawText));
-  } catch {
-    throw new AssistantServiceError(502, 'ASSISTANT_ERROR', 'No pudimos interpretar la respuesta del asistente.');
-  }
+  throw new AssistantServiceError(502, 'ASSISTANT_ERROR', 'No pudimos procesar la consulta botánica en este momento.');
 }
 
 const CARE_RESPONSE_SCHEMA = {
@@ -233,6 +481,8 @@ const CARE_RESPONSE_SCHEMA = {
 export async function diagnoseCarnivorousPlant({
   apiKey,
   model,
+  envConfig = {},
+  fallbackModels,
   question,
   species = '',
   locationContext = '',
@@ -242,7 +492,26 @@ export async function diagnoseCarnivorousPlant({
 }) {
   const eligibleCatalog = (Array.isArray(catalogProducts) ? catalogProducts : [])
     .filter((product) => product && product.isActive !== false && product.stockStatus !== 'unavailable');
-  const eligibleMap = new Map(eligibleCatalog.map((product) => [product.id, product]));
+
+  const canUseCache = !image && fetchImpl === globalThis.fetch;
+  const effectiveEnv = fallbackModels
+    ? { ...envConfig, GEMINI_FALLBACK_MODELS: Array.isArray(fallbackModels) ? fallbackModels.join(',') : fallbackModels }
+    : envConfig;
+  const cacheKey = canUseCache
+    ? JSON.stringify([
+      'care',
+      resolveGeminiModelChain(model, effectiveEnv).join(','),
+      normalizeMatchToken(question),
+      normalizeMatchToken(species),
+      normalizeMatchToken(locationContext),
+      buildCatalogSignature(eligibleCatalog),
+    ])
+    : '';
+
+  if (canUseCache) {
+    const cached = getCachedResponse(cacheKey);
+    if (cached) return cached;
+  }
 
   const systemInstruction = [
     'Sos el Doctor de Carnívoras de Carnívoras Tucumán (San Miguel de Tucumán, Argentina).',
@@ -273,11 +542,13 @@ export async function diagnoseCarnivorousPlant({
   const raw = await callGeminiJson({
     apiKey,
     model,
+    envConfig,
+    fallbackModels,
     systemInstruction,
     userText,
     image,
     responseSchema: CARE_RESPONSE_SCHEMA,
-    maxOutputTokens: 1024,
+    maxOutputTokens: 2048,
     temperature: 0.35,
     fetchImpl,
   });
@@ -285,16 +556,15 @@ export async function diagnoseCarnivorousPlant({
   const severity = ['leve', 'atencion', 'urgente'].includes(raw?.severity) ? raw.severity : 'atencion';
   const recommendedProducts = [];
   const seenIds = new Set();
-  for (const id of Array.isArray(raw?.recommendedProductIds) ? raw.recommendedProductIds : []) {
-    if (seenIds.has(id)) continue;
-    const match = eligibleMap.get(id);
-    if (!match) continue;
-    seenIds.add(id);
+  for (const rawId of Array.isArray(raw?.recommendedProductIds) ? raw.recommendedProductIds : []) {
+    const match = resolveCatalogProductMatch(rawId, eligibleCatalog);
+    if (!match || seenIds.has(match.id)) continue;
+    seenIds.add(match.id);
     recommendedProducts.push(hydratePublicProduct(match));
     if (recommendedProducts.length >= 2) break;
   }
 
-  return {
+  const result = {
     severity,
     summary: clampString(raw?.summary, 420, 'Revisamos tu consulta según las pautas del vivero.'),
     possibleCauses: clampStringArray(raw?.possibleCauses, 4, 220),
@@ -306,7 +576,13 @@ export async function diagnoseCarnivorousPlant({
       'En Tucumán cuidá que el sol fuerte del mediodía en verano no caliente en exceso la bandeja ni el sustrato.',
     ),
     recommendedProducts,
+    mode: 'ai',
   };
+
+  if (canUseCache) {
+    setCachedResponse(cacheKey, result);
+  }
+  return result;
 }
 
 const RECOMMEND_RESPONSE_SCHEMA = {
@@ -333,6 +609,8 @@ const RECOMMEND_RESPONSE_SCHEMA = {
 export async function recommendCatalogProducts({
   apiKey,
   model,
+  envConfig = {},
+  fallbackModels,
   query,
   sunlight = '',
   experience = '',
@@ -348,10 +626,31 @@ export async function recommendCatalogProducts({
       intro: 'En este momento no tenemos ejemplares disponibles para recomendar automáticamente.',
       recommendations: [],
       generalTip: 'Escribinos por WhatsApp para consultar próximos ingresos del vivero.',
+      mode: 'ai',
     };
   }
 
-  const eligibleMap = new Map(eligibleCatalog.map((product) => [product.id, product]));
+  const canUseCache = fetchImpl === globalThis.fetch;
+  const effectiveEnv = fallbackModels
+    ? { ...envConfig, GEMINI_FALLBACK_MODELS: Array.isArray(fallbackModels) ? fallbackModels.join(',') : fallbackModels }
+    : envConfig;
+  const cacheKey = canUseCache
+    ? JSON.stringify([
+      'recommend',
+      resolveGeminiModelChain(model, effectiveEnv).join(','),
+      normalizeMatchToken(query),
+      normalizeMatchToken(sunlight),
+      normalizeMatchToken(experience),
+      Number.isFinite(Number(budgetMaxARS)) && Number(budgetMaxARS) > 0 && budgetMaxARS !== '' && budgetMaxARS !== null ? Number(budgetMaxARS) : '',
+      buildCatalogSignature(eligibleCatalog),
+    ])
+    : '';
+
+  if (canUseCache) {
+    const cached = getCachedResponse(cacheKey);
+    if (cached) return cached;
+  }
+
   const systemInstruction = [
     'Sos el asesor de compras de Carnívoras Tucumán (vivero en Tucumán, Argentina).',
     'Respondé en español argentino cercano (voseo) y recomendá únicamente productos que existan en el catálogo entregado.',
@@ -371,10 +670,12 @@ export async function recommendCatalogProducts({
   const raw = await callGeminiJson({
     apiKey,
     model,
+    envConfig,
+    fallbackModels,
     systemInstruction,
     userText,
     responseSchema: RECOMMEND_RESPONSE_SCHEMA,
-    maxOutputTokens: 1024,
+    maxOutputTokens: 2048,
     temperature: 0.35,
     fetchImpl,
   });
@@ -382,11 +683,11 @@ export async function recommendCatalogProducts({
   const recommendations = [];
   const seenIds = new Set();
   for (const entry of Array.isArray(raw?.recommendations) ? raw.recommendations : []) {
-    const productId = typeof entry?.productId === 'string' ? entry.productId.trim() : '';
-    if (!productId || seenIds.has(productId)) continue;
-    const match = eligibleMap.get(productId);
-    if (!match) continue;
-    seenIds.add(productId);
+    const rawId = typeof entry?.productId === 'string' ? entry.productId.trim() : '';
+    if (!rawId) continue;
+    const match = resolveCatalogProductMatch(rawId, eligibleCatalog);
+    if (!match || seenIds.has(match.id)) continue;
+    seenIds.add(match.id);
     recommendations.push({
       productId: match.id,
       reason: clampString(entry?.reason, 260, 'Se adapta bien a las condiciones que nos contaste.'),
@@ -396,7 +697,21 @@ export async function recommendCatalogProducts({
     if (recommendations.length >= 3) break;
   }
 
-  return {
+  if (recommendations.length === 0 && eligibleCatalog.length > 0) {
+    const localFallback = buildLocalCatalogRecommendations({
+      query,
+      sunlight,
+      experience,
+      budgetMaxARS,
+      catalogProducts: eligibleCatalog,
+    });
+    for (const item of localFallback.recommendations) {
+      recommendations.push(item);
+      if (recommendations.length >= 3) break;
+    }
+  }
+
+  const result = {
     intro: clampString(raw?.intro, 280, 'Estas opciones de nuestro catálogo se adaptan mejor a tu espacio:'),
     recommendations,
     generalTip: clampString(
@@ -404,7 +719,13 @@ export async function recommendCatalogProducts({
       260,
       'Usá siempre agua de lluvia o destilada y consultanos disponibilidad vigente al enviar tu pedido.',
     ),
+    mode: 'ai',
   };
+
+  if (canUseCache) {
+    setCachedResponse(cacheKey, result);
+  }
+  return result;
 }
 
 const ADMIN_COPY_RESPONSE_SCHEMA = {
@@ -422,6 +743,8 @@ const ADMIN_COPY_RESPONSE_SCHEMA = {
 export async function generateAdminCopy({
   apiKey,
   model,
+  envConfig = {},
+  fallbackModels,
   target = 'product',
   name = '',
   species = '',
@@ -460,11 +783,13 @@ export async function generateAdminCopy({
   const raw = await callGeminiJson({
     apiKey,
     model,
+    envConfig,
+    fallbackModels,
     systemInstruction,
     userText,
     image,
     responseSchema: ADMIN_COPY_RESPONSE_SCHEMA,
-    maxOutputTokens: 1024,
+    maxOutputTokens: 2048,
     temperature: 0.45,
     fetchImpl,
   });
@@ -475,5 +800,6 @@ export async function generateAdminCopy({
     altText: clampString(raw?.altText, 150, 'Planta carnívora cultivada en Carnívoras Tucumán.'),
     instagramCaption: clampString(raw?.instagramCaption, 700, ''),
     whatsappPitch: clampString(raw?.whatsappPitch, 400, ''),
+    mode: 'ai',
   };
 }

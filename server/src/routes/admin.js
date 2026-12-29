@@ -785,20 +785,28 @@ export function createAdminRouter({ auth = null, appEnv = env, fetchImpl = globa
     }
     dailyAdminQuotaState.count += 1;
 
-    const result = await generateAdminCopy({
-      apiKey: appEnv.GEMINI_API_KEY.trim(),
-      model: getGeminiModel(appEnv),
-      target: body.target,
-      name: body.name,
-      species: body.species,
-      category: body.category,
-      price: body.price,
-      note: body.note,
-      existingDescription: body.existingDescription,
-      image: resolvedImage,
-      fetchImpl,
-    });
-    return response.status(200).json({ data: result });
+    try {
+      const result = await generateAdminCopy({
+        apiKey: appEnv.GEMINI_API_KEY.trim(),
+        model: getGeminiModel(appEnv),
+        fallbackModels: appEnv.GEMINI_FALLBACK_MODELS,
+        target: body.target,
+        name: body.name,
+        species: body.species,
+        category: body.category,
+        price: body.price,
+        note: body.note,
+        existingDescription: body.existingDescription,
+        image: resolvedImage,
+        fetchImpl,
+      });
+      return response.status(200).json({ data: result });
+    } catch (error) {
+      if (((error?.status ?? 500) >= 500 || error?.status === 429 || error?.code === 'ASSISTANT_BUSY') && dailyAdminQuotaState.count > 0) {
+        dailyAdminQuotaState.count -= 1;
+      }
+      throw error;
+    }
   });
 
   return router;

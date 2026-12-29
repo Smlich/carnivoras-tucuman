@@ -1433,6 +1433,28 @@
 .care-doctor__badge--atencion { background: #fdf0c8; color: #5c4300; }
 .care-doctor__badge--urgente { background: #fde2e2; color: #7d1919; }
 
+.care-doctor__mode-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid rgba(21, 64, 43, .22);
+  border-radius: 999px;
+  background: #edf5e1;
+  color: #15402b;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.care-doctor__mode-badge--local {
+  border-color: rgba(84, 67, 36, .24);
+  background: #f4efe2;
+  color: #46371c;
+}
+
 .care-doctor__summary { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--ink); }
 
 .care-doctor__cols {

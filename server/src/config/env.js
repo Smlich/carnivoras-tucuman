@@ -51,6 +51,12 @@ const environmentSchema = z.object({
   USER_SESSION_SECRET: optionalText(z.string().min(32, 'USER_SESSION_SECRET debe tener al menos 32 caracteres.')),
   GEMINI_API_KEY: optionalText(z.string().min(10, 'GEMINI_API_KEY parece incompleta.')),
   GEMINI_MODEL: optionalText(z.string().regex(/^[a-z0-9][a-z0-9._-]{2,64}$/i, 'GEMINI_MODEL inválido.')),
+  GEMINI_FALLBACK_MODELS: optionalText(
+    z.string().regex(
+      /^[a-z0-9][a-z0-9._-]{2,64}(?:\s*,\s*[a-z0-9][a-z0-9._-]{2,64})*$/i,
+      'GEMINI_FALLBACK_MODELS inválido.',
+    ),
+  ),
   GEMINI_DAILY_LIMIT: z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
     z.coerce.number().int().min(1).max(10_000).optional(),

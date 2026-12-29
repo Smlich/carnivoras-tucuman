@@ -1233,4 +1233,244 @@ test('Netlify Blobs auto-sincroniza vivero-carnivoro, permite puntajes y respeta
   );
 });
 
+test('upstream 429 de Gemini reembolsa cuota diaria en care, recommend y admin copy, expone fallbackReady y reenvía GEMINI_FALLBACK_MODELS', async () => {
+  const unconfigured = setup(testEnv);
+  const unconfStatus = (await (await unconfigured.call('/api/assistant/status')).json()).data;
+  assert.equal(unconfStatus.enabled, false);
+  assert.equal(unconfStatus.fallbackReady, true);
+
+  const requestedModels = [];
+  let shouldRateLimit = true;
+  const mockFetch = async (targetUrl) => {
+    const match = /\/models\/([^:]+):generateContent/.exec(String(targetUrl));
+    if (match) requestedModels.push(decodeURIComponent(match[1]));
+    if (shouldRateLimit) {
+      return { ok: false, status: 429, text: async () => 'resource exhausted' };
+    }
+    const href = String(targetUrl);
+    if (href.includes('custom-fallback')) {
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{
+            content: {
+              parts: [{
+                text: JSON.stringify({
+                  severity: 'atencion',
+                  summary: 'Regá solo con agua destilada o de lluvia.',
+                  possibleCauses: ['Sales minerales'],
+                  steps: ['Cambiá el agua de la bandeja.'],
+                  avoid: ['No uses agua de canilla.'],
+                  tucumanTip: 'Evitá sol fuerte de siesta en verano.',
+                  recommendedProductIds: [],
+                  intro: 'Opciones recomendadas para empezar.',
+                  recommendations: [],
+                  generalTip: 'Siempre agua pura.',
+                  suggestedTitle: 'Venus atrapamoscas',
+                  description: 'Ejemplar sano del vivero.',
+                  altText: 'Planta carnívora Venus atrapamoscas.',
+                  instagramCaption: 'Disponible #CarnivorasTucuman',
+                  whatsappPitch: 'Escribinos para reservar.',
+                }),
+              }],
+            },
+          }],
+        }),
+      };
+    }
+    return { ok: false, status: 429, text: async () => 'primary rate limited' };
+  };
+
+  const aiEnv = {
+    ...testEnv,
+    GEMINI_API_KEY: 'AIzaSyTestKeyExample987654',
+    GEMINI_MODEL: 'gemini-3.5-flash-lite',
+    GEMINI_FALLBACK_MODELS: 'custom-fallback-model',
+    GEMINI_DAILY_LIMIT: '1',
+  };
+  const { call, store } = setup(aiEnv, { assistantMax: 10 }, mockFetch);
+
+  const statusData = (await (await call('/api/assistant/status')).json()).data;
+  assert.equal(statusData.enabled, true);
+  assert.equal(statusData.fallbackReady, true);
+
+  // 1. /api/assistant/care recibe 429 upstream -> reembolsa cuota pública
+  const busyCare = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Mi Venus tiene hojas negras' },
+  });
+  assert.equal(busyCare.status, 429);
+  assert.equal((await busyCare.json()).error.code, 'ASSISTANT_BUSY');
+  assert.ok(requestedModels.includes('gemini-3.5-flash-lite'));
+  assert.ok(requestedModels.includes('custom-fallback-model'));
+
+  // 2. /api/assistant/recommend recibe 429 upstream -> reembolsa cuota pública
+  const busyRec = await call('/api/assistant/recommend', {
+    method: 'POST',
+    body: { query: 'Quiero mi primera carnívora' },
+  });
+  assert.equal(busyRec.status, 429);
+  assert.equal((await busyRec.json()).error.code, 'ASSISTANT_BUSY');
+
+  const quotaAfter429 = Object.values(store.data.get('assistant-daily-quota')?.value || {})[0];
+  assert.equal(quotaAfter429.public, 0);
+
+  // 3. Una vez que el fallback responde 200, la consulta entra y consume 1 unidad
+  shouldRateLimit = false;
+  const okCareAfterRefund = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Mi Venus tiene hojas negras' },
+  });
+  assert.equal(okCareAfterRefund.status, 200);
+  const quotaAfterSuccess = Object.values(store.data.get('assistant-daily-quota')?.value || {})[0];
+  assert.equal(quotaAfterSuccess.public, 1);
+
+  // 4. /api/admin/assistant/copy con 429 upstream reembolsa cuota admin
+  shouldRateLimit = true;
+  const busyAdminCopy = await call('/api/admin/assistant/copy', {
+    method: 'POST',
+    body: { target: 'product', name: 'Venus' },
+    headers: adminHeaders(),
+  });
+  assert.equal(busyAdminCopy.status, 429);
+  assert.equal((await busyAdminCopy.json()).error.code, 'ASSISTANT_BUSY');
+  const quotaAfterAdmin429 = Object.values(store.data.get('assistant-daily-quota')?.value || {})[0];
+  assert.equal(quotaAfterAdmin429.admin, 0);
+});
+
+test('isSameOriginRequest acepta x-forwarded-host y host coincidentes y rechaza orígenes externos', async () => {
+  const aiEnv = { ...testEnv, GEMINI_API_KEY: 'AIzaSyTestKeyExample987654' };
+  const mockFetch = async () => ({
+    ok: true,
+    json: async () => ({
+      candidates: [{
+        content: {
+          parts: [{
+            text: JSON.stringify({
+              severity: 'leve',
+              summary: 'Todo bien.',
+              possibleCauses: ['Ciclo normal'],
+              steps: ['Seguí con agua pura.'],
+              avoid: ['No uses abonos.'],
+              tucumanTip: 'Buena luz de mañana.',
+              recommendedProductIds: [],
+            }),
+          }],
+        },
+      }],
+    }),
+  });
+  const { call } = setup(aiEnv, {}, mockFetch);
+
+  const viaForwardedHost = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Consulta por dominio propio' },
+    headers: {
+      origin: 'https://carnivorastucuman.com.ar',
+      'x-forwarded-host': 'carnivorastucuman.com.ar, edge.netlify.app',
+      'x-forwarded-proto': 'https, http',
+    },
+  });
+  assert.equal(viaForwardedHost.status, 200);
+
+  const viaHostHeader = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Consulta por host header' },
+    headers: {
+      origin: 'https://www.carnivorastucuman.com.ar',
+      host: 'www.carnivorastucuman.com.ar',
+    },
+  });
+  assert.equal(viaHostHeader.status, 200);
+
+  const viaHttpProto = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Consulta por proto http' },
+    headers: {
+      origin: 'http://localhost:8888',
+      'x-forwarded-host': 'localhost:8888',
+      'x-forwarded-proto': 'http',
+    },
+  });
+  assert.equal(viaHttpProto.status, 200);
+
+  const wrongProto = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Proto distinto' },
+    headers: {
+      origin: 'https://localhost:8888',
+      'x-forwarded-host': 'localhost:8888',
+      'x-forwarded-proto': 'http',
+    },
+  });
+  assert.equal(wrongProto.status, 403);
+  assert.equal((await wrongProto.json()).error.code, 'FORBIDDEN_ORIGIN');
+
+  const malformedHost = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Host malformado' },
+    headers: {
+      origin: 'https://otro.example',
+      'x-forwarded-host': 'otro.example/path',
+      'x-forwarded-proto': 'https',
+    },
+  });
+  assert.equal(malformedHost.status, 403);
+
+  const foreignOrigin = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Origen externo' },
+    headers: {
+      origin: 'https://otro.example',
+      'x-forwarded-host': 'carnivorastucuman.com.ar',
+      'x-forwarded-proto': 'https',
+    },
+  });
+  assert.equal(foreignOrigin.status, 403);
+  assert.equal((await foreignOrigin.json()).error.code, 'FORBIDDEN_ORIGIN');
+});
+
+test('límite por defecto de asistente en Netlify permite más de 8 consultas (24 por ventana)', async () => {
+  const aiEnv = { ...testEnv, GEMINI_API_KEY: 'AIzaSyTestKeyExample987654' };
+  const mockFetch = async () => ({
+    ok: true,
+    json: async () => ({
+      candidates: [{
+        content: {
+          parts: [{
+            text: JSON.stringify({
+              severity: 'leve',
+              summary: 'Ok.',
+              possibleCauses: ['Ciclo normal'],
+              steps: ['Agua de lluvia.'],
+              avoid: ['No uses abono.'],
+              tucumanTip: 'Sol de mañana.',
+              recommendedProductIds: [],
+            }),
+          }],
+        },
+      }],
+    }),
+  });
+  const { call } = setup(aiEnv, {}, mockFetch);
+  const headers = { 'x-nf-client-connection-ip': '190.10.99.5' };
+
+  for (let i = 0; i < 24; i += 1) {
+    const res = await call('/api/assistant/care', {
+      method: 'POST',
+      body: { question: `Consulta CGNAT ${i}` },
+      headers,
+    });
+    assert.equal(res.status, 200, `Request ${i + 1} should succeed`);
+  }
+
+  const limited = await call('/api/assistant/care', {
+    method: 'POST',
+    body: { question: 'Consulta CGNAT 25' },
+    headers,
+  });
+  assert.equal(limited.status, 429);
+  assert.equal((await limited.json()).error.code, 'RATE_LIMIT_EXCEEDED');
+});
+
 

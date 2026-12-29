@@ -474,15 +474,18 @@ class CdpClient {
   }
 
   async waitAnimationFrames(count = 2) {
-    await this.evalJS(`new Promise((resolve) => {
-      let remaining = ${Math.max(1, count)};
-      function step() {
-        remaining -= 1;
-        if (remaining <= 0) resolve(true);
-        else requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    })`);
+    await this.evalJS(`Promise.race([
+      new Promise((resolve) => {
+        let remaining = ${Math.max(1, count)};
+        function step() {
+          remaining -= 1;
+          if (remaining <= 0) resolve(true);
+          else requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }),
+      new Promise((resolve) => setTimeout(() => resolve(true), 120)),
+    ])`);
   }
 
   async setViewport(vp) {
@@ -668,6 +671,9 @@ async function launchHeadlessBrowser(browserExe, userDataDir) {
   const args = [
     '--headless=new',
     '--disable-gpu',
+    '--disable-background-timer-throttling',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding',
     '--no-first-run',
     '--no-default-browser-check',
     '--window-size=1280,800',
@@ -1212,6 +1218,7 @@ async function runInteractiveFlows({ cdp, origin, debugPort, mainWsUrl, siteStor
       assert.equal(persistedOrders[0].deliveryMethod, chosenDelivery);
 
       await closeExtraTargets(debugPort, mainWsUrl);
+      await cdp.send('Page.bringToFront').catch(() => {});
 
       // Close CartDrawer & verify floating-cart-bar bottom clearance at scroll bottom
       await cdp.clickSelector('.cart-drawer button[aria-label="Cerrar pedido"]');
@@ -1224,7 +1231,7 @@ async function runInteractiveFlows({ cdp, origin, debugPort, mainWsUrl, siteStor
       );
 
       // Clear cart cleanly for subsequent tests
-      await cdp.clickSelector('.floating-cart-bar__cta');
+      await cdp.clickSelector('.floating-cart-bar__edit');
       await cdp.waitFor(`Boolean(document.querySelector('.cart-drawer .clear-cart'))`, 5000, 'clear-cart button');
       await cdp.clickSelector('.cart-drawer .clear-cart');
       await cdp.clickSelector('.cart-drawer button[aria-label="Cerrar pedido"]');
@@ -1240,6 +1247,7 @@ async function runInteractiveFlows({ cdp, origin, debugPort, mainWsUrl, siteStor
 async function runAdminVerification({ cdp, origin, adminMatrix, failures, assertZeroErrors }) {
   logStep('Verifying Admin Login & Dashboard Tabs across all 7 viewports (320px-1440px)');
 
+  await cdp.send('Page.bringToFront').catch(() => {});
   await cdp.setViewport(VIEWPORTS[5]); // 1280px for clean login
   await cdp.navigateAndReady(`${origin}/admin.html`, { isAdmin: true });
 

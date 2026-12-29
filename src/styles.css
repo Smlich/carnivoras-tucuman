@@ -4597,7 +4597,44 @@ h2 em {
   border-top: 1px solid rgba(5, 22, 16, .12);
 }
 
-.catalog-ai-intro { margin: 0; font-weight: 600; color: var(--bog-abyss); }
+.catalog-ai-results__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.catalog-ai-intro {
+  margin: 0;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--bog-abyss);
+  overflow-wrap: break-word;
+}
+
+.catalog-ai-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid rgba(21, 64, 43, .22);
+  border-radius: 999px;
+  background: #edf5e1;
+  color: #15402b;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.catalog-ai-mode-badge--local {
+  border-color: rgba(84, 67, 36, .24);
+  background: #f4efe2;
+  color: #46371c;
+}
 
 .catalog-ai-grid {
   display: grid;

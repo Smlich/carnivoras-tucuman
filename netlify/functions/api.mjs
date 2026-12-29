@@ -143,6 +143,7 @@ function getAdminEnvConfig(readEnv = readRuntimeEnv) {
     BETTER_AUTH_SECRET: readEnv('BETTER_AUTH_SECRET') || '',
     GEMINI_API_KEY: readEnv('GEMINI_API_KEY') || '',
     GEMINI_MODEL: readEnv('GEMINI_MODEL') || '',
+    GEMINI_FALLBACK_MODELS: readEnv('GEMINI_FALLBACK_MODELS') || '',
     GEMINI_DAILY_LIMIT: readEnv('GEMINI_DAILY_LIMIT') || '',
   };
 }
@@ -354,11 +355,31 @@ async function recordVisit(store, { request, envConfig, accountOverride, https }
 function isSameOriginRequest(request, url) {
   const originHeader = request.headers.get('origin');
   if (!originHeader) return true;
+  let requestOrigin;
   try {
-    return new URL(originHeader).origin === url.origin;
+    requestOrigin = new URL(originHeader).origin;
   } catch {
     return false;
   }
+
+  const allowedOrigins = new Set([url.origin]);
+  const forwardedProtoRaw = (request.headers.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
+  const protocol = forwardedProtoRaw === 'http' || forwardedProtoRaw === 'https'
+    ? `${forwardedProtoRaw}:`
+    : url.protocol;
+  const hostPattern = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
+
+  for (const headerName of ['x-forwarded-host', 'host']) {
+    const rawHost = (request.headers.get(headerName) || '').split(',')[0].trim();
+    if (!rawHost || !hostPattern.test(rawHost)) continue;
+    try {
+      allowedOrigins.add(new URL(`${protocol}//${rawHost}`).origin);
+    } catch {
+      // Ignore malformed host header values.
+    }
+  }
+
+  return allowedOrigins.has(requestOrigin);
 }
 
 function isHttpsRequest(request, url) {
@@ -647,7 +668,7 @@ export function createApiHandler({
   });
   const checkAssistantLimit = createMemoryLimiter({
     windowMs: rateLimits.assistantWindowMs ?? 10 * 60_000,
-    max: rateLimits.assistantMax ?? 8,
+    max: rateLimits.assistantMax ?? 24,
   });
   const checkScoresLimit = createMemoryLimiter({
     windowMs: rateLimits.scoresWindowMs ?? 5 * 60_000,
@@ -1283,6 +1304,7 @@ export function createApiHandler({
         return jsonResponse({
           data: {
             enabled: isGeminiConfigured(envConfig),
+            fallbackReady: true,
           },
         });
       }
@@ -1319,7 +1341,7 @@ export function createApiHandler({
         }
 
         const dailyLimit = getGeminiDailyLimit(envConfig);
-        const perIpLimit = rateLimits.assistantDailyPerIp ?? (dailyLimit <= 20 ? dailyLimit : Math.min(dailyLimit, 25));
+        const perIpLimit = rateLimits.assistantDailyPerIp ?? (dailyLimit <= 20 ? dailyLimit : Math.min(dailyLimit, 60));
         const ipHash = hashClientIp(getClientIp(request), envConfig.ADMIN_SESSION_SECRET || envConfig.USER_SESSION_SECRET || 'ct-assistant-ip');
         const quota = await consumeDailyQuota(store, 'public', dailyLimit, { ipHash, perIpLimit });
         if (!quota.allowed) {
@@ -1335,6 +1357,7 @@ export function createApiHandler({
           const result = await diagnoseCarnivorousPlant({
             apiKey: envConfig.GEMINI_API_KEY.trim(),
             model: getGeminiModel(envConfig),
+            fallbackModels: envConfig.GEMINI_FALLBACK_MODELS,
             question: input.question,
             species: input.species,
             locationContext: input.locationContext,
@@ -1344,7 +1367,7 @@ export function createApiHandler({
           });
           return jsonResponse({ data: result });
         } catch (assistantError) {
-          if ((assistantError?.status ?? 500) >= 500) {
+          if ((assistantError?.status ?? 500) >= 500 || assistantError?.status === 429 || assistantError?.code === 'ASSISTANT_BUSY') {
             await refundDailyQuota(store, 'public', { ipHash }).catch(() => {});
           }
           throw assistantError;
@@ -1374,7 +1397,7 @@ export function createApiHandler({
 
         const input = catalogRecommendRequestSchema.parse(await parseJsonBody(request));
         const dailyLimit = getGeminiDailyLimit(envConfig);
-        const perIpLimit = rateLimits.assistantDailyPerIp ?? (dailyLimit <= 20 ? dailyLimit : Math.min(dailyLimit, 25));
+        const perIpLimit = rateLimits.assistantDailyPerIp ?? (dailyLimit <= 20 ? dailyLimit : Math.min(dailyLimit, 60));
         const ipHash = hashClientIp(getClientIp(request), envConfig.ADMIN_SESSION_SECRET || envConfig.USER_SESSION_SECRET || 'ct-assistant-ip');
         const quota = await consumeDailyQuota(store, 'public', dailyLimit, { ipHash, perIpLimit });
         if (!quota.allowed) {
@@ -1390,6 +1413,7 @@ export function createApiHandler({
           const result = await recommendCatalogProducts({
             apiKey: envConfig.GEMINI_API_KEY.trim(),
             model: getGeminiModel(envConfig),
+            fallbackModels: envConfig.GEMINI_FALLBACK_MODELS,
             query: input.query,
             sunlight: input.sunlight,
             experience: input.experience,
@@ -1399,7 +1423,7 @@ export function createApiHandler({
           });
           return jsonResponse({ data: result });
         } catch (assistantError) {
-          if ((assistantError?.status ?? 500) >= 500) {
+          if ((assistantError?.status ?? 500) >= 500 || assistantError?.status === 429 || assistantError?.code === 'ASSISTANT_BUSY') {
             await refundDailyQuota(store, 'public', { ipHash }).catch(() => {});
           }
           throw assistantError;
@@ -2051,6 +2075,7 @@ export function createApiHandler({
             const result = await generateAdminCopy({
               apiKey: envConfig.GEMINI_API_KEY.trim(),
               model: getGeminiModel(envConfig),
+              fallbackModels: envConfig.GEMINI_FALLBACK_MODELS,
               target: body.target,
               name: body.name,
               species: body.species,
@@ -2063,7 +2088,7 @@ export function createApiHandler({
             });
             return jsonResponse({ data: result });
           } catch (assistantError) {
-            if ((assistantError?.status ?? 500) >= 500) {
+            if ((assistantError?.status ?? 500) >= 500 || assistantError?.status === 429 || assistantError?.code === 'ASSISTANT_BUSY') {
               await refundDailyQuota(store, 'admin').catch(() => {});
             }
             throw assistantError;

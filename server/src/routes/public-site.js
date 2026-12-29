@@ -286,6 +286,7 @@ export function createPublicSiteRouter({
     return response.status(200).json({
       data: {
         enabled: isGeminiConfigured(appEnv),
+        fallbackReady: true,
       },
     });
   });
@@ -325,6 +326,7 @@ export function createPublicSiteRouter({
       const result = await diagnoseCarnivorousPlant({
         apiKey: appEnv.GEMINI_API_KEY.trim(),
         model: getGeminiModel(appEnv),
+        fallbackModels: appEnv.GEMINI_FALLBACK_MODELS,
         question: input.question,
         species: input.species,
         locationContext: input.locationContext,
@@ -334,7 +336,7 @@ export function createPublicSiteRouter({
       });
       return response.status(200).json({ data: result });
     } catch (error) {
-      if ((error?.status ?? 500) >= 500 && dailyQuotaState.count > 0) {
+      if (((error?.status ?? 500) >= 500 || error?.status === 429 || error?.code === 'ASSISTANT_BUSY') && dailyQuotaState.count > 0) {
         dailyQuotaState.count -= 1;
       }
       throw error;
@@ -366,6 +368,7 @@ export function createPublicSiteRouter({
       const result = await recommendCatalogProducts({
         apiKey: appEnv.GEMINI_API_KEY.trim(),
         model: getGeminiModel(appEnv),
+        fallbackModels: appEnv.GEMINI_FALLBACK_MODELS,
         query: input.query,
         sunlight: input.sunlight,
         experience: input.experience,
@@ -375,7 +378,7 @@ export function createPublicSiteRouter({
       });
       return response.status(200).json({ data: result });
     } catch (error) {
-      if ((error?.status ?? 500) >= 500 && dailyQuotaState.count > 0) {
+      if (((error?.status ?? 500) >= 500 || error?.status === 429 || error?.code === 'ASSISTANT_BUSY') && dailyQuotaState.count > 0) {
         dailyQuotaState.count -= 1;
       }
       throw error;

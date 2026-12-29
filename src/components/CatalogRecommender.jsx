@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { askCatalogRecommender, fetchAssistantStatus } from '../services/assistant-api';
 import { formatPrice } from '../utils/format-price';
@@ -23,6 +23,7 @@ export default function CatalogRecommender({ products = [], onAdd }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState(null);
   const [addedIds, setAddedIds] = useState(() => new Set());
+  const abortControllerRef = useRef(null);
 
   useEffect(() => {
     if (typeof siteAssistantEnabled === 'boolean') {
@@ -40,12 +41,21 @@ export default function CatalogRecommender({ products = [], onAdd }) {
     };
   }, [isLoaded, siteAssistantEnabled]);
 
+  useEffect(() => () => {
+    abortControllerRef.current?.abort();
+  }, []);
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (query.trim().length < 4) {
       setErrorMessage('Contanos un poco cómo es tu lugar o qué buscás (ej. sol, interior, regalo).');
       return;
     }
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setIsLoading(true);
     setErrorMessage('');
     try {
@@ -54,12 +64,20 @@ export default function CatalogRecommender({ products = [], onAdd }) {
         sunlight,
         experience,
         budgetMaxARS,
+        catalogProducts: products,
+        preferLocal: assistantEnabled === false,
+        signal: controller.signal,
       });
+      if (abortControllerRef.current !== controller || controller.signal.aborted) return;
       setResult(data);
     } catch (error) {
+      if (error?.name === 'AbortError' || controller.signal.aborted) return;
       setErrorMessage(error.message || 'No pudimos armar la recomendación ahora.');
     } finally {
-      setIsLoading(false);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+        setIsLoading(false);
+      }
     }
   }
 
@@ -77,6 +95,7 @@ export default function CatalogRecommender({ products = [], onAdd }) {
   );
 
   const catalogCopy = settings.pages?.catalogo || {};
+  const isLocalResult = result?.mode === 'local-guide';
 
   return (
     <section className="catalog-ai-section" id="asesor-catalogo" aria-labelledby="recommender-title">
@@ -108,72 +127,74 @@ export default function CatalogRecommender({ products = [], onAdd }) {
             ))}
           </div>
 
-          {assistantEnabled === false ? (
+          {assistantEnabled === false && (
             <div className="catalog-ai-fallback" role="status">
-              <p>Nuestro asesor interactivo está descansando un momento, pero te ayudamos al instante por WhatsApp según la luz de tu casa.</p>
-              <a className="button button--dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                Pedir recomendación por WhatsApp <span aria-hidden="true">↗</span>
+              <p>El asesor automático del catálogo está activo las 24 hs con stock de hoy. Si preferís charla directa, te ayudamos también por WhatsApp.</p>
+              <a className="button button--light" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                Consultar por WhatsApp <span aria-hidden="true">↗</span>
               </a>
             </div>
-          ) : (
-            <form className="catalog-ai-form" onSubmit={handleSubmit}>
-              <label className="catalog-ai-field catalog-ai-field--wide">
-                <span>¿Cómo es tu lugar o qué buscás?</span>
+          )}
+
+          <form className="catalog-ai-form" onSubmit={handleSubmit}>
+            <label className="catalog-ai-field catalog-ai-field--wide">
+              <span>¿Cómo es tu lugar o qué buscás?</span>
+              <input
+                type="text"
+                maxLength={500}
+                required
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                disabled={isLoading}
+                placeholder="Ej. Tengo balcón con sol de mañana en San Miguel y es mi primera planta"
+              />
+            </label>
+
+            <div className="catalog-ai-row">
+              <label className="catalog-ai-field">
+                <span>Luz disponible (opcional)</span>
+                <select value={sunlight} onChange={(e) => setSunlight(e.target.value)} disabled={isLoading}>
+                  <option value="">Indistinto / Contame vos</option>
+                  <option value="sol-directo">Sol directo (4+ horas)</option>
+                  <option value="sol-parcial">Sol suave o parcial (2–4 hs)</option>
+                  <option value="luz-brillante-sin-sol">Luz brillante sin sol directo</option>
+                  <option value="interior-luminoso">Ventana interior muy luminosa</option>
+                </select>
+              </label>
+
+              <label className="catalog-ai-field">
+                <span>Experiencia</span>
+                <select value={experience} onChange={(e) => setExperience(e.target.value)} disabled={isLoading}>
+                  <option value="">Cualquiera</option>
+                  <option value="principiante">Primera carnívora</option>
+                  <option value="intermedio">Ya tuve alguna</option>
+                  <option value="coleccionista">Busco cultivares</option>
+                </select>
+              </label>
+
+              <label className="catalog-ai-field">
+                <span>Tope ARS (opcional)</span>
                 <input
-                  type="text"
-                  maxLength={500}
-                  required
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Ej. Tengo balcón con sol de mañana en San Miguel y es mi primera planta"
+                  type="number"
+                  min="0"
+                  step="500"
+                  value={budgetMaxARS}
+                  onChange={(e) => setBudgetMaxARS(e.target.value)}
+                  disabled={isLoading}
+                  placeholder="Ej. 15000"
                 />
               </label>
 
-              <div className="catalog-ai-row">
-                <label className="catalog-ai-field">
-                  <span>Luz disponible (opcional)</span>
-                  <select value={sunlight} onChange={(e) => setSunlight(e.target.value)}>
-                    <option value="">Indistinto / Contame vos</option>
-                    <option value="sol-directo">Sol directo (4+ horas)</option>
-                    <option value="sol-parcial">Sol suave o parcial (2–4 hs)</option>
-                    <option value="luz-brillante-sin-sol">Luz brillante sin sol directo</option>
-                    <option value="interior-luminoso">Ventana interior muy luminosa</option>
-                  </select>
-                </label>
-
-                <label className="catalog-ai-field">
-                  <span>Experiencia</span>
-                  <select value={experience} onChange={(e) => setExperience(e.target.value)}>
-                    <option value="">Cualquiera</option>
-                    <option value="principiante">Primera carnívora</option>
-                    <option value="intermedio">Ya tuve alguna</option>
-                    <option value="coleccionista">Busco cultivares</option>
-                  </select>
-                </label>
-
-                <label className="catalog-ai-field">
-                  <span>Tope ARS (opcional)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="500"
-                    value={budgetMaxARS}
-                    onChange={(e) => setBudgetMaxARS(e.target.value)}
-                    placeholder="Ej. 15000"
-                  />
-                </label>
-
-                <button
-                  type="submit"
-                  className="button button--dark catalog-ai-submit"
-                  disabled={isLoading}
-                  aria-busy={isLoading}
-                >
-                  {isLoading ? 'Buscando…' : 'Recomendar plantas'}
-                </button>
-              </div>
-            </form>
-          )}
+              <button
+                type="submit"
+                className="button button--dark catalog-ai-submit"
+                disabled={isLoading}
+                aria-busy={isLoading}
+              >
+                {isLoading ? 'Buscando…' : 'Recomendar plantas'}
+              </button>
+            </div>
+          </form>
 
           {errorMessage && (
             <div className="catalog-ai-error" role="alert">
@@ -184,12 +205,25 @@ export default function CatalogRecommender({ products = [], onAdd }) {
 
           {result && (
             <div className="catalog-ai-results" aria-live="polite">
-              <p className="catalog-ai-intro">{result.intro}</p>
+              <div className="catalog-ai-results__head">
+                <p className="catalog-ai-intro">{result.intro}</p>
+                <span
+                  className={
+                    'catalog-ai-mode-badge' +
+                    (isLocalResult ? ' catalog-ai-mode-badge--local' : '')
+                  }
+                >
+                  {isLocalResult
+                    ? 'Asesor automático del catálogo · Respuesta inmediata'
+                    : 'Selección IA · Stock de hoy'}
+                </span>
+              </div>
 
               {result.recommendations?.length > 0 ? (
                 <div className="catalog-ai-grid">
                   {result.recommendations.map((rec) => {
                     const liveProduct = products.find((p) => p.id === rec.productId) || rec.product;
+                    if (!liveProduct) return null;
                     const isAdded = addedIds.has(liveProduct.id);
                     return (
                       <article key={liveProduct.id} className="catalog-ai-rec">

@@ -4,6 +4,7 @@ import {
   generateAdminAssistantCopy,
 } from '../../services/admin-api';
 import { compressImageForAssistant } from '../../services/assistant-api';
+import { buildLocalAdminCopy } from '../../utils/botanical-assistant-fallback';
 
 async function prepareImageForCopilot({ imageUrl, uploadedFile }) {
   if (imageUrl && imageUrl.startsWith('/api/media/')) {
@@ -34,6 +35,7 @@ export default function AdminAiCopilot({ target = 'product', context = {}, image
   const [isGenerating, setIsGenerating] = useState(false);
   const [suggestion, setSuggestion] = useState(null);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [copiedKey, setCopiedKey] = useState('');
 
   useEffect(() => {
@@ -42,15 +44,34 @@ export default function AdminAiCopilot({ target = 'product', context = {}, image
       .then((status) => {
         if (active) setAiStatus(status);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setAiStatus({ enabled: false });
+      });
     return () => {
       active = false;
     };
   }, []);
 
+  function handleGenerateLocalDraft() {
+    const result = buildLocalAdminCopy({
+      target,
+      name: context.name || '',
+      species: context.species || '',
+      category: context.category || '',
+      price: context.price,
+      note: context.note || '',
+      existingDescription: context.existingDescription || '',
+    });
+    setSuggestion(result);
+    setError('');
+    setNotice('Borrador base del vivero generado y aplicado al formulario.');
+    onApply?.(result);
+  }
+
   async function handleGenerate() {
     setIsGenerating(true);
     setError('');
+    setNotice('');
     try {
       const imagePayload = await prepareImageForCopilot({ imageUrl, uploadedFile });
       const data = await generateAdminAssistantCopy({
@@ -83,6 +104,7 @@ export default function AdminAiCopilot({ target = 'product', context = {}, image
   }
 
   const enabled = aiStatus ? Boolean(aiStatus.enabled) : true;
+  const showFallbackInHead = aiStatus && !enabled;
 
   return (
     <div className="admin-ai-box">
@@ -92,22 +114,49 @@ export default function AdminAiCopilot({ target = 'product', context = {}, image
           {aiStatus?.enabled ? (
             <small>{aiStatus.model} · {aiStatus.adminUsedToday ?? 0}/{aiStatus.adminDailyLimit ?? 80} usos admin hoy</small>
           ) : aiStatus ? (
-            <small>Configurá <code>GEMINI_API_KEY</code> en Netlify para activar sugerencias automáticas.</small>
+            <small>IA en la nube no disponible ahora. Podés aplicar un borrador base del vivero al instante.</small>
           ) : (
             <small>Comprobando disponibilidad…</small>
           )}
         </div>
-        <button
-          type="button"
-          className="admin-btn-secondary"
-          onClick={handleGenerate}
-          disabled={isGenerating || !enabled}
-        >
-          {isGenerating ? 'Analizando foto y datos…' : '✨ Sugerir descripción, alt y redes con IA'}
-        </button>
+        {showFallbackInHead ? (
+          <button
+            type="button"
+            className="admin-btn-secondary"
+            onClick={handleGenerateLocalDraft}
+          >
+            Generar borrador base del vivero
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="admin-btn-secondary"
+            onClick={handleGenerate}
+            disabled={isGenerating}
+          >
+            {isGenerating ? 'Analizando foto y datos…' : '✨ Sugerir descripción, alt y redes con IA'}
+          </button>
+        )}
       </div>
 
-      {error && <p className="admin-ai-box__error" role="alert">{error}</p>}
+      {error && (
+        <div className="admin-ai-box__actions" role="alert">
+          <p className="admin-ai-box__error">{error}</p>
+          <button
+            type="button"
+            className="admin-btn-secondary"
+            onClick={handleGenerateLocalDraft}
+          >
+            Generar borrador base del vivero
+          </button>
+        </div>
+      )}
+
+      {notice && (
+        <p className="admin-alert admin-alert--success" role="status">
+          {notice}
+        </p>
+      )}
 
       {suggestion && (
         <div className="admin-ai-box__result">
@@ -137,7 +186,10 @@ export default function AdminAiCopilot({ target = 'product', context = {}, image
             <button
               type="button"
               className="admin-btn-secondary"
-              onClick={() => setSuggestion(null)}
+              onClick={() => {
+                setSuggestion(null);
+                setNotice('');
+              }}
             >
               Descartar
             </button>
