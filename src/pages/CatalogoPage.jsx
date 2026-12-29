@@ -1,4 +1,6 @@
+import { Fragment } from 'react';
 import CatalogRecommender from '../components/CatalogRecommender';
+import ConnectedNextSteps from '../components/ConnectedNextSteps';
 import HolidayGiftBanner from '../components/HolidayGiftBanner';
 import HowToBuySection from '../components/HowToBuySection';
 import PageBanner from '../components/PageBanner';
@@ -32,27 +34,29 @@ function CatalogoPageContent({ products, cartQuantities, onAdd, onQuantityChange
         <div className="page-shell catalog-species-strip__inner">
           <span className="catalog-species-strip__label">Fichas por especie:</span>
           <div className="catalog-species-strip__links">
-            {SPECIES_SEO_PAGES.map((species) => (
-              <a key={species.slug} className="catalog-species-pill" href={`/${species.slug}.html`}>
-                {species.shortName}
-              </a>
+            {SPECIES_SEO_PAGES.map((species, idx) => (
+              <Fragment key={species.slug}>
+                {idx > 0 ? ' ' : null}
+                <a className="catalog-species-pill" href={`/${species.slug}.html`}>
+                  {species.shortName}
+                </a>
+              </Fragment>
             ))}
           </div>
-          {settings.sections?.showCatalogRecommender !== false && (
-            <a className="catalog-species-strip__jump" href="#asesor-catalogo">
-              ¿No sabés cuál elegir? Ir al asesor ↓
+          <div className="catalog-species-strip__tools">
+            {settings.sections?.showCatalogRecommender !== false && (
+              <>
+                <a className="catalog-species-strip__jump" href="#asesor-catalogo">
+                  Elegir según mi luz (Asesor IA) ↓
+                </a>{' '}
+              </>
+            )}
+            <a className="catalog-species-strip__jump catalog-species-strip__jump--secondary" href="/cuidados.html#doctor-ia">
+              Doctor de plantas (IA) →
             </a>
-          )}
+          </div>
         </div>
       </div>
-      <HolidayGiftBanner
-        variant="compact"
-        headingId="holiday-gift-catalog-title"
-        onSelectCombos={() => {
-          window.dispatchEvent(new CustomEvent('ct:filter-category', { detail: 'combos' }));
-          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }}
-      />
       <ProductCatalog
         products={products}
         cartQuantities={cartQuantities}
@@ -61,15 +65,24 @@ function CatalogoPageContent({ products, cartQuantities, onAdd, onQuantityChange
         onOpenCart={onOpenCart}
         showHeading={false}
       />
+      {settings.sections?.showCatalogRecommender !== false && (
+        <CatalogRecommender products={products} onAdd={onAdd} />
+      )}
+      <HolidayGiftBanner
+        variant="compact"
+        headingId="holiday-gift-catalog-title"
+        onSelectCombos={() => {
+          window.dispatchEvent(new CustomEvent('ct:filter-category', { detail: 'combos' }));
+          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
       <HowToBuySection
         id="como-comprar-catalogo"
         titleId="catalog-how-to-buy-title"
         aside="Sin cobro en la web: armás tu consulta en segundos y confirmamos stock, precio vigente y entrega por WhatsApp."
         compact
       />
-      {settings.sections?.showCatalogRecommender !== false && (
-        <CatalogRecommender products={products} onAdd={onAdd} />
-      )}
+      <ConnectedNextSteps current="catalogo" />
     </>
   );
 }

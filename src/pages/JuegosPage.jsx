@@ -1,3 +1,4 @@
+import ConnectedNextSteps from '../components/ConnectedNextSteps';
 import GamesSection from '../components/GamesSection';
 import PageBanner from '../components/PageBanner';
 import StoreLayout from '../components/StoreLayout';
@@ -16,6 +17,7 @@ function JuegosPageContent() {
         lead={pageCopy.lead || 'Probá gratis en modo invitado Dionaea Strike y Vivero Carnívoro sin registrarte, o iniciá sesión con Google o correo para guardar tu puntaje en el ranking.'}
       />
       <GamesSection showHeading={false} />
+      <ConnectedNextSteps current="juegos" />
     </>
   );
 }

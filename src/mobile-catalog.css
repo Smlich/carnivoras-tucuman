@@ -96,8 +96,19 @@
     white-space: nowrap;
   }
 
+  .catalog-species-strip .catalog-species-strip__tools {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 0;
+    gap: 6px 8px;
+    padding-top: 2px;
+  }
+
   .catalog-species-strip .catalog-species-strip__jump {
     margin-left: 0;
+    min-height: 34px;
+    padding: 0 11px;
     font-size: 12px;
   }
 
@@ -650,6 +661,7 @@
 
 @media (max-width: 860px) and (pointer: coarse) {
   .catalog-species-strip .catalog-species-pill,
+  .catalog-species-strip .catalog-species-strip__jump,
   .catalog-section .filter-chip,
   .catalog-section .catalog-availability-toggle,
   .catalog-section .catalog-sort-select,

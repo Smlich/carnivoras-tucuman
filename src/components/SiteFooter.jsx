@@ -11,6 +11,8 @@ import { isHolidayActive, isNewYearTheme } from '../holiday/holiday-config';
 const viveroNavItems = [
   { id: 'inicio', label: 'Inicio', href: '/' },
   { id: 'catalogo', label: 'Catálogo', href: '/catalogo.html' },
+  { label: 'Asesor para elegir planta', href: '/catalogo.html#asesor-catalogo' },
+  { label: 'Doctor de carnívoras (IA)', href: '/cuidados.html#doctor-ia' },
   { id: 'vivero', label: 'Álbum del vivero', href: '/vivero.html' },
   { id: 'cuidados', label: 'Guía de cuidados', href: '/cuidados.html' },
   { id: 'juegos', label: 'Juegos gratis', href: '/juegos.html' },
@@ -247,9 +249,9 @@ export default function SiteFooter({ currentPage = '', currentSpeciesSlug = '' }
                 <li>
                   <a
                     href={item.href}
-                    aria-current={currentPage === item.id && !currentSpeciesSlug ? 'page' : undefined}
+                    aria-current={item.id && currentPage === item.id && !currentSpeciesSlug ? 'page' : undefined}
                   >
-                    {navLabels[item.id] || item.label}
+                    {item.id ? (navLabels[item.id] || item.label) : item.label}
                   </a>
                 </li>
               </Fragment>

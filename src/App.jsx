@@ -16,7 +16,7 @@ export default function App() {
             onQuantityChange={onQuantityChange}
             onOpenCart={onOpenCart}
           />
-          <ContactSection />
+          <ContactSection showLocalService={false} />
         </>
       )}
     </StoreLayout>

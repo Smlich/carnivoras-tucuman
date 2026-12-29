@@ -1,5 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
 import CatalogImage from '../components/CatalogImage';
+import ConnectedNextSteps from '../components/ConnectedNextSteps';
 import PageBanner from '../components/PageBanner';
 import ProductCard from '../components/ProductCard';
 import StoreLayout from '../components/StoreLayout';
@@ -153,7 +154,13 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantity
           <div className="home-highlights__footer">
             <a className="button button--dark" href="/cuidados.html">
               Abrir guía ilustrada de cuidados <span aria-hidden="true">→</span>
-            </a>
+            </a>{' '}
+            <a className="text-link" href="/cuidados.html#doctor-ia">
+              Diagnosticar mi {species.shortName} en Doctor IA <span aria-hidden="true">→</span>
+            </a>{' '}
+            <a className="text-link" href="/catalogo.html#asesor-catalogo">
+              ¿Tengo la luz ideal? Probar Asesor IA <span aria-hidden="true">→</span>
+            </a>{' '}
             <a className="text-link" href="/vivero.html">
               Ver fotos reales del vivero <span aria-hidden="true">↗</span>
             </a>
@@ -202,6 +209,8 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantity
           </div>
         </div>
       </section>
+
+      <ConnectedNextSteps current="especie" speciesName={species.shortName} />
     </>
   );
 }

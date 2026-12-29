@@ -143,19 +143,31 @@ export default function HeroSection() {
           <div className="hero__actions">
             <a className="button button--dark" href="/catalogo.html">
               {heroPrimaryCtaLabel} <span aria-hidden="true">↗</span>
-            </a>
+            </a>{' '}
             <a className="button button--outline-light" href="/cuidados.html">
               {heroSecondaryCtaLabel} <span aria-hidden="true">→</span>
             </a>
           </div>
 
+          <div className="hero__tool-shortcuts" aria-label="Asistentes interactivos del vivero" data-nosnippet="">
+            <span className="hero__tool-shortcuts-label">Herramientas 24/7:</span>{' '}
+            <a className="hero__tool-chip" href="/catalogo.html#asesor-catalogo">
+              Elegir planta según mi luz (IA) <span aria-hidden="true">→</span>
+            </a>{' '}
+            <a className="hero__tool-chip" href="/cuidados.html#doctor-ia">
+              Doctor de carnívoras (foto/síntomas) <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
           <ul className="hero__micro-trust" aria-label="Ventajas principales" data-nosnippet="">
-            <li><span aria-hidden="true">★</span> 5,0 en Google Maps</li>
-            <li>Cultivo propio en Tucumán</li>
+            <li><span aria-hidden="true">★</span> 5,0 en Google Maps</li>{' '}
+            <li>Retiro sin cargo en San Miguel · Envíos Uber</li>{' '}
             <li>Pagás recién al coordinar</li>
           </ul>
 
-          {settings.sections?.showHeroProof !== false && (
+          {settings.sections?.showHeroProof !== false
+            && Boolean(typeof settings.heroProofTitle === 'string' && settings.heroProofTitle.trim())
+            && settings.heroProofTitle !== defaultSiteSettings.heroProofTitle && (
             <div className="hero__proof">
               <span className="hero__proof-tag">{settings.heroProofTag || 'TUC'}</span>
               <div>

@@ -18,8 +18,11 @@ const navLinks = [
 
 const quickNavLinks = [
   { id: 'catalogo', label: 'Ver catálogo →', href: '/catalogo.html', isCta: true },
+  { id: 'asesor-ia', label: 'Elegir planta IA', href: '/catalogo.html#asesor-catalogo', isTool: true },
+  { id: 'doctor-ia', label: 'Doctor IA', href: '/cuidados.html#doctor-ia', isTool: true },
   { id: 'cuidados', label: 'Cuidados', href: '/cuidados.html' },
   { id: 'vivero', label: 'Fotos reales', href: '/vivero.html' },
+  { id: 'juegos', label: 'Juegos gratis', href: '/juegos.html' },
   { id: 'contacto', label: 'Contacto', href: '/contacto.html' },
 ];
 
@@ -152,6 +155,23 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
               </>
             )}
           </ul>
+          <div className="main-nav__tools" role="group" aria-label="Funciones principales y diferenciadoras">
+            <p className="main-nav__tools-title">Funciones rápidas del vivero</p>
+            <div className="main-nav__tools-grid">
+              <a className="main-nav__tool-link" href="/catalogo.html?categoria=combos" onClick={() => setIsMenuOpen(false)}>
+                <strong>Combos para empezar</strong>{' '}
+                <span>3 plantas aclimatadas · Mejor valor</span>
+              </a>{' '}
+              <a className="main-nav__tool-link" href="/catalogo.html#asesor-catalogo" onClick={() => setIsMenuOpen(false)}>
+                <strong>Asesor para elegir planta (IA)</strong>{' '}
+                <span>Recomendación según tu sol y presupuesto</span>
+              </a>{' '}
+              <a className="main-nav__tool-link" href="/cuidados.html#doctor-ia" onClick={() => setIsMenuOpen(false)}>
+                <strong>Doctor de carnívoras (IA + foto)</strong>{' '}
+                <span>Diagnóstico paso a paso 24/7</span>
+              </a>
+            </div>
+          </div>
           {hasAdminAccess && (
             <button
               type="button"
@@ -212,9 +232,9 @@ export default function SiteHeader({ currentPage = 'inicio', itemCount, onOpenCa
               {idx > 0 && ' '}
               <li className="mobile-quick-nav__item">
                 <a
-                  className={'mobile-quick-nav__pill' + (item.isCta ? ' mobile-quick-nav__cta' : '')}
+                  className={'mobile-quick-nav__pill' + (item.isCta ? ' mobile-quick-nav__cta' : item.isTool ? ' mobile-quick-nav__pill--tool' : '')}
                   href={item.href}
-                  aria-current={currentPage === item.id ? 'page' : undefined}
+                  aria-current={!item.isTool && currentPage === item.id ? 'page' : undefined}
                 >
                   {item.label}
                 </a>

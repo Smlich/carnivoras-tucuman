@@ -2,7 +2,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 import { createContactUrl } from '../utils/whatsapp';
 import LocalServiceStrip from './LocalServiceStrip';
 
-export default function ContactSection({ showHeading = true, showShortcuts = false }) {
+export default function ContactSection({ showHeading = true, showShortcuts = false, showLocalService = true }) {
   const { settings } = useSiteContent();
   const contactCopy = settings.pages?.contacto || {};
   const contactTopics = Array.isArray(contactCopy.shortcuts) ? contactCopy.shortcuts : [];
@@ -45,7 +45,7 @@ export default function ContactSection({ showHeading = true, showShortcuts = fal
         </div>
       </div>
 
-      <LocalServiceStrip variant="inline" />
+      {showLocalService && <LocalServiceStrip variant="inline" />}
 
       {showShortcuts && contactTopics.length > 0 && (
         <div className="page-shell contact-shortcuts">

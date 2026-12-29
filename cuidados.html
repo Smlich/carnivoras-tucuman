@@ -130,6 +130,23 @@
             <li><a href="/juegos.html">Juegos</a></li>
             <li><a href="/contacto.html">Contacto</a></li>
           </ul>
+          <div class="main-nav__tools" aria-label="Funciones principales y diferenciadoras">
+            <p class="main-nav__tools-title">Funciones rápidas del vivero</p>
+            <div class="main-nav__tools-grid">
+              <a class="main-nav__tool-link" href="/catalogo.html?categoria=combos">
+                <strong>Combos para empezar</strong>
+                <span>3 plantas aclimatadas · Mejor valor</span>
+              </a>
+              <a class="main-nav__tool-link" href="/catalogo.html#asesor-catalogo">
+                <strong>Asesor para elegir planta (IA)</strong>
+                <span>Recomendación según tu sol y presupuesto</span>
+              </a>
+              <a class="main-nav__tool-link" href="/cuidados.html#doctor-ia">
+                <strong>Doctor de carnívoras (IA + foto)</strong>
+                <span>Diagnóstico paso a paso 24/7</span>
+              </a>
+            </div>
+          </div>
         </nav>
         <div class="site-header__actions">
           <button
@@ -152,8 +169,11 @@
       <nav class="mobile-quick-nav" aria-label="Acceso rápido móvil">
         <ul class="page-shell mobile-quick-nav__inner">
           <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill mobile-quick-nav__cta" href="/catalogo.html">Ver catálogo →</a></li>
+          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill mobile-quick-nav__pill--tool" href="/catalogo.html#asesor-catalogo">Elegir planta IA</a></li>
+          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill mobile-quick-nav__pill--tool" href="/cuidados.html#doctor-ia">Doctor IA</a></li>
           <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill" href="/cuidados.html" aria-current="page">Cuidados</a></li>
           <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill" href="/vivero.html">Fotos reales</a></li>
+          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill" href="/juegos.html">Juegos gratis</a></li>
           <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill" href="/contacto.html">Contacto</a></li>
         </ul>
       </nav>
@@ -213,8 +233,9 @@
             En la naturaleza crecen en turberas, pantanos y selvas húmedas con suelos muy pobres. Cuando entendés cómo imitar su agua, luz y sustrato, cuidarlas se vuelve simple y fascinante.
           </p>
           <div class="care-guide__hero-actions">
-            <a class="button button--dark" href="#riego">Ver esquema de riego por bandeja <span aria-hidden="true">↓</span></a>
-            <a class="button button--outline-light" href="/catalogo.html">Explorar catálogo de plantas <span aria-hidden="true">→</span></a>
+            <a class="button button--dark" href="#doctor-ia">Consultar al Doctor de carnívoras (IA) <span aria-hidden="true">↓</span></a>
+            <a class="button button--outline-light" href="#riego">Esquema de riego <span aria-hidden="true">↓</span></a>
+            <a class="button button--outline-light" href="/catalogo.html">Ver catálogo y precios <span aria-hidden="true">→</span></a>
           </div>
           <p class="care-guide__note">
             <strong>Antes de cambiar la rutina:</strong> esta guía reúne pautas generales basadas en el U.S. Botanic Garden e ICPS. Si ya tenés un ejemplar nuestro, consultanos con foto antes de trasplantarlo.
@@ -263,14 +284,15 @@
 
       <nav class="care-toc" aria-label="Índice de la guía">
         <span>En esta guía</span>
+        <a class="care-toc__highlight" href="#doctor-ia">Doctor de carnívoras (IA)</a>
         <a href="#principios">4 Reglas de oro</a>
-        <a href="#mecanismos">Cómo cazan</a>
         <a href="#riego">Riego paso a paso</a>
         <a href="#especies">Fichas por especie</a>
         <a href="#semaforo">Sí vs Nunca</a>
         <a href="#diagnostico">Diagnóstico rápido</a>
-        <a href="#doctor-ia">Doctor de carnívoras</a>
+        <a href="#mecanismos">Cómo cazan</a>
         <a href="#preguntas">Preguntas frecuentes</a>
+        <a class="care-toc__highlight" href="/catalogo.html#asesor-catalogo">Elegir planta (Asesor IA) <span aria-hidden="true">↗</span></a>
       </nav>
 
       <!-- 1. CUATRO REGLAS DE ORO -->
@@ -779,6 +801,19 @@
             <p>Necesita más luz brillante filtrada y humedad ambiental estable. Recordá que cada hoja nueva tarda semanas en formar su jarro si el ambiente cambió.</p>
           </article>
         </div>
+
+        <aside class="care-tool-bridge" aria-label="Herramientas interactivas del vivero">
+          <a class="care-tool-bridge__card care-tool-bridge__card--primary" href="#doctor-ia">
+            <span class="care-tool-bridge__kicker">Diagnóstico 24/7 con foto</span>
+            <strong>Doctor de carnívoras (IA) <span aria-hidden="true">↓</span></strong>
+            <span>¿Tu planta tiene otro síntoma o querés adjuntar una foto? Usá el Doctor de carnívoras justo abajo.</span>
+          </a>
+          <a class="care-tool-bridge__card" href="/catalogo.html#asesor-catalogo">
+            <span class="care-tool-bridge__kicker">Recomendador según tu luz</span>
+            <strong>Asesor para elegir planta (IA) <span aria-hidden="true">→</span></strong>
+            <span>¿Todavía estás eligiendo tu primera planta? Probá el Asesor según tu luz.</span>
+          </a>
+        </aside>
       </section>
 
       <!-- 6B. DOCTOR DE CARNÍVORAS CON IA -->
@@ -904,6 +939,8 @@
           <ul class="site-footer__links site-footer__col-links">
             <li><a href="/">Inicio</a></li>
             <li><a href="/catalogo.html">Catálogo</a></li>
+            <li><a href="/catalogo.html#asesor-catalogo">Asesor para elegir planta</a></li>
+            <li><a href="/cuidados.html#doctor-ia">Doctor de carnívoras (IA)</a></li>
             <li><a href="/vivero.html">Álbum del vivero</a></li>
             <li><a href="/cuidados.html" aria-current="page">Guía de cuidados</a></li>
             <li><a href="/juegos.html">Juegos gratis</a></li>

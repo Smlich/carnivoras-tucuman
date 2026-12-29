@@ -716,7 +716,7 @@ async function launchHeadlessBrowser(browserExe, userDataDir) {
 }
 
 async function inspectViewportLayout(cdp, { checkBottomFloatingOverlap = true } = {}) {
-  await cdp.evalJS(`window.scrollTo(0, 0)`);
+  await cdp.evalJS(`window.scrollTo({ top: 0, left: 0, behavior: 'instant' })`);
   await cdp.waitAnimationFrames(1);
 
   const overflowReport = await cdp.evalJS(`(() => {
@@ -786,7 +786,7 @@ async function inspectViewportLayout(cdp, { checkBottomFloatingOverlap = true } 
 
   let bottomOverlapReport = { checked: false, overlaps: [] };
   if (checkBottomFloatingOverlap) {
-    await cdp.evalJS(`window.scrollTo(0, document.documentElement.scrollHeight)`);
+    await cdp.evalJS(`window.scrollTo({ top: document.documentElement.scrollHeight, left: 0, behavior: 'instant' })`);
     await cdp.waitAnimationFrames(2);
 
     bottomOverlapReport = await cdp.evalJS(`(() => {

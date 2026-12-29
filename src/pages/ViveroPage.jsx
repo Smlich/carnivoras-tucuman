@@ -1,3 +1,4 @@
+import ConnectedNextSteps from '../components/ConnectedNextSteps';
 import GallerySection from '../components/GallerySection';
 import PageBanner from '../components/PageBanner';
 import StoreLayout from '../components/StoreLayout';
@@ -16,6 +17,7 @@ function ViveroPageContent() {
         lead={pageCopy.lead || 'Fotografías originales tomadas mientras cultivamos y observamos cada ejemplar en Tucumán. Tocá cualquier foto para ampliarla.'}
       />
       <GallerySection defaultExpanded showHeading={false} />
+      <ConnectedNextSteps current="vivero" />
     </>
   );
 }

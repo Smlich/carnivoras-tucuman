@@ -1,3 +1,4 @@
+import ConnectedNextSteps from '../components/ConnectedNextSteps';
 import ContactSection from '../components/ContactSection';
 import PageBanner from '../components/PageBanner';
 import StoreLayout from '../components/StoreLayout';
@@ -16,6 +17,7 @@ function ContactoPageContent() {
         lead={pageCopy.lead || 'Coordinamos stock, entrega en Tucumán y asesoramiento de cuidados para que tu carnívora crezca sana desde el primer día.'}
       />
       <ContactSection showHeading={false} showShortcuts />
+      <ConnectedNextSteps current="contacto" />
     </>
   );
 }

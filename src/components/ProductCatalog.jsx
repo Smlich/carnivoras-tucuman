@@ -39,8 +39,17 @@ export default function ProductCatalog({
   const [activeProductId, setActiveProductId] = useState(null);
   const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const [addedProductId, setAddedProductId] = useState(null);
+  const [highlightedTarget, setHighlightedTarget] = useState(null);
   const hasHydratedParamsRef = useRef(false);
   const expectedInitialParamsRef = useRef(null);
+  const handledInitialHashRef = useRef(false);
+  const catalogProductsRef = useRef(catalogProducts);
+  const currentFiltersRef = useRef({ activeFilter, onlyAvailable, searchTerm });
+  const scrolledHighlightTokenRef = useRef(null);
+  const highlightTimeoutRef = useRef(null);
+
+  catalogProductsRef.current = catalogProducts;
+  currentFiltersRef.current = { activeFilter, onlyAvailable, searchTerm };
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -107,6 +116,55 @@ export default function ProductCatalog({
     }
   }, [activeFilter, onlyAvailable, sortBy, searchTerm]);
 
+  useEffect(() => {
+    function focusHashProduct(isInitialCheck = false) {
+      const rawHash = window.location.hash.slice(1);
+      if (!rawHash) return;
+
+      let targetId = rawHash;
+      try {
+        targetId = decodeURIComponent(rawHash);
+      } catch {
+        targetId = rawHash;
+      }
+
+      const matchedProduct = catalogProductsRef.current.find((product) => product.id === targetId);
+      if (!matchedProduct) return;
+
+      const filterState = (isInitialCheck && !hasHydratedParamsRef.current && expectedInitialParamsRef.current)
+        ? expectedInitialParamsRef.current
+        : currentFiltersRef.current;
+      const normalizedSearch = normalizeSearchText(filterState.searchTerm);
+      const matchesCategory = filterState.activeFilter === 'todos' || matchedProduct.category === filterState.activeFilter;
+      const matchesAvailability = !filterState.onlyAvailable || matchedProduct.stockStatus !== 'unavailable';
+      const searchable = normalizeSearchText(
+        [matchedProduct.name, matchedProduct.species, matchedProduct.description, matchedProduct.categoryLabel, matchedProduct.note].join(' '),
+      );
+      const isVisible = matchesCategory && matchesAvailability && searchable.includes(normalizedSearch);
+
+      if (!isVisible) {
+        hasHydratedParamsRef.current = true;
+        setActiveFilter('todos');
+        setOnlyAvailable(false);
+        setSearchTerm('');
+      }
+
+      setHighlightedTarget({ id: targetId, token: Date.now() });
+    }
+
+    if (!handledInitialHashRef.current && catalogProducts.length > 0) {
+      handledInitialHashRef.current = true;
+      focusHashProduct(true);
+    }
+
+    function handleHashChange() {
+      focusHashProduct(false);
+    }
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [catalogProducts.length]);
+
   const categoryCounts = useMemo(() => {
     const counts = { todos: catalogProducts.length };
     for (const product of catalogProducts) {
@@ -141,6 +199,50 @@ export default function ProductCatalog({
     }
     return filtered;
   }, [activeFilter, catalogProducts, onlyAvailable, searchTerm, sortBy]);
+
+  useEffect(() => {
+    if (!highlightedTarget?.id) return;
+    if (scrolledHighlightTokenRef.current === highlightedTarget.token) return;
+
+    const targetEl = document.getElementById(highlightedTarget.id);
+    if (!targetEl) return;
+
+    scrolledHighlightTokenRef.current = highlightedTarget.token;
+    if (highlightTimeoutRef.current) {
+      window.clearTimeout(highlightTimeoutRef.current);
+      highlightTimeoutRef.current = null;
+    }
+    document.querySelectorAll('.product-card.is-highlighted').forEach((el) => {
+      if (el !== targetEl) el.classList.remove('is-highlighted');
+    });
+
+    const prefersReducedMotion = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    targetEl.classList.add('is-highlighted');
+    targetEl.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    });
+
+    highlightTimeoutRef.current = window.setTimeout(() => {
+      targetEl.classList.remove('is-highlighted');
+      highlightTimeoutRef.current = null;
+      setHighlightedTarget((current) => (
+        current?.token === highlightedTarget.token ? null : current
+      ));
+    }, 2800);
+  }, [highlightedTarget, visibleProducts]);
+
+  useEffect(() => () => {
+    if (highlightTimeoutRef.current) {
+      window.clearTimeout(highlightTimeoutRef.current);
+      highlightTimeoutRef.current = null;
+    }
+    document.querySelectorAll('.product-card.is-highlighted').forEach((el) => {
+      el.classList.remove('is-highlighted');
+    });
+  }, []);
 
   const activeProduct = activeProductId === null
     ? null
@@ -295,7 +397,17 @@ export default function ProductCatalog({
             <span aria-hidden="true">✳</span>
             <h3>No encontramos esa planta</h3>
             <p>Probá con otra búsqueda o volvé a ver todo el catálogo.</p>
-            <button className="text-link" type="button" onClick={resetFilters}>Mostrar todo el catálogo</button>
+            <div className="empty-search__actions">
+              <button className="text-link" type="button" onClick={resetFilters}>Mostrar todo el catálogo</button>
+              {settings.sections?.showCatalogRecommender !== false && (
+                <>
+                  {' '}
+                  <a className="text-link" href="#asesor-catalogo">
+                    ¿No sabés cuál buscar? Probá el Asesor según tu luz ↓
+                  </a>
+                </>
+              )}
+            </div>
           </div>
         )}
       </div>
