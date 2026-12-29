@@ -351,9 +351,44 @@
 /* Contador con sello inline "✦ 2027" (cero desborde superior en móvil) */
 :root[data-seasonal="new-year"] .price-freeze {
   position: relative;
+  border-color: rgba(232, 196, 104, .46);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(247, 227, 168, .18);
+}
+
+/* Cohesión Año Nuevo 2027 en páginas estáticas, atajos IA y tarjetas de juegos */
+:root[data-seasonal="new-year"] .care-guide__hero,
+:root[data-seasonal="new-year"] .care-guide__contact {
+  border-color: rgba(232, 196, 104, .36);
+  background:
+    radial-gradient(ellipse at 86% 8%, rgba(232, 196, 104, .16), transparent 46%),
+    radial-gradient(ellipse at 12% 92%, rgba(183, 244, 62, .07), transparent 42%),
+    linear-gradient(150deg, var(--bog-canopy) 0%, #04130d 100%);
+}
+
+:root[data-seasonal="new-year"] .care-guide__hero h1 em,
+:root[data-seasonal="new-year"] .care-guide__contact h2 em {
+  color: var(--ny-champagne);
+}
+
+:root[data-seasonal="new-year"] .care-hero-card {
+  border-color: rgba(232, 196, 104, .38);
+}
+
+:root[data-seasonal="new-year"] .hero__tool-chip {
+  border-color: rgba(232, 196, 104, .36);
+}
+
+:root[data-seasonal="new-year"] .hero__tool-chip:hover,
+:root[data-seasonal="new-year"] .hero__tool-chip:focus-visible {
+  border-color: var(--ny-champagne);
+  color: #061a12;
+  background: var(--ny-champagne);
+}
+
+:root[data-seasonal="new-year"] .game-card__status {
   border-color: rgba(232, 196, 104, .42);
-  border-top: 2px solid var(--ny-gold);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(247, 227, 168, .14);
+  color: var(--ny-champagne);
+  background: rgba(232, 196, 104, .1);
 }
 
 :root[data-seasonal="new-year"] .price-freeze__unit strong {

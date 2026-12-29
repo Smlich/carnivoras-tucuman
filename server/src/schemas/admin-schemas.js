@@ -180,7 +180,7 @@ const googleReviewsSchema = z.object({
 const homeSettingsSchema = z.object({
   featuredEyebrow: z.string().trim().min(2).max(60).default('Destacadas del vivero'),
   featuredTitlePrefix: z.string().trim().min(2).max(80).default('Ejemplares ideales para'),
-  featuredTitleEmphasis: z.string().trim().min(1).max(50).default('EMPEZAR.'),
+  featuredTitleEmphasis: z.string().trim().min(1).max(50).default('empezar hoy.'),
   featuredAside: z.string().trim().min(4).max(280).default('Elegí entre combos iniciales, clásicos fáciles de cuidar y cultivares de colección. Todas con fotos reales.'),
   featuredCtaLabel: z.string().trim().min(2).max(60).default('Ver el catálogo completo'),
   featuredSecondaryLabel: z.string().trim().min(2).max(80).default('Leer guía de cuidados antes de elegir'),

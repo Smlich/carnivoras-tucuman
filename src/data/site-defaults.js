@@ -166,7 +166,7 @@ export const defaultSiteSettings = {
   home: {
     featuredEyebrow: 'Destacadas del vivero',
     featuredTitlePrefix: 'Ejemplares ideales para',
-    featuredTitleEmphasis: 'EMPEZAR.',
+    featuredTitleEmphasis: 'empezar hoy.',
     featuredAside: 'Elegí entre combos iniciales, clásicos fáciles de cuidar y cultivares de colección. Todas con fotos reales.',
     featuredCtaLabel: 'Ver el catálogo completo',
     featuredSecondaryLabel: 'Leer guía de cuidados antes de elegir',
@@ -456,6 +456,9 @@ export function mergeSiteSettings(stored) {
     home: {
       ...defaultSiteSettings.home,
       ...storedHome,
+      featuredTitleEmphasis: storedHome.featuredTitleEmphasis === 'EMPEZAR.'
+        ? defaultSiteSettings.home.featuredTitleEmphasis
+        : (storedHome.featuredTitleEmphasis ?? defaultSiteSettings.home.featuredTitleEmphasis),
       trustBarItems: Array.isArray(storedHome.trustBarItems) && storedHome.trustBarItems.length > 0
         ? storedHome.trustBarItems.map((item, idx) => (
           item && typeof item === 'object' && item.href === undefined

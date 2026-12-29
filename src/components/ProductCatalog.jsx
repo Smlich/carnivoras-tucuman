@@ -286,7 +286,7 @@ export default function ProductCatalog({
       : `Se encontraron ${visibleProducts.length} plantas.`;
 
   return (
-    <section className="catalog-section section-pad" id="catalogo" aria-labelledby={showHeading ? 'catalog-title' : undefined} aria-label={showHeading ? undefined : 'Catálogo de plantas carnívoras'}>
+    <section className={`catalog-section section-pad${showHeading ? '' : ' catalog-section--subpage'}`} id="catalogo" aria-labelledby={showHeading ? 'catalog-title' : undefined} aria-label={showHeading ? undefined : 'Catálogo de plantas carnívoras'}>
       <div className="page-shell">
         {showHeading ? (
           <div className="section-heading section-heading--catalog">
