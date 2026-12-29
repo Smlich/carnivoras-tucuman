@@ -139,7 +139,7 @@ function GameCard({ game, index = 0, locked, guestMode = false, isPlaying, isAdm
 
       <h3>{game.title}</h3>
       <p>{game.description}</p>
-      <p className="game-card__platform">Creado en {game.platform}</p>
+      {isAdmin && <p className="game-card__platform">Creado en {game.platform}</p>}
 
       {isAdmin && (
         <details className="game-card__admin-props">

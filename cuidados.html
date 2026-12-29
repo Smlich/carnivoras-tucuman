@@ -168,13 +168,10 @@
       </div>
       <nav class="mobile-quick-nav" aria-label="Acceso rápido móvil">
         <ul class="page-shell mobile-quick-nav__inner">
-          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill mobile-quick-nav__cta" href="/catalogo.html">Ver catálogo →</a></li>
-          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill mobile-quick-nav__pill--tool" href="/catalogo.html#asesor-catalogo">Elegir planta IA</a></li>
+          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill mobile-quick-nav__cta" href="/catalogo.html">Catálogo →</a></li>
+          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill mobile-quick-nav__pill--tool" href="/catalogo.html#asesor-catalogo">Asesor IA</a></li>
           <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill mobile-quick-nav__pill--tool" href="/cuidados.html#doctor-ia">Doctor IA</a></li>
           <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill" href="/cuidados.html" aria-current="page">Cuidados</a></li>
-          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill" href="/vivero.html">Fotos reales</a></li>
-          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill" href="/juegos.html">Juegos gratis</a></li>
-          <li class="mobile-quick-nav__item"><a class="mobile-quick-nav__pill" href="/contacto.html">Contacto</a></li>
         </ul>
       </nav>
       <div class="holiday-garland holiday-garland--header" data-holiday-only aria-hidden="true">
@@ -233,12 +230,11 @@
             En la naturaleza crecen en turberas, pantanos y selvas húmedas con suelos muy pobres. Cuando entendés cómo imitar su agua, luz y sustrato, cuidarlas se vuelve simple y fascinante.
           </p>
           <div class="care-guide__hero-actions">
-            <a class="button button--dark" href="#doctor-ia">Consultar al Doctor de carnívoras (IA) <span aria-hidden="true">↓</span></a>
-            <a class="button button--outline-light" href="#riego">Esquema de riego <span aria-hidden="true">↓</span></a>
+            <a class="button button--dark" href="#doctor-ia">Consultar al Doctor IA <span aria-hidden="true">↓</span></a>
             <a class="button button--outline-light" href="/catalogo.html">Ver catálogo y precios <span aria-hidden="true">→</span></a>
           </div>
           <p class="care-guide__note">
-            <strong>Antes de cambiar la rutina:</strong> esta guía reúne pautas generales basadas en el U.S. Botanic Garden e ICPS. Si ya tenés un ejemplar nuestro, consultanos con foto antes de trasplantarlo.
+            Pautas generales basadas en el U.S. Botanic Garden e ICPS, adaptadas al clima de Tucumán.
           </p>
         </div>
 
@@ -284,16 +280,24 @@
 
       <nav class="care-toc" aria-label="Índice de la guía">
         <span>En esta guía</span>
-        <a class="care-toc__highlight" href="#doctor-ia">Doctor de carnívoras (IA)</a>
+        <a class="care-toc__highlight" href="#doctor-ia">Doctor IA</a>
         <a href="#principios">4 Reglas de oro</a>
-        <a href="#riego">Riego paso a paso</a>
-        <a href="#especies">Fichas por especie</a>
+        <a href="#riego">Riego</a>
+        <a href="#especies">Especies</a>
         <a href="#semaforo">Sí vs Nunca</a>
-        <a href="#diagnostico">Diagnóstico rápido</a>
+        <a href="#diagnostico">Diagnóstico</a>
         <a href="#mecanismos">Cómo cazan</a>
-        <a href="#preguntas">Preguntas frecuentes</a>
-        <a class="care-toc__highlight" href="/catalogo.html#asesor-catalogo">Elegir planta (Asesor IA) <span aria-hidden="true">↗</span></a>
+        <a href="#preguntas">Preguntas</a>
+        <a class="care-toc__highlight" href="/catalogo.html#asesor-catalogo">Asesor IA <span aria-hidden="true">↗</span></a>
       </nav>
+
+      <!-- 0. DOCTOR DE CARNÍVORAS CON IA (HERRAMIENTA DESTACADA) -->
+      <section class="care-guide__section" id="doctor-ia" aria-labelledby="doctor-ia-title">
+        <p class="eyebrow"><span class="eyebrow__line"></span> Herramienta 24/7 del vivero</p>
+        <h2 id="doctor-ia-title">Consultá al <em>Doctor de carnívoras.</em></h2>
+        <p class="care-section-lead">Escribí tu síntoma o subí una foto de tu planta y recibí orientación paso a paso al instante.</p>
+        <div id="care-doctor-root"></div>
+      </section>
 
       <!-- 1. CUATRO REGLAS DE ORO -->
       <section class="care-guide__section" id="principios" aria-labelledby="principios-title">
@@ -365,131 +369,7 @@
         <p class="care-guide__source-line">Orientación general basada en el <a href="https://www.usbg.gov/gardens-plants/cultivating-carnivorous-plants" target="_blank" rel="noopener noreferrer">U.S. Botanic Garden</a> y en las fichas oficiales de ICPS.</p>
       </section>
 
-      <aside class="care-catalog-cta" aria-labelledby="care-catalog-cta-title">
-        <div class="care-catalog-cta__copy">
-          <p class="eyebrow"><span class="eyebrow__line"></span> Listas para llevar</p>
-          <h2 id="care-catalog-cta-title">¿Querés elegir tu próxima <em>carnívora?</em></h2>
-          <p>Mirá especies disponibles en el vivero, precios actualizados en ARS y pedí directo por WhatsApp.</p>
-        </div>
-        <a class="button button--dark care-catalog-cta__btn" href="/catalogo.html">Ver catálogo y precios <span aria-hidden="true">→</span></a>
-      </aside>
-
-      <!-- 2. CÓMO CAZAN: 3 MECANISMOS -->
-      <section class="care-guide__section" id="mecanismos" aria-labelledby="mecanismos-title">
-        <p class="eyebrow"><span class="eyebrow__line"></span> Biología de las trampas</p>
-        <h2 id="mecanismos-title">Tres estrategias distintas para <em>atrapar presas.</em></h2>
-        <p class="care-section-lead">Todas sus trampas son hojas modificadas para obtener nitrógeno y minerales que faltan en los suelos donde viven.</p>
-
-        <figure class="guide-plate">
-          <picture>
-            <source
-              type="image/webp"
-              srcset="/images/guide/optimized/trap-mechanisms-plate-360w.webp 360w, /images/guide/optimized/trap-mechanisms-plate-480w.webp 480w, /images/guide/optimized/trap-mechanisms-plate-680w.webp 680w, /images/guide/optimized/trap-mechanisms-plate-880w.webp 880w"
-              sizes="(max-width: 980px) calc(100vw - 64px), 880px"
-            />
-            <img
-              src="/images/guide/trap-mechanisms-plate.jpg"
-              alt="Lámina botánica comparativa con cuatro trampas de plantas carnívoras: cepo de Dionaea arriba a la izquierda, rocío de Drosera arriba a la derecha, jarro seccionado de Nepenthes abajo a la izquierda y roseta con flor de Pinguicula abajo a la derecha."
-              width="880"
-              height="657"
-              loading="lazy"
-            />
-          </picture>
-          <figcaption>
-            <ul class="guide-plate__legend">
-              <li><strong>Arriba izquierda · Dionaea:</strong> trampa de cepo con pelos sensitivos rojos que se dispara en fracciones de segundo.</li>
-              <li><strong>Arriba derecha · Drosera:</strong> tentáculos con gotitas brillantes de mucílago dulce que atrapan y envuelven insectos pequeños.</li>
-              <li><strong>Abajo izquierda · Nepenthes:</strong> jarro colgante con borde resbaladizo y reserva interna de líquido digestivo.</li>
-              <li><strong>Abajo derecha · Pinguicula:</strong> hojas grasosas tipo papel matamoscas y vara floral violeta tipo orquídea.</li>
-            </ul>
-          </figcaption>
-        </figure>
-
-        <div class="care-mechanisms">
-          <article class="mechanism-card">
-            <div class="mechanism-card__media">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcset="/images/gallery/optimized/venus-trampa-macro-360w.webp 360w, /images/gallery/optimized/venus-trampa-macro-480w.webp 480w, /images/gallery/optimized/venus-trampa-macro-680w.webp 680w, /images/gallery/optimized/venus-trampa-macro-960w.webp 960w"
-                  sizes="(max-width: 980px) 92vw, 30vw"
-                />
-                <img
-                  src="/images/gallery/optimized/venus-trampa-macro-480w.jpg"
-                  srcset="/images/gallery/optimized/venus-trampa-macro-480w.jpg 480w, /images/gallery/venus-trampa-macro.jpeg 1280w"
-                  sizes="(max-width: 980px) 92vw, 30vw"
-                  alt="Primer plano de una trampa de Venus atrapamoscas Sawtooth mostrando bordes dentados e interior rojo."
-                  width="1280"
-                  height="1280"
-                  loading="lazy"
-                />
-              </picture>
-              <span class="mechanism-card__pill">Trampa activa · Cepo</span>
-            </div>
-            <div class="mechanism-card__body">
-              <h3>Cierre mecánico rápido</h3>
-              <p>Tiene pelos sensitivos en su interior. Cuando un insecto roza dos veces en menos de unos 20 segundos, la hoja se cierra y sella para digerir.</p>
-              <p class="mechanism-card__species">Ejemplo: Dionaea muscipula (Venus)</p>
-            </div>
-          </article>
-
-          <article class="mechanism-card">
-            <div class="mechanism-card__media">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcset="/images/gallery/optimized/drosera-tentaculos-macro-360w.webp 360w, /images/gallery/optimized/drosera-tentaculos-macro-480w.webp 480w, /images/gallery/optimized/drosera-tentaculos-macro-680w.webp 680w, /images/gallery/optimized/drosera-tentaculos-macro-960w.webp 960w"
-                  sizes="(max-width: 980px) 92vw, 30vw"
-                />
-                <img
-                  src="/images/gallery/optimized/drosera-tentaculos-macro-480w.jpg"
-                  srcset="/images/gallery/optimized/drosera-tentaculos-macro-480w.jpg 480w, /images/gallery/drosera-tentaculos-macro.jpeg 960w"
-                  sizes="(max-width: 980px) 92vw, 30vw"
-                  alt="Hojas de Drosera cubiertas de tentáculos rojos con gotitas adhesivas brillantes."
-                  width="960"
-                  height="1280"
-                  loading="lazy"
-                />
-              </picture>
-              <span class="mechanism-card__pill">Trampa adhesiva · Gotitas</span>
-            </div>
-            <div class="mechanism-card__body">
-              <h3>Tentáculos con mucílago</h3>
-              <p>Sus hojas producen gotas brillantes de pegamento dulce. Cuando una mosquita queda adherida, la hoja se enrolla lentamente sobre ella.</p>
-              <p class="mechanism-card__species">Ejemplos: Drosera y Pinguicula</p>
-            </div>
-          </article>
-
-          <article class="mechanism-card">
-            <div class="mechanism-card__media">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcset="/images/gallery/optimized/jarro-con-gotas-360w.webp 360w, /images/gallery/optimized/jarro-con-gotas-480w.webp 480w, /images/gallery/optimized/jarro-con-gotas-680w.webp 680w, /images/gallery/optimized/jarro-con-gotas-960w.webp 960w"
-                  sizes="(max-width: 980px) 92vw, 30vw"
-                />
-                <img
-                  src="/images/gallery/optimized/jarro-con-gotas-480w.jpg"
-                  srcset="/images/gallery/optimized/jarro-con-gotas-480w.jpg 480w, /images/gallery/jarro-con-gotas.jpeg 960w"
-                  sizes="(max-width: 980px) 92vw, 30vw"
-                  alt="Trampa en forma de jarro verde de Nepenthes con gotas de agua en el vivero."
-                  width="960"
-                  height="1280"
-                  loading="lazy"
-                />
-              </picture>
-              <span class="mechanism-card__pill">Trampa pasiva · Jarro</span>
-            </div>
-            <div class="mechanism-card__body">
-              <h3>Jarro con néctar y caída</h3>
-              <p>Atrae insectos con néctar en el borde resbaladizo del jarro; al caer al líquido enzimático del fondo no pueden trepar las paredes.</p>
-              <p class="mechanism-card__species">Ejemplos: Sarracenia y Nepenthes</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- 3. GUÍA PASO A PASO: EL MÉTODO DE LA BANDEJA -->
+      <!-- 2. GUÍA PASO A PASO: EL MÉTODO DE LA BANDEJA -->
       <section class="care-guide__section" id="riego" aria-labelledby="riego-title">
         <p class="eyebrow"><span class="eyebrow__line"></span> Esquema didáctico</p>
         <h2 id="riego-title">El <em>método de la bandeja</em> paso a paso.</h2>
@@ -514,10 +394,6 @@
               </picture>
               <figcaption>Sustrato inerte (turba rubia / musgo sphagnum + perlita blanca) hidratándose desde la bandeja con agua pura de lluvia o destilada.</figcaption>
             </figure>
-            <figure class="tray-guide__diagram">
-              <img src="/images/botanical/swamp-water-tray.svg" alt="Diagrama transversal de una maceta sobre bandeja con 1 a 2 cm de agua de lluvia o destilada subiendo por capilaridad hacia las raíces en sustrato inerte." width="680" height="340" loading="lazy" />
-              <figcaption>Referencia rápida: mantené entre 1 y 2 cm en la bandeja para Venus, Drosera y Sarracenia. Atención: <strong>Nepenthes</strong> y muchas <strong>Pinguicula</strong> prefieren riego superior moderado con drenaje aireado, sin quedar sumergidas en agua estancada.</figcaption>
-            </figure>
           </div>
 
           <ol class="tray-steps">
@@ -532,7 +408,7 @@
               <span class="tray-step__num">2</span>
               <div>
                 <strong>Llená la bandeja (1 a 2 cm)</strong>
-                <p>Apoyá la maceta (con orificios abajo) sobre un platito o bandeja con poca agua. En verano revisá que no se seque por completo.</p>
+                <p>Apoyá la maceta sobre un platito con 1 a 2 cm de agua (en <strong>Nepenthes</strong> y muchas <strong>Pinguicula</strong>, regá desde arriba con drenaje aireado sin encharcar).</p>
               </div>
             </li>
             <li class="tray-step">
@@ -802,26 +678,126 @@
           </article>
         </div>
 
-        <aside class="care-tool-bridge" aria-label="Herramientas interactivas del vivero">
-          <a class="care-tool-bridge__card care-tool-bridge__card--primary" href="#doctor-ia">
-            <span class="care-tool-bridge__kicker">Diagnóstico 24/7 con foto</span>
-            <strong>Doctor de carnívoras (IA) <span aria-hidden="true">↓</span></strong>
-            <span>¿Tu planta tiene otro síntoma o querés adjuntar una foto? Usá el Doctor de carnívoras justo abajo.</span>
-          </a>
-          <a class="care-tool-bridge__card" href="/catalogo.html#asesor-catalogo">
-            <span class="care-tool-bridge__kicker">Recomendador según tu luz</span>
-            <strong>Asesor para elegir planta (IA) <span aria-hidden="true">→</span></strong>
-            <span>¿Todavía estás eligiendo tu primera planta? Probá el Asesor según tu luz.</span>
-          </a>
-        </aside>
       </section>
 
-      <!-- 6B. DOCTOR DE CARNÍVORAS CON IA -->
-      <section class="care-guide__section" id="doctor-ia" aria-labelledby="doctor-ia-title">
-        <p class="eyebrow"><span class="eyebrow__line"></span> Asistente botánico del vivero</p>
-        <h2 id="doctor-ia-title">Consultá al <em>Doctor de carnívoras.</em></h2>
-        <p class="care-section-lead">Escribí tu duda sobre riego, luz o clima de Tucumán —o subí una foto actual de tu planta— y recibí orientación paso a paso al instante.</p>
-        <div id="care-doctor-root"></div>
+      <!-- 6. BIOLOGÍA DE LAS TRAMPAS (DESPLEGABLE) -->
+      <section class="care-guide__section" id="mecanismos" aria-labelledby="mecanismos-title">
+        <p class="eyebrow"><span class="eyebrow__line"></span> Biología de las trampas</p>
+        <h2 id="mecanismos-title">Tres estrategias distintas para <em>atrapar presas.</em></h2>
+        <p class="care-section-lead">Todas sus trampas son hojas modificadas para obtener nitrógeno y minerales que faltan en los suelos donde viven.</p>
+
+        <details class="care-collapsible">
+          <summary>Ver lámina botánica y los 3 mecanismos de caza</summary>
+          <div class="care-collapsible__body">
+            <figure class="guide-plate">
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset="/images/guide/optimized/trap-mechanisms-plate-360w.webp 360w, /images/guide/optimized/trap-mechanisms-plate-480w.webp 480w, /images/guide/optimized/trap-mechanisms-plate-680w.webp 680w, /images/guide/optimized/trap-mechanisms-plate-880w.webp 880w"
+                  sizes="(max-width: 980px) calc(100vw - 64px), 880px"
+                />
+                <img
+                  src="/images/guide/trap-mechanisms-plate.jpg"
+                  alt="Lámina botánica comparativa con cuatro trampas de plantas carnívoras: cepo de Dionaea arriba a la izquierda, rocío de Drosera arriba a la derecha, jarro seccionado de Nepenthes abajo a la izquierda y roseta con flor de Pinguicula abajo a la derecha."
+                  width="880"
+                  height="657"
+                  loading="lazy"
+                />
+              </picture>
+              <figcaption>
+                <ul class="guide-plate__legend">
+                  <li><strong>Arriba izquierda · Dionaea:</strong> trampa de cepo con pelos sensitivos rojos que se dispara en fracciones de segundo.</li>
+                  <li><strong>Arriba derecha · Drosera:</strong> tentáculos con gotitas brillantes de mucílago dulce que atrapan y envuelven insectos pequeños.</li>
+                  <li><strong>Abajo izquierda · Nepenthes:</strong> jarro colgante con borde resbaladizo y reserva interna de líquido digestivo.</li>
+                  <li><strong>Abajo derecha · Pinguicula:</strong> hojas grasosas tipo papel matamoscas y vara floral violeta tipo orquídea.</li>
+                </ul>
+              </figcaption>
+            </figure>
+
+            <div class="care-mechanisms">
+              <article class="mechanism-card">
+                <div class="mechanism-card__media">
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="/images/gallery/optimized/venus-trampa-macro-360w.webp 360w, /images/gallery/optimized/venus-trampa-macro-480w.webp 480w, /images/gallery/optimized/venus-trampa-macro-680w.webp 680w, /images/gallery/optimized/venus-trampa-macro-960w.webp 960w"
+                      sizes="(max-width: 980px) 92vw, 30vw"
+                    />
+                    <img
+                      src="/images/gallery/optimized/venus-trampa-macro-480w.jpg"
+                      srcset="/images/gallery/optimized/venus-trampa-macro-480w.jpg 480w, /images/gallery/venus-trampa-macro.jpeg 1280w"
+                      sizes="(max-width: 980px) 92vw, 30vw"
+                      alt="Primer plano de una trampa de Venus atrapamoscas Sawtooth mostrando bordes dentados e interior rojo."
+                      width="1280"
+                      height="1280"
+                      loading="lazy"
+                    />
+                  </picture>
+                  <span class="mechanism-card__pill">Trampa activa · Cepo</span>
+                </div>
+                <div class="mechanism-card__body">
+                  <h3>Cierre mecánico rápido</h3>
+                  <p>Tiene pelos sensitivos en su interior. Cuando un insecto roza dos veces en menos de unos 20 segundos, la hoja se cierra y sella para digerir.</p>
+                  <p class="mechanism-card__species">Ejemplo: Dionaea muscipula (Venus)</p>
+                </div>
+              </article>
+
+              <article class="mechanism-card">
+                <div class="mechanism-card__media">
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="/images/gallery/optimized/drosera-tentaculos-macro-360w.webp 360w, /images/gallery/optimized/drosera-tentaculos-macro-480w.webp 480w, /images/gallery/optimized/drosera-tentaculos-macro-680w.webp 680w, /images/gallery/optimized/drosera-tentaculos-macro-960w.webp 960w"
+                      sizes="(max-width: 980px) 92vw, 30vw"
+                    />
+                    <img
+                      src="/images/gallery/optimized/drosera-tentaculos-macro-480w.jpg"
+                      srcset="/images/gallery/optimized/drosera-tentaculos-macro-480w.jpg 480w, /images/gallery/drosera-tentaculos-macro.jpeg 960w"
+                      sizes="(max-width: 980px) 92vw, 30vw"
+                      alt="Hojas de Drosera cubiertas de tentáculos rojos con gotitas adhesivas brillantes."
+                      width="960"
+                      height="1280"
+                      loading="lazy"
+                    />
+                  </picture>
+                  <span class="mechanism-card__pill">Trampa adhesiva · Gotitas</span>
+                </div>
+                <div class="mechanism-card__body">
+                  <h3>Tentáculos con mucílago</h3>
+                  <p>Sus hojas producen gotas brillantes de pegamento dulce. Cuando una mosquita queda adherida, la hoja se enrolla lentamente sobre ella.</p>
+                  <p class="mechanism-card__species">Ejemplos: Drosera y Pinguicula</p>
+                </div>
+              </article>
+
+              <article class="mechanism-card">
+                <div class="mechanism-card__media">
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="/images/gallery/optimized/jarro-con-gotas-360w.webp 360w, /images/gallery/optimized/jarro-con-gotas-480w.webp 480w, /images/gallery/optimized/jarro-con-gotas-680w.webp 680w, /images/gallery/optimized/jarro-con-gotas-960w.webp 960w"
+                      sizes="(max-width: 980px) 92vw, 30vw"
+                    />
+                    <img
+                      src="/images/gallery/optimized/jarro-con-gotas-480w.jpg"
+                      srcset="/images/gallery/optimized/jarro-con-gotas-480w.jpg 480w, /images/gallery/jarro-con-gotas.jpeg 960w"
+                      sizes="(max-width: 980px) 92vw, 30vw"
+                      alt="Trampa en forma de jarro verde de Nepenthes con gotas de agua en el vivero."
+                      width="960"
+                      height="1280"
+                      loading="lazy"
+                    />
+                  </picture>
+                  <span class="mechanism-card__pill">Trampa pasiva · Jarro</span>
+                </div>
+                <div class="mechanism-card__body">
+                  <h3>Jarro con néctar y caída</h3>
+                  <p>Atrae insectos con néctar en el borde resbaladizo del jarro; al caer al líquido enzimático del fondo no pueden trepar las paredes.</p>
+                  <p class="mechanism-card__species">Ejemplos: Sarracenia y Nepenthes</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </details>
       </section>
 
       <!-- 7. PREGUNTAS FRECUENTES -->

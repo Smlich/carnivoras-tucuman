@@ -84,28 +84,25 @@
   }
 
   .announcement-bar.announcement-bar--holiday .announcement-bar__inner {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
-    gap: 4px 8px;
+    gap: 6px;
   }
 
-  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(n+3) {
+  .announcement-bar.announcement-bar--holiday .announcement-bar__sep,
+  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(n+2) {
     display: none;
   }
 
-  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(2) {
-    display: inline-flex;
+  .announcement-bar.announcement-bar--holiday .announcement-bar__item:first-child {
     max-width: 100%;
     min-width: 0;
   }
 
-  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(2) .announcement-bar__sep {
-    display: none;
-  }
-
-  .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(2) > span {
-    white-space: normal;
-    text-wrap: balance;
+  .announcement-bar.announcement-bar--holiday .announcement-bar__item:first-child > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .hero-stage .hero {
@@ -144,21 +141,20 @@
   }
 
   .hero-stage .price-freeze {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 5px 6px;
+    gap: 5px 8px;
     padding: 6px 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     border-radius: 12px;
   }
 
   .hero-stage .price-freeze__header {
     min-width: 0;
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .hero-stage .price-freeze__tag {
@@ -173,7 +169,7 @@
   }
 
   .hero-stage .price-freeze__counters {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     flex-wrap: nowrap;
     gap: 4px;
@@ -184,7 +180,7 @@
     display: inline-flex;
     align-items: baseline;
     gap: 2.5px;
-    padding: 2.5px 5px;
+    padding: 2.5px 6px;
     border-radius: 7px;
     white-space: nowrap;
   }

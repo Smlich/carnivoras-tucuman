@@ -17,13 +17,10 @@ const navLinks = [
 ];
 
 const quickNavLinks = [
-  { id: 'catalogo', label: 'Ver catálogo →', href: '/catalogo.html', isCta: true },
-  { id: 'asesor-ia', label: 'Elegir planta IA', href: '/catalogo.html#asesor-catalogo', isTool: true },
+  { id: 'catalogo', label: 'Catálogo →', href: '/catalogo.html', isCta: true },
+  { id: 'asesor-ia', label: 'Asesor IA', href: '/catalogo.html#asesor-catalogo', isTool: true },
   { id: 'doctor-ia', label: 'Doctor IA', href: '/cuidados.html#doctor-ia', isTool: true },
   { id: 'cuidados', label: 'Cuidados', href: '/cuidados.html' },
-  { id: 'vivero', label: 'Fotos reales', href: '/vivero.html' },
-  { id: 'juegos', label: 'Juegos gratis', href: '/juegos.html' },
-  { id: 'contacto', label: 'Contacto', href: '/contacto.html' },
 ];
 
 function BagIcon() {

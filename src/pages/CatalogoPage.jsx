@@ -1,8 +1,6 @@
 import { Fragment } from 'react';
 import CatalogRecommender from '../components/CatalogRecommender';
 import ConnectedNextSteps from '../components/ConnectedNextSteps';
-import HolidayGiftBanner from '../components/HolidayGiftBanner';
-import HowToBuySection from '../components/HowToBuySection';
 import PageBanner from '../components/PageBanner';
 import ProductCatalog from '../components/ProductCatalog';
 import StoreLayout from '../components/StoreLayout';
@@ -68,20 +66,6 @@ function CatalogoPageContent({ products, cartQuantities, onAdd, onQuantityChange
       {settings.sections?.showCatalogRecommender !== false && (
         <CatalogRecommender products={products} onAdd={onAdd} />
       )}
-      <HolidayGiftBanner
-        variant="compact"
-        headingId="holiday-gift-catalog-title"
-        onSelectCombos={() => {
-          window.dispatchEvent(new CustomEvent('ct:filter-category', { detail: 'combos' }));
-          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }}
-      />
-      <HowToBuySection
-        id="como-comprar-catalogo"
-        titleId="catalog-how-to-buy-title"
-        aside="Sin cobro en la web: armás tu consulta en segundos y confirmamos stock, precio vigente y entrega por WhatsApp."
-        compact
-      />
       <ConnectedNextSteps current="catalogo" />
     </>
   );

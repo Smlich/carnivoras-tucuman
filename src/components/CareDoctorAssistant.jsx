@@ -234,40 +234,43 @@ export default function CareDoctorAssistant() {
       )}
 
       <form className="care-doctor__form" onSubmit={handleSubmit}>
-        <div className="care-doctor__row">
-          <label className="care-doctor__field">
-            <span>Especie aproximada</span>
-            <select value={species} onChange={(e) => setSpecies(e.target.value)} disabled={isLoading}>
-              {SPECIES_OPTIONS.map((opt) => (
-                <option key={opt.value || 'empty'} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="care-doctor__field">
-            <span>Dónde la tenés y qué agua usás (opcional)</span>
-            <input
-              type="text"
-              maxLength={120}
-              value={locationContext}
-              onChange={(e) => setLocationContext(e.target.value)}
-              disabled={isLoading}
-              placeholder="Ej. Balcón en Yerba Buena, sol de mañana, agua de lluvia"
-            />
-          </label>
-        </div>
-
         <label className="care-doctor__field">
           <span>¿Qué notás o qué querés consultar? *</span>
           <textarea
-            rows="3"
+            rows="2"
             maxLength={600}
             required
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             disabled={isLoading}
-            placeholder="Contanos si ves hojas negras, falta de gotas, sustrato seco, dudas de sol en Tucumán…"
+            placeholder="Contanos si ves hojas negras, falta de gotas, sustrato seco o dudas de sol…"
           />
         </label>
+
+        <details className="care-doctor__optional" open={Boolean(species || locationContext) || undefined}>
+          <summary>Indicar especie o ubicación (opcional)</summary>
+          <div className="care-doctor__row">
+            <label className="care-doctor__field">
+              <span>Especie aproximada</span>
+              <select value={species} onChange={(e) => setSpecies(e.target.value)} disabled={isLoading}>
+                {SPECIES_OPTIONS.map((opt) => (
+                  <option key={opt.value || 'empty'} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="care-doctor__field">
+              <span>Dónde la tenés y qué agua usás</span>
+              <input
+                type="text"
+                maxLength={120}
+                value={locationContext}
+                onChange={(e) => setLocationContext(e.target.value)}
+                disabled={isLoading}
+                placeholder="Ej. Balcón en Yerba Buena, sol de mañana, agua de lluvia"
+              />
+            </label>
+          </div>
+        </details>
 
         <div className="care-doctor__actions">
           <div className="care-doctor__upload-wrap">

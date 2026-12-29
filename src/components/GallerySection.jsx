@@ -34,15 +34,33 @@ function getGenusKey(label) {
   return 'vivero';
 }
 
+const GENUS_FILTERS = [
+  { id: 'all', label: 'Todas' },
+  { id: 'venus', label: 'Venus' },
+  { id: 'drosera', label: 'Drosera' },
+  { id: 'sarracenia', label: 'Sarracenia' },
+  { id: 'nepenthes', label: 'Nepenthes' },
+  { id: 'pinguicula', label: 'Pinguicula' },
+];
+
 export default function GallerySection({ defaultExpanded = false, showHeading = true }) {
   const { gallery: galleryItems, settings } = useSiteContent();
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const [activeGenus, setActiveGenus] = useState('all');
   const [activeIndex, setActiveIndex] = useState(null);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
-  const activeItem = activeIndex === null ? null : galleryItems[activeIndex] ?? null;
+  const filteredItems = activeGenus === 'all'
+    ? galleryItems
+    : galleryItems.filter((item) => getGenusKey(item.label) === activeGenus);
+  const activeItem = activeIndex === null ? null : filteredItems[activeIndex] ?? null;
   const activeWebpSrcSet = activeItem ? getGalleryWebpSrcSet(activeItem) : undefined;
-  const visibleItems = isExpanded ? galleryItems : galleryItems.slice(0, initialVisibleCount);
+  const visibleItems = isExpanded ? filteredItems : filteredItems.slice(0, initialVisibleCount);
+  const genusCounts = galleryItems.reduce((acc, item) => {
+    const key = getGenusKey(item.label);
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, { all: galleryItems.length });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -60,9 +78,9 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
   }, [activeItem]);
 
   useEffect(() => {
-    if (activeIndex === null || galleryItems.length < 2 || typeof Image === 'undefined') return;
-    const prevItem = galleryItems[(activeIndex - 1 + galleryItems.length) % galleryItems.length];
-    const nextItem = galleryItems[(activeIndex + 1) % galleryItems.length];
+    if (activeIndex === null || filteredItems.length < 2 || typeof Image === 'undefined') return;
+    const prevItem = filteredItems[(activeIndex - 1 + filteredItems.length) % filteredItems.length];
+    const nextItem = filteredItems[(activeIndex + 1) % filteredItems.length];
     for (const candidate of [prevItem, nextItem]) {
       const preloadUrl = getOptimizedGallery960Url(candidate);
       if (preloadUrl) {
@@ -70,17 +88,17 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
         img.src = preloadUrl;
       }
     }
-  }, [activeIndex, galleryItems]);
+  }, [activeIndex, filteredItems]);
 
   function handleViewerKeyDown(event) {
-    if (activeIndex === null || galleryItems.length === 0) return;
+    if (activeIndex === null || filteredItems.length === 0) return;
 
     if (event.key === 'ArrowRight') {
       event.preventDefault();
-      setActiveIndex((current) => (current + 1) % galleryItems.length);
+      setActiveIndex((current) => (current + 1) % filteredItems.length);
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      setActiveIndex((current) => (current - 1 + galleryItems.length) % galleryItems.length);
+      setActiveIndex((current) => (current - 1 + filteredItems.length) % filteredItems.length);
     }
   }
 
@@ -97,6 +115,25 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
               <p>Una colección de fotos reales, tomadas mientras cultivamos y observamos nuestras plantas.</p>
               <a className="text-link" href="/catalogo.html">Ver plantas del catálogo <span aria-hidden="true">↗</span></a>
             </div>
+          </div>
+        )}
+
+        {defaultExpanded && (
+          <div className="gallery-filters" role="group" aria-label="Filtrar álbum por especie">
+            {GENUS_FILTERS.filter((f) => f.id === 'all' || genusCounts[f.id] > 0).map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                className={'filter-chip' + (activeGenus === filter.id ? ' is-active' : '')}
+                aria-pressed={activeGenus === filter.id}
+                onClick={() => {
+                  setActiveGenus(filter.id);
+                  setActiveIndex(null);
+                }}
+              >
+                {filter.label} ({genusCounts[filter.id] || 0})
+              </button>
+            ))}
           </div>
         )}
 
@@ -136,7 +173,7 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
           })}
         </div>
 
-        {galleryItems.length > initialVisibleCount && (
+        {filteredItems.length > initialVisibleCount && !defaultExpanded && (
           <button
             className="gallery-section__toggle"
             type="button"
@@ -144,7 +181,7 @@ export default function GallerySection({ defaultExpanded = false, showHeading = 
             aria-controls="gallery-grid"
             onClick={() => setIsExpanded((expanded) => !expanded)}
           >
-            {isExpanded ? 'Mostrar una selección' : `Ver el álbum completo · ${galleryItems.length} fotos`}
+            {isExpanded ? 'Mostrar una selección' : `Ver el álbum completo · ${filteredItems.length} fotos`}
             <span aria-hidden="true">{isExpanded ? '↑' : '↓'}</span>
           </button>
         )}

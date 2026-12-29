@@ -5,7 +5,6 @@ import { SPECIES_SEO_PAGES } from '../data/species-seo';
 import GoogleReviewsSection from './GoogleReviewsSection';
 import HolidayGiftBanner from './HolidayGiftBanner';
 import HowToBuySection from './HowToBuySection';
-import LocalServiceStrip from './LocalServiceStrip';
 import ProductCard from './ProductCard';
 
 const CatalogLightbox = lazy(() => import('./CatalogLightbox'));
@@ -40,56 +39,29 @@ const DEFAULT_TRUST_BAR_ITEMS = [
 const DEFAULT_FEATURE_HUB_CARDS = [
   {
     index: '01',
-    tag: 'CATÁLOGO Y COMBOS',
-    title: 'Comprar sin registro ni cobro web',
-    description: 'Elegí plantas reales desde $4.000 o el Combo inicial, armá tu pedido y confirmalo directo por WhatsApp.',
-    href: '/catalogo.html',
-    cta: 'Abrir catálogo y precios',
+    tag: 'IA · ELEGIR PLANTA',
+    title: 'Asesor según tu luz',
+    description: 'Indicá tu sol y presupuesto: te recomienda 3 plantas ideales en stock hoy.',
+    href: '/catalogo.html#asesor-catalogo',
+    cta: 'Probar Asesor IA',
     highlight: true,
   },
   {
     index: '02',
-    tag: 'DIFERENCIADOR · IA 24/7',
-    title: 'Asesor para elegir tu planta',
-    description: 'Contanos cuántas horas de sol tenés (balcón, patio o ventana) y tu presupuesto: te recomienda las ideales hoy.',
-    href: '/catalogo.html#asesor-catalogo',
-    cta: 'Entrar al Asesor IA',
+    tag: 'IA + FOTO · 24/7',
+    title: 'Doctor de carnívoras',
+    description: 'Subí una foto o elegí un síntoma para recibir diagnóstico y primeros auxilios.',
+    href: '/cuidados.html#doctor-ia',
+    cta: 'Consultar Doctor IA',
     highlight: true,
   },
   {
     index: '03',
-    tag: 'DIFERENCIADOR · IA + FOTO',
-    title: 'Doctor de carnívoras 24/7',
-    description: '¿Trampas negras, hojas largas o sin gotitas? Subí una foto o tocá el síntoma para recibir primeros auxilios.',
-    href: '/cuidados.html#doctor-ia',
-    cta: 'Consultar al Doctor IA',
-    highlight: true,
-  },
-  {
-    index: '04',
-    tag: 'MANUAL ILUSTRADO',
-    title: 'Guía de riego, agua y sol',
-    description: 'Método de la bandeja paso a paso, agua apta (<50 ppm), aclimatación solar en Tucumán y tabla Sí vs Nunca.',
+    tag: 'MANUAL PASO A PASO',
+    title: 'Guía de agua, riego y sol',
+    description: 'Aprendé en 2 minutos el método de la bandeja y la aclimatación en Tucumán.',
     href: '/cuidados.html',
-    cta: 'Leer guía de cuidados',
-    highlight: false,
-  },
-  {
-    index: '05',
-    tag: 'FOTOS REALES',
-    title: 'Álbum del vivero sin filtros',
-    description: 'Recorré fotografías originales de nuestras Dionaea, Drosera, Sarracenia, Nepenthes y Pinguicula en cultivo.',
-    href: '/vivero.html',
-    cta: 'Ver álbum del vivero',
-    highlight: false,
-  },
-  {
-    index: '06',
-    tag: 'BENEFICIO GRATIS',
-    title: 'Juegos interactivos del vivero',
-    description: 'Jugá Dionaea Strike y Vivero Carnívoro gratis en modo invitado desde el celular, o guardá tu récord en el ranking.',
-    href: '/juegos.html',
-    cta: 'Jugar gratis ahora',
+    cta: 'Abrir guía ilustrada',
     highlight: false,
   },
 ];
@@ -272,10 +244,8 @@ export default function HomeHighlights({
 
           <nav className="home-intent-pills" aria-label="Accesos rápidos al catálogo">
             <a className="home-intent-pill is-highlight" href="/catalogo.html?categoria=combos">Combos para empezar</a>{' '}
-            <a className="home-intent-pill" href="/catalogo.html#asesor-catalogo">Elegir según mi luz (IA)</a>{' '}
             <a className="home-intent-pill" href="/catalogo.html?categoria=venus">Venus atrapamoscas</a>{' '}
-            <a className="home-intent-pill" href="/catalogo.html?categoria=otras">Otras especies fáciles</a>{' '}
-            <a className="home-intent-pill" href="/catalogo.html?categoria=especiales">Cultivares de colección</a>{' '}
+            <a className="home-intent-pill" href="/catalogo.html?categoria=otras">Especies fáciles</a>{' '}
             <a className="home-intent-pill" href="/catalogo.html?disponibles=1">Disponibles hoy</a>
           </nav>
 
@@ -325,10 +295,10 @@ export default function HomeHighlights({
             <div className="section-heading">
               <div>
                 <p className="eyebrow">
-                  <span className="eyebrow__line" /> Funciones y herramientas
+                  <span className="eyebrow__line" /> Herramientas y guías
                 </p>
                 <h2 id="funciones-vivero-title">
-                  Todo lo que podés hacer <em>en nuestra web.</em>
+                  Todo lo que necesitás <em>para acertar.</em>
                 </h2>
               </div>
               <p className="section-heading__aside">
@@ -357,6 +327,13 @@ export default function HomeHighlights({
                 </Fragment>
               ))}
             </div>
+
+            <div className="feature-hub__more">
+              <span className="feature-hub__more-label">Explorar también:</span>{' '}
+              <a className="home-intent-pill" href="/vivero.html">Álbum de fotos reales →</a>{' '}
+              <a className="home-intent-pill" href="/juegos.html">Juegos gratis del vivero →</a>{' '}
+              <a className="home-intent-pill" href="/catalogo.html">Todo el catálogo ({products.length}) →</a>
+            </div>
           </div>
         </section>
       )}
@@ -369,24 +346,18 @@ export default function HomeHighlights({
         />
       )}
 
-      <LocalServiceStrip />
-
       {sections.showSpeciesStrip !== false && (
         <section className="species-quick-strip" aria-labelledby="species-strip-title">
           <div className="page-shell species-quick-strip__inner">
-            <div className="species-quick-strip__head">
-              <p className="eyebrow"><span className="eyebrow__line" /> {home.speciesStripEyebrow || 'Guías por especie en Tucumán'}</p>
-              <h2 id="species-strip-title">
-                {home.speciesStripTitlePrefix || 'Buscá por'} <em>{home.speciesStripTitleEmphasis || 'especie.'}</em>
-              </h2>
-            </div>
+            <h2 id="species-strip-title" className="species-quick-strip__title">
+              {home.speciesStripTitlePrefix || 'Buscá por'} <em>{home.speciesStripTitleEmphasis || 'especie:'}</em>
+            </h2>
             <div className="species-quick-strip__links">
               {SPECIES_SEO_PAGES.map((species, idx) => (
                 <Fragment key={species.slug}>
                   {idx > 0 ? ' ' : null}
                   <a className="species-pill" href={`/${species.slug}.html`}>
-                    <strong>{species.shortName}</strong>{' '}
-                    <span>{species.scientificName}</span>
+                    <strong>{species.shortName}</strong>
                   </a>
                 </Fragment>
               ))}

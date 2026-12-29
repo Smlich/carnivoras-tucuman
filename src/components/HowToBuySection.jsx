@@ -1,15 +1,15 @@
 const HOW_TO_BUY_STEPS = [
   {
     title: 'Elegí tus plantas',
-    description: 'Explorá el catálogo con fotos reales del vivero y sumá al pedido las que más te gusten.',
+    description: 'Sumá al pedido tus favoritas desde el catálogo.',
   },
   {
-    title: 'Enviá la consulta por WhatsApp',
-    description: 'Con un clic te armamos el mensaje con tu selección, sin registro obligatorio ni cobro en la web.',
+    title: 'Enviá por WhatsApp',
+    description: 'Armamos el mensaje automático, sin registro ni cobro web.',
   },
   {
-    title: 'Coordinamos precio, retiro o envío',
-    description: 'Confirmamos stock vigente, te pasamos fotos si querés y acordamos retiro en Tucumán o envío.',
+    title: 'Retirá o recibí en el día',
+    description: 'Confirmamos stock real y coordinamos entrega en Tucumán.',
   },
 ];
 

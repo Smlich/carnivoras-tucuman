@@ -26,6 +26,13 @@ export default function ContactSection({ showHeading = true, showShortcuts = fal
             </h2>
           )}
           <p>{contactCopy.cardBody || `Te ayudamos a elegir según tu sol y espacio, respondemos dudas de cuidado y coordinamos entrega en ${settings.city}.`}</p>
+          {!showLocalService && (
+            <ul className="contact-card__local-pills" aria-label="Horarios, retiro y envíos en Tucumán">
+              <li>Lun a Dom · 09 a 20 h</li>{' '}
+              <li>Retiro sin cargo: Asunción 1474</li>{' '}
+              <li>Envíos Uber Gran Tucumán</li>
+            </ul>
+          )}
         </div>
         <div className="contact-card__action">
           <a className="button button--dark" href={createContactUrl(settings.whatsappDefaultMessage, settings)} target="_blank" rel="noopener noreferrer">
@@ -38,9 +45,8 @@ export default function ContactSection({ showHeading = true, showShortcuts = fal
               <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
               <circle cx="17.5" cy="6.7" r="1" fill="currentColor" />
             </svg>
-            <span>Seguinos en Instagram <strong>{settings.instagramHandle}</strong></span>
+            <span>Seguinos en Instagram <strong>{settings.instagramHandle}{'\u00A0'}<span aria-hidden="true">↗</span></strong></span>
             <span className="visually-hidden"> ({settings.storeName})</span>
-            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>

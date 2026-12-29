@@ -157,12 +157,6 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantity
             </a>{' '}
             <a className="text-link" href="/cuidados.html#doctor-ia">
               Diagnosticar mi {species.shortName} en Doctor IA <span aria-hidden="true">→</span>
-            </a>{' '}
-            <a className="text-link" href="/catalogo.html#asesor-catalogo">
-              ¿Tengo la luz ideal? Probar Asesor IA <span aria-hidden="true">→</span>
-            </a>{' '}
-            <a className="text-link" href="/vivero.html">
-              Ver fotos reales del vivero <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
@@ -188,22 +182,15 @@ function SpeciesContent({ slug, products, cartQuantities = {}, onAdd, onQuantity
         </div>
       </section>
 
-      <section className="home-directory section-pad" aria-labelledby="other-species-title">
-        <div className="page-shell">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow"><span className="eyebrow__line" /> Seguir explorando</p>
-              <h2 id="other-species-title">Otras especies de <em>Carnívoras Tucumán.</em></h2>
-            </div>
-          </div>
-
-          <div className="home-directory__grid">
-            {otherSpecies.map((entry, idx) => (
-              <a className="directory-card" key={entry.slug} href={`/${entry.slug}.html`}>
-                <span className="directory-card__index" aria-hidden="true">{String(idx + 1).padStart(2, '0')} · ESPECIE</span>
-                <h3>{entry.shortName}</h3>
-                <p>{entry.lead}</p>
-                <span className="directory-card__cta">Ver ficha en Tucumán <span aria-hidden="true">→</span></span>
+      <section className="species-quick-strip" aria-labelledby="other-species-title">
+        <div className="page-shell species-quick-strip__inner">
+          <h2 id="other-species-title" className="species-quick-strip__title">
+            Otras especies en <em>Tucumán:</em>
+          </h2>
+          <div className="species-quick-strip__links">
+            {otherSpecies.map((entry) => (
+              <a className="species-pill" key={entry.slug} href={`/${entry.slug}.html`}>
+                <strong>{entry.shortName}</strong>
               </a>
             ))}
           </div>

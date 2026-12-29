@@ -98,7 +98,7 @@
   }
 
   :root[data-seasonal="new-year"] .announcement-bar.announcement-bar--holiday .announcement-bar__item:nth-child(n+3):nth-child(-n+4) {
-    display: inline-flex;
+    display: none;
   }
 
   :root[data-seasonal="new-year"] .announcement-bar.announcement-bar--holiday .announcement-bar__sep {
@@ -396,14 +396,12 @@
 }
 
 :root[data-seasonal="new-year"] .price-freeze__header {
-  padding-right: 68px;
+  padding-right: 0;
 }
 
 :root[data-seasonal="new-year"] .holiday-price-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
+  position: static;
+  order: 3;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -418,6 +416,7 @@
   letter-spacing: .07em;
   line-height: 1.25;
   pointer-events: none;
+  white-space: nowrap;
   box-shadow: 0 4px 12px rgba(232, 196, 104, .22);
 }
 
@@ -428,27 +427,16 @@
 
 @media (max-width: 640px) {
   :root[data-seasonal="new-year"] .price-freeze {
-    padding-right: 64px;
-  }
-
-  :root[data-seasonal="new-year"] .price-freeze__header {
-    padding-right: 0;
+    padding-right: 12px;
   }
 
   :root[data-seasonal="new-year"] .holiday-price-badge {
-    top: 50%;
-    right: 8px;
     padding: 2px 7px;
     font-size: 9px;
-    transform: translateY(-50%);
   }
 }
 
-@media (max-width: 374px) {
-  :root[data-seasonal="new-year"] .price-freeze {
-    padding-right: 10px;
-  }
-
+@media (max-width: 390px) {
   :root[data-seasonal="new-year"] .holiday-price-badge {
     display: none;
   }

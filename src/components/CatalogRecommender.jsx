@@ -137,54 +137,19 @@ export default function CatalogRecommender({ products = [], onAdd }) {
           )}
 
           <form className="catalog-ai-form" onSubmit={handleSubmit}>
-            <label className="catalog-ai-field catalog-ai-field--wide">
-              <span>¿Cómo es tu lugar o qué buscás?</span>
-              <input
-                type="text"
-                maxLength={500}
-                required
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                disabled={isLoading}
-                placeholder="Ej. Tengo balcón con sol de mañana en San Miguel y es mi primera planta"
-              />
-            </label>
-
-            <div className="catalog-ai-row">
-              <label className="catalog-ai-field">
-                <span>Luz disponible (opcional)</span>
-                <select value={sunlight} onChange={(e) => setSunlight(e.target.value)} disabled={isLoading}>
-                  <option value="">Indistinto / Contame vos</option>
-                  <option value="sol-directo">Sol directo (4+ horas)</option>
-                  <option value="sol-parcial">Sol suave o parcial (2–4 hs)</option>
-                  <option value="luz-brillante-sin-sol">Luz brillante sin sol directo</option>
-                  <option value="interior-luminoso">Ventana interior muy luminosa</option>
-                </select>
-              </label>
-
-              <label className="catalog-ai-field">
-                <span>Experiencia</span>
-                <select value={experience} onChange={(e) => setExperience(e.target.value)} disabled={isLoading}>
-                  <option value="">Cualquiera</option>
-                  <option value="principiante">Primera carnívora</option>
-                  <option value="intermedio">Ya tuve alguna</option>
-                  <option value="coleccionista">Busco cultivares</option>
-                </select>
-              </label>
-
-              <label className="catalog-ai-field">
-                <span>Tope ARS (opcional)</span>
+            <div className="catalog-ai-primary-row">
+              <label className="catalog-ai-field catalog-ai-field--wide">
+                <span>¿Cómo es tu lugar o qué buscás?</span>
                 <input
-                  type="number"
-                  min="0"
-                  step="500"
-                  value={budgetMaxARS}
-                  onChange={(e) => setBudgetMaxARS(e.target.value)}
+                  type="text"
+                  maxLength={500}
+                  required
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
                   disabled={isLoading}
-                  placeholder="Ej. 15000"
+                  placeholder="Ej. Balcón con sol de mañana en San Miguel, primera planta"
                 />
               </label>
-
               <button
                 type="submit"
                 className="button button--dark catalog-ai-submit"
@@ -194,6 +159,45 @@ export default function CatalogRecommender({ products = [], onAdd }) {
                 {isLoading ? 'Buscando…' : 'Recomendar plantas'}
               </button>
             </div>
+
+            <details className="catalog-ai-optional">
+              <summary>Afinar por luz, experiencia o presupuesto (opcional)</summary>
+              <div className="catalog-ai-row catalog-ai-row--optional">
+                <label className="catalog-ai-field">
+                  <span>Luz disponible</span>
+                  <select value={sunlight} onChange={(e) => setSunlight(e.target.value)} disabled={isLoading}>
+                    <option value="">Indistinto / Contame vos</option>
+                    <option value="sol-directo">Sol directo (4+ horas)</option>
+                    <option value="sol-parcial">Sol suave o parcial (2–4 hs)</option>
+                    <option value="luz-brillante-sin-sol">Luz brillante sin sol directo</option>
+                    <option value="interior-luminoso">Ventana interior muy luminosa</option>
+                  </select>
+                </label>
+
+                <label className="catalog-ai-field">
+                  <span>Experiencia</span>
+                  <select value={experience} onChange={(e) => setExperience(e.target.value)} disabled={isLoading}>
+                    <option value="">Cualquiera</option>
+                    <option value="principiante">Primera carnívora</option>
+                    <option value="intermedio">Ya tuve alguna</option>
+                    <option value="coleccionista">Busco cultivares</option>
+                  </select>
+                </label>
+
+                <label className="catalog-ai-field">
+                  <span>Tope ARS</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="500"
+                    value={budgetMaxARS}
+                    onChange={(e) => setBudgetMaxARS(e.target.value)}
+                    disabled={isLoading}
+                    placeholder="Ej. 15000"
+                  />
+                </label>
+              </div>
+            </details>
           </form>
 
           {errorMessage && (

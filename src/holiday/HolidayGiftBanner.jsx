@@ -31,9 +31,11 @@ export default function HolidayGiftBanner({
   const titlePrefix = seasonal.titlePrefix || (isNewYear ? 'Empezá el 2027 con una carnívora' : 'Regalá una planta carnívora');
   const titleEmphasis = seasonal.titleEmphasis || 'viva y real.';
   const lead = seasonal.lead || (
-    isNewYear
-      ? 'Renová tu escritorio, balcón o patio este Año Nuevo (o sorprendé en Reyes): ejemplares aclimatados en Tucumán, guía ilustrada incluida y atención directa por WhatsApp.'
-      : 'Una idea original para Navidad y Reyes: ejemplares aclimatados en Tucumán, guía ilustrada incluida y entrega coordinada por WhatsApp.'
+    isCompact
+      ? 'Ejemplares aclimatados en Tucumán con guía ilustrada incluida, ideales para renovar tu espacio o regalar.'
+      : isNewYear
+        ? 'Renová tu escritorio, balcón o patio este Año Nuevo (o sorprendé en Reyes): ejemplares aclimatados en Tucumán, guía ilustrada incluida y atención directa por WhatsApp.'
+        : 'Una idea original para Navidad y Reyes: ejemplares aclimatados en Tucumán, guía ilustrada incluida y entrega coordinada por WhatsApp.'
   );
   const primaryLabel = seasonal.primaryCtaLabel || (isNewYear ? 'Ver combos para empezar 2027' : 'Ver combos para regalar');
   const primaryHref = getSafeHref(seasonal.primaryCtaHref, '/catalogo.html?categoria=combos');
@@ -121,7 +123,7 @@ export default function HolidayGiftBanner({
               </ul>
             )}
 
-            <p className="holiday-banner__delivery">{deliveryNote}</p>
+            {!isCompact && <p className="holiday-banner__delivery">{deliveryNote}</p>}
           </div>
 
           <div className="holiday-banner__side">

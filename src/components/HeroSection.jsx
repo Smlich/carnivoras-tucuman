@@ -150,20 +150,14 @@ export default function HeroSection() {
           </div>
 
           <div className="hero__tool-shortcuts" aria-label="Asistentes interactivos del vivero" data-nosnippet="">
-            <span className="hero__tool-shortcuts-label">Herramientas 24/7:</span>{' '}
+            <span className="hero__tool-shortcuts-label">Herramientas IA:</span>{' '}
             <a className="hero__tool-chip" href="/catalogo.html#asesor-catalogo">
-              Elegir planta según mi luz (IA) <span aria-hidden="true">→</span>
+              <span aria-hidden="true">✦</span> Elegir según mi luz <span aria-hidden="true">→</span>
             </a>{' '}
             <a className="hero__tool-chip" href="/cuidados.html#doctor-ia">
-              Doctor de carnívoras (foto/síntomas) <span aria-hidden="true">→</span>
+              <span aria-hidden="true">✦</span> Doctor con foto 24/7 <span aria-hidden="true">→</span>
             </a>
           </div>
-
-          <ul className="hero__micro-trust" aria-label="Ventajas principales" data-nosnippet="">
-            <li><span aria-hidden="true">★</span> 5,0 en Google Maps</li>{' '}
-            <li>Retiro sin cargo en San Miguel · Envíos Uber</li>{' '}
-            <li>Pagás recién al coordinar</li>
-          </ul>
 
           {settings.sections?.showHeroProof !== false
             && Boolean(typeof settings.heroProofTitle === 'string' && settings.heroProofTitle.trim())

@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { normalizeSearchText } from '../utils/normalize-text';
-import { formatCatalogPriceNote } from '../utils/price-freeze-duration';
 import ProductCard from './ProductCard';
 
 const CatalogLightbox = lazy(() => import('./CatalogLightbox'));
@@ -361,10 +360,10 @@ export default function ProductCatalog({
           {resultAnnouncement}
         </p>
 
-        <div className="catalog-results-bar">
+        <div className="catalog-results-bar" suppressHydrationWarning>
           <span>
-            Mostrando {visibleProducts.length} de {catalogProducts.length}{' '}
-            {catalogProducts.length === 1 ? 'ejemplar' : 'ejemplares'}
+            {visibleProducts.length} de {catalogProducts.length}{' '}
+            {catalogProducts.length === 1 ? 'planta' : 'plantas'} · Precios en ARS · Tocá una foto para ampliar
           </span>
           {hasActiveFilters && (
             <button type="button" className="text-link" onClick={resetFilters}>
@@ -372,10 +371,6 @@ export default function ProductCatalog({
             </button>
           )}
         </div>
-
-        <p className="catalog-note" suppressHydrationWarning>
-          {formatCatalogPriceNote(settings)}
-        </p>
 
         {visibleProducts.length > 0 ? (
           <div className="product-grid">

@@ -27,8 +27,7 @@ export default function ProductCard({
   const showGiftTag = isHolidayActive(settings)
     && seasonal.catalogGiftBadgeEnabled !== false
     && !isOutOfStock
-    && (product.category === 'combos' || (settings.featuredProductIds || []).includes(product.id));
-  const specimenCode = `ESP. ${String((Number.isFinite(index) ? index : 0) + 1).padStart(2, '0')}`;
+    && product.category === 'combos';
   const stockPill = getStockPill(product.stockStatus);
   const restockUrl = isOutOfStock
     ? createContactUrl(`Hola, quería consultar cuándo vuelve a estar disponible ${product.name} en Tucumán.`, settings)
@@ -63,7 +62,6 @@ export default function ProductCard({
       <div className="product-card__body">
         <div className="product-card__meta">
           <ul className="product-card__tags" data-nosnippet="" aria-label="Estado del ejemplar">
-            <li className="product-card__tag-item"><span className="product-card__index">{specimenCode}</span></li>{' '}
             <li className="product-card__tag-item"><span className={`product-card__stock-pill ${stockPill.modifier}`}>{stockPill.label}</span></li>
             {showGiftTag && (
               <>
@@ -80,9 +78,6 @@ export default function ProductCard({
         </div>
         <h3>{product.name}</h3>
         <p className="product-card__description">{product.description}</p>
-        <p className="product-card__note">
-          {isOutOfStock ? 'Sin stock momentáneo · Consultá próxima fecha' : product.note}
-        </p>
         <button
           className="product-card__detail-link"
           type="button"
@@ -91,7 +86,7 @@ export default function ProductCard({
           aria-label={'Ver ficha de ' + product.name}
           onClick={() => onInspect(product)}
         >
-          Ver ficha <span aria-hidden="true">↗</span>
+          Ver detalle <span aria-hidden="true">↗</span>
         </button>
         <div className="product-card__footer">
           <strong className="product-card__price">{formatPrice(product.price)}</strong>
