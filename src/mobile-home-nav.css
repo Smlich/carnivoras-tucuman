@@ -44,14 +44,9 @@
   }
 
   .hero-stage .hero__lead {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: clip;
-    margin-bottom: 14px;
-    font-size: 14px;
-    line-height: 1.48;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
   }
 }
 
@@ -124,7 +119,7 @@
   .hero-stage .hero__lead {
     margin-bottom: 10px;
     font-size: 13.5px;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
   .hero-stage .hero__actions {
@@ -145,9 +140,13 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 5px 8px;
-    padding: 6px 10px;
-    margin-bottom: 12px;
-    border-radius: 12px;
+    width: fit-content;
+    padding: 5px 11px 5px 5px;
+    margin-bottom: 14px;
+    border: 1px solid rgba(183, 244, 62, .28);
+    border-radius: 999px;
+    background: rgba(8, 30, 22, .82);
+    box-shadow: none;
   }
 
   .hero-stage .price-freeze__header {
@@ -159,8 +158,10 @@
 
   .hero-stage .price-freeze__tag {
     padding: 3px 6px;
+    border-radius: 999px;
     font-size: 9px;
     letter-spacing: .03em;
+    line-height: 1.15;
     white-space: nowrap;
   }
 
@@ -172,17 +173,28 @@
     display: inline-flex;
     align-items: center;
     flex-wrap: nowrap;
-    gap: 4px;
+    gap: 8px;
     min-width: 0;
   }
 
   .hero-stage .price-freeze__unit {
     display: inline-flex;
-    align-items: baseline;
-    gap: 2.5px;
-    padding: 2.5px 6px;
-    border-radius: 7px;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    line-height: 1;
     white-space: nowrap;
+  }
+
+  .hero-stage .price-freeze__unit + .price-freeze__unit::before {
+    content: "·";
+    margin-right: 4px;
+    color: rgba(207, 224, 207, .55);
+    font-size: 10px;
+    line-height: 1;
   }
 
   .hero-stage .price-freeze__unit strong {
@@ -193,6 +205,7 @@
   .hero-stage .price-freeze__unit span {
     font-size: 9px;
     letter-spacing: .02em;
+    line-height: 1;
   }
 
   .hero-stage .hero__micro-trust,
@@ -201,7 +214,7 @@
   }
 
   .hero-stage .hero__visual {
-    width: min(100%, 260px);
+    width: min(100%, 228px);
     margin-inline: auto;
     padding: 0;
   }
@@ -212,7 +225,7 @@
   }
 
   .hero-stage .hero__photo-frame {
-    aspect-ratio: 0.84;
+    aspect-ratio: 0.94;
     max-height: none;
     border-radius: 36% 36% 12px 12px;
   }
@@ -277,9 +290,10 @@
 
   .trust-strip .trust-strip__link,
   .trust-strip .trust-strip__card {
-    padding: 10px 12px;
+    padding: 9px 11px;
     gap: 5px;
-    border-radius: 12px;
+    border-radius: 10px;
+    box-shadow: none;
   }
 
   .trust-strip .trust-strip__badge {
@@ -463,28 +477,84 @@
   .home-directory .home-directory__grid {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 359px) {
+  .hero-stage .hero {
+    padding-block: 10px 18px;
+    gap: 10px;
+  }
+
+  .hero-stage .hero__eyebrow-wrap {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .hero-stage .hero__eyebrow-wrap .eyebrow {
+    gap: 6px;
+    font-size: 9.5px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .hero-stage .hero__eyebrow-wrap .eyebrow__line {
+    width: 16px;
+  }
+
+  .hero-stage .eyebrow__help {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .hero-stage .hero h1 {
+    font-size: 1.52rem;
+    margin-bottom: 6px;
+  }
+
+  .hero-stage .hero__lead {
+    font-size: 12.5px;
+    line-height: 1.38;
+    margin-bottom: 8px;
+  }
 
   .hero-stage .price-freeze {
-    padding: 7px 10px;
-    gap: 4px 6px;
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding: 4px 8px 4px 4px;
+    margin-bottom: 10px;
   }
 
   .hero-stage .price-freeze__tag {
     padding: 3px 6px;
-    font-size: 9px;
+    font-size: 8px;
+    letter-spacing: .02em;
+  }
+
+  .hero-stage .price-freeze__counters {
+    gap: 4px;
   }
 
   .hero-stage .price-freeze__unit {
-    padding: 2px 5px;
     gap: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .hero-stage .price-freeze__unit + .price-freeze__unit::before {
+    margin-right: 2px;
+    font-size: 9px;
   }
 
   .hero-stage .price-freeze__unit strong {
-    font-size: 11.5px;
+    font-size: 10.5px;
   }
 
   .hero-stage .price-freeze__unit span {
-    font-size: 9px;
+    font-size: 8px;
+    letter-spacing: 0;
   }
 }
 

@@ -1,5 +1,4 @@
 import { useSiteContent } from '../context/SiteContentContext';
-import { getCatalogGiftBadgeLabel, isHolidayActive } from '../holiday/holiday-config';
 import { formatPrice } from '../utils/format-price';
 import { createContactUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
@@ -22,12 +21,6 @@ export default function ProductCard({
 }) {
   const { settings } = useSiteContent();
   const isOutOfStock = product.stockStatus === 'unavailable';
-  const seasonal = settings.seasonal || {};
-  const giftBadgeLabel = getCatalogGiftBadgeLabel(settings);
-  const showGiftTag = isHolidayActive(settings)
-    && seasonal.catalogGiftBadgeEnabled !== false
-    && !isOutOfStock
-    && product.category === 'combos';
   const stockPill = getStockPill(product.stockStatus);
   const restockUrl = isOutOfStock
     ? createContactUrl(`Hola, quería consultar cuándo vuelve a estar disponible ${product.name} en Tucumán.`, settings)
@@ -63,16 +56,6 @@ export default function ProductCard({
         <div className="product-card__meta">
           <ul className="product-card__tags" data-nosnippet="" aria-label="Estado del ejemplar">
             <li className="product-card__tag-item"><span className={`product-card__stock-pill ${stockPill.modifier}`}>{stockPill.label}</span></li>
-            {showGiftTag && (
-              <>
-                {' '}
-                <li className="product-card__tag-item">
-                  <span className="product-card__gift-tag" data-holiday-only="">
-                    <span aria-hidden="true">✦</span> {giftBadgeLabel}
-                  </span>
-                </li>
-              </>
-            )}
           </ul>
           <p className="product-card__species">{product.species}</p>
         </div>

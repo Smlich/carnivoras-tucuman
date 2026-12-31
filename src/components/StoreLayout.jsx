@@ -160,7 +160,7 @@ function StorefrontShell({ currentPage, currentSpeciesSlug = '', children }) {
         <div className="floating-cart-bar" role="region" aria-label="Resumen rápido de tu pedido" data-nosnippet="">
           <div className="floating-cart-bar__info">
             <span className="floating-cart-bar__count">
-              {cart.count} {cart.count === 1 ? 'planta' : 'plantas'} en tu pedido
+              {cart.count} {cart.count === 1 ? 'planta' : 'plantas'}
             </span>
             <strong className="floating-cart-bar__total">{formatPrice(cartTotal)}</strong>
           </div>
@@ -172,7 +172,7 @@ function StorefrontShell({ currentPage, currentSpeciesSlug = '', children }) {
               onPointerEnter={prefetchCartDrawer}
               onFocus={prefetchCartDrawer}
             >
-              Ver detalle
+              Pedido
             </button>
             {hasUnavailableCartItems ? (
               <button

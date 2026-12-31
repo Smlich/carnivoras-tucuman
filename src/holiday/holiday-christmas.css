@@ -193,34 +193,27 @@
   width: 54%;
 }
 
-/* Guirnalda sinusoidal SVG luminosa (flujo normal, sin tapar contenido) */
+/* Línea de acento sutil dorada (reemplaza la guirnalda de focos) */
 :root[data-seasonal="christmas"] .holiday-garland {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 24px;
+  height: 2px !important;
+  border: 0 !important;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(90deg, #061911 0%, #0d2a1e 50%, #241015 100%);
+  background: linear-gradient(90deg, rgba(230, 188, 83, 0.08) 0%, rgba(230, 188, 83, 0.55) 50%, rgba(230, 188, 83, 0.08) 100%) !important;
 }
 
-:root[data-seasonal="christmas"] .holiday-garland--header {
-  border-bottom: 1px solid rgba(230, 188, 83, .22);
-}
-
-:root[data-seasonal="christmas"] .holiday-garland--footer {
-  border-top: 1px solid rgba(230, 188, 83, .22);
-}
-
+:root[data-seasonal="christmas"] .holiday-garland--header,
+:root[data-seasonal="christmas"] .holiday-garland--footer,
 :root[data-seasonal="christmas"] .holiday-garland:empty {
-  height: 7px;
-  border-bottom: 1px solid rgba(230, 188, 83, .22);
+  height: 2px !important;
+  border: 0 !important;
 }
 
 :root[data-seasonal="christmas"] .holiday-garland__svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  display: none !important;
 }
 
 :root[data-seasonal="christmas"] .holiday-bulb--gold {
@@ -263,19 +256,16 @@
 }
 
 @media (max-width: 640px) {
-  :root[data-seasonal="christmas"] .holiday-garland {
-    height: 18px;
-  }
-
+  :root[data-seasonal="christmas"] .holiday-garland,
   :root[data-seasonal="christmas"] .holiday-garland:empty {
-    height: 6px;
+    height: 2px !important;
   }
 }
 
 /* Nieve y destellos dorados sutiles detrás del texto (z-index: 0), acelerados por GPU */
 :root[data-seasonal="christmas"] .holiday-snowfall {
   --snow-fall-dist: 680px;
-  --snow-peak-opacity: .36;
+  --snow-peak-opacity: .18;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -285,17 +275,17 @@
 
 :root[data-seasonal="christmas"] .holiday-snowfall--banner {
   --snow-fall-dist: 290px;
-  --snow-peak-opacity: .32;
+  --snow-peak-opacity: .15;
 }
 
 :root[data-seasonal="christmas"] .holiday-snowfall--footer {
   --snow-fall-dist: 580px;
-  --snow-peak-opacity: .24;
+  --snow-peak-opacity: .12;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1023px) {
   :root[data-seasonal="christmas"] .holiday-snowfall {
-    --snow-peak-opacity: .26;
+    display: none !important;
   }
 }
 
@@ -350,10 +340,10 @@
     transform: translate3d(0, 0, 0);
   }
   12% {
-    opacity: var(--snow-peak-opacity, .36);
+    opacity: var(--snow-peak-opacity, .18);
   }
   86% {
-    opacity: calc(var(--snow-peak-opacity, .36) * .78);
+    opacity: calc(var(--snow-peak-opacity, .18) * .78);
   }
   100% {
     opacity: 0;
@@ -364,7 +354,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-seasonal="christmas"] .holiday-snow__flake {
     animation: none;
-    opacity: .18;
+    opacity: .1;
     will-change: auto;
   }
 
@@ -430,17 +420,16 @@
   border-color: rgba(230, 188, 83, .36);
 }
 
-/* Gorro frontal limpio apoyado al ras del borde superior recto de .price-freeze */
+/* Contador con borde dorado sutil (simétrico con Año Nuevo, sin offsets de gorro) */
 :root[data-seasonal="christmas"] .price-freeze {
   position: relative;
-  overflow: visible;
-  margin-top: 40px;
-  border-color: rgba(230, 188, 83, .38);
-  border-top: 2px solid var(--holiday-gold);
+  border-color: rgba(230, 188, 83, .42);
+  border-radius: 999px;
+  box-shadow: none;
 }
 
 :root[data-seasonal="christmas"] .price-freeze__header {
-  padding-right: 58px;
+  padding-right: 0;
 }
 
 :root[data-seasonal="christmas"] .holiday-price-hat {
@@ -464,10 +453,6 @@
 }
 
 @media (max-width: 640px) {
-  :root[data-seasonal="christmas"] .price-freeze {
-    margin-top: 23px;
-  }
-
   :root[data-seasonal="christmas"] .price-freeze__header {
     padding-right: 0;
   }

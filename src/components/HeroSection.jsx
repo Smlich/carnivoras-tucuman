@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { defaultSiteSettings } from '../data/site-defaults';
 import { formatFreezeUnit, getPriceFreezeDuration } from '../utils/price-freeze-duration';
-import HolidaySnowfall from '../holiday/HolidaySnowfall';
-import HolidayHeroDecor, { HolidayPriceHat } from '../holiday/HolidayHeroDecor';
 
 const DEFAULT_HERO_IMAGE = '/images/gallery/jarro-con-gotas.jpeg';
 
@@ -83,8 +81,6 @@ export default function HeroSection() {
   return (
     <section className="hero-stage" id="inicio" aria-labelledby="hero-title">
       <div className="hero-stage__grid" aria-hidden="true" />
-      <HolidaySnowfall variant="hero" />
-      <HolidayHeroDecor />
       <div className="hero page-shell">
         <div className="hero__copy">
           <div className="hero__eyebrow-wrap" ref={latWrapRef}>
@@ -118,7 +114,6 @@ export default function HeroSection() {
 
           {settings.priceFreezeEnabled && (
             <div className="price-freeze" aria-live="polite" data-nosnippet="">
-              <HolidayPriceHat />
               <div className="price-freeze__header">
                 <span className="price-freeze__tag">{priceFreezeTag}</span>
                 <span className="price-freeze__since">{priceFreezeLabel}</span>
@@ -141,21 +136,20 @@ export default function HeroSection() {
           )}
 
           <div className="hero__actions">
-            <a className="button button--dark" href="/catalogo.html">
+            <a className="button button--dark hero__primary-cta" href="/catalogo.html">
               {heroPrimaryCtaLabel} <span aria-hidden="true">↗</span>
             </a>{' '}
-            <a className="button button--outline-light" href="/cuidados.html">
+            <a className="hero__secondary-link" href="/cuidados.html">
               {heroSecondaryCtaLabel} <span aria-hidden="true">→</span>
             </a>
           </div>
 
           <div className="hero__tool-shortcuts" aria-label="Asistentes interactivos del vivero" data-nosnippet="">
-            <span className="hero__tool-shortcuts-label">Herramientas IA:</span>{' '}
             <a className="hero__tool-chip" href="/catalogo.html#asesor-catalogo">
-              <span aria-hidden="true">✦</span> Elegir según mi luz <span aria-hidden="true">→</span>
+              <span aria-hidden="true">✦</span> Asesor según mi luz
             </a>{' '}
             <a className="hero__tool-chip" href="/cuidados.html#doctor-ia">
-              <span aria-hidden="true">✦</span> Doctor con foto 24/7 <span aria-hidden="true">→</span>
+              <span aria-hidden="true">✦</span> Doctor IA con foto
             </a>
           </div>
 

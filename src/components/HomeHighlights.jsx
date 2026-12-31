@@ -3,7 +3,6 @@ import { useSiteContent } from '../context/SiteContentContext';
 import { defaultSiteSettings } from '../data/site-defaults';
 import { SPECIES_SEO_PAGES } from '../data/species-seo';
 import GoogleReviewsSection from './GoogleReviewsSection';
-import HolidayGiftBanner from './HolidayGiftBanner';
 import HowToBuySection from './HowToBuySection';
 import ProductCard from './ProductCard';
 
@@ -265,9 +264,6 @@ export default function HomeHighlights({
           <div className="home-highlights__footer">
             <a className="button button--dark" href="/catalogo.html">
               {home.featuredCtaLabel || 'Ver el catálogo completo'} ({products.length} plantas) <span aria-hidden="true">→</span>
-            </a>{' '}
-            <a className="text-link" href="/cuidados.html">
-              {home.featuredSecondaryLabel || 'Leer guía de cuidados antes de elegir'} <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
@@ -331,14 +327,11 @@ export default function HomeHighlights({
             <div className="feature-hub__more">
               <span className="feature-hub__more-label">Explorar también:</span>{' '}
               <a className="home-intent-pill" href="/vivero.html">Álbum de fotos reales →</a>{' '}
-              <a className="home-intent-pill" href="/juegos.html">Juegos gratis del vivero →</a>{' '}
-              <a className="home-intent-pill" href="/catalogo.html">Todo el catálogo ({products.length}) →</a>
+              <a className="home-intent-pill" href="/juegos.html">Juegos gratis del vivero →</a>
             </div>
           </div>
         </section>
       )}
-
-      <HolidayGiftBanner variant="compact" headingId="holiday-gift-title" />
 
       {sections.showHowToBuy !== false && (
         <HowToBuySection

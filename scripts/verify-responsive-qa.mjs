@@ -715,7 +715,10 @@ async function launchHeadlessBrowser(browserExe, userDataDir) {
   return { proc, debugPort, wsUrl: pageTarget.webSocketDebuggerUrl };
 }
 
-async function inspectViewportLayout(cdp, { checkBottomFloatingOverlap = true } = {}) {
+async function inspectViewportLayout(
+  cdp,
+  { checkBottomFloatingOverlap = true, checkMobileQuickNav = false, checkHeroLead = false } = {},
+) {
   await cdp.evalJS(`window.scrollTo({ top: 0, left: 0, behavior: 'instant' })`);
   await cdp.waitAnimationFrames(1);
 
@@ -783,6 +786,104 @@ async function inspectViewportLayout(cdp, { checkBottomFloatingOverlap = true } 
       overflowing,
     };
   })()`);
+
+  let mobileQuickNavReport = {
+    checked: false,
+    visible: false,
+    innerOverflow: false,
+    innerScrollWidth: 0,
+    innerClientWidth: 0,
+    clippedPills: [],
+  };
+  if (checkMobileQuickNav) {
+    mobileQuickNavReport = await cdp.evalJS(`(() => {
+      const nav = document.querySelector('.mobile-quick-nav');
+      if (!nav) {
+        return {
+          checked: true,
+          visible: false,
+          innerOverflow: false,
+          innerScrollWidth: 0,
+          innerClientWidth: 0,
+          clippedPills: [],
+        };
+      }
+      const st = getComputedStyle(nav);
+      const nr = nav.getBoundingClientRect();
+      if (
+        st.display === 'none' ||
+        st.visibility === 'hidden' ||
+        Number(st.opacity) === 0 ||
+        nr.width <= 0.5 ||
+        nr.height <= 0.5
+      ) {
+        return {
+          checked: true,
+          visible: false,
+          innerOverflow: false,
+          innerScrollWidth: 0,
+          innerClientWidth: 0,
+          clippedPills: [],
+        };
+      }
+
+      const innerWidth = window.innerWidth;
+      const inner = nav.querySelector('.mobile-quick-nav__inner');
+      const innerScrollWidth = inner ? inner.scrollWidth : 0;
+      const innerClientWidth = inner ? inner.clientWidth : 0;
+      const innerOverflow = inner ? innerScrollWidth > innerClientWidth + 1 : false;
+
+      const clippedPills = [];
+      for (const pill of nav.querySelectorAll('.mobile-quick-nav__pill')) {
+        const ps = getComputedStyle(pill);
+        const r = pill.getBoundingClientRect();
+        if (
+          ps.display === 'none' ||
+          ps.visibility === 'hidden' ||
+          Number(ps.opacity) === 0 ||
+          r.width <= 0.5 ||
+          r.height <= 0.5
+        ) {
+          continue;
+        }
+        if (r.left < -1 || r.right > innerWidth + 1) {
+          clippedPills.push({
+            text: (pill.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40),
+            left: Math.round(r.left * 10) / 10,
+            right: Math.round(r.right * 10) / 10,
+            innerWidth,
+          });
+        }
+      }
+
+      return {
+        checked: true,
+        visible: true,
+        innerOverflow,
+        innerScrollWidth,
+        innerClientWidth,
+        clippedPills,
+      };
+    })()`);
+  }
+
+  let heroLeadReport = { checked: false, missing: false, scrollHeight: 0, clientHeight: 0, truncated: false };
+  if (checkHeroLead) {
+    heroLeadReport = await cdp.evalJS(`(() => {
+      const el = document.querySelector('.hero__lead');
+      if (!el) return { checked: true, missing: true, scrollHeight: 0, clientHeight: 0, truncated: true };
+      const scrollHeight = el.scrollHeight;
+      const clientHeight = el.clientHeight;
+      return {
+        checked: true,
+        missing: false,
+        scrollHeight,
+        clientHeight,
+        truncated: scrollHeight > clientHeight + 2,
+        text: (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 80),
+      };
+    })()`);
+  }
 
   let bottomOverlapReport = { checked: false, overlaps: [] };
   if (checkBottomFloatingOverlap) {
@@ -852,7 +953,120 @@ async function inspectViewportLayout(cdp, { checkBottomFloatingOverlap = true } 
     })()`);
   }
 
-  return { overflowReport, bottomOverlapReport };
+  return { overflowReport, mobileQuickNavReport, heroLeadReport, bottomOverlapReport };
+}
+
+async function assertFloatingCartBarIntegrity(cdp, contextLabel) {
+  const report = await cdp.evalJS(`(() => {
+    const bar = document.querySelector('.floating-cart-bar');
+    if (!bar) return { visible: false, issues: [] };
+    const barStyle = getComputedStyle(bar);
+    const barRect = bar.getBoundingClientRect();
+    if (
+      barStyle.display === 'none' ||
+      barStyle.visibility === 'hidden' ||
+      Number(barStyle.opacity) === 0 ||
+      barRect.width <= 0.5 ||
+      barRect.height <= 0.5
+    ) {
+      return { visible: false, issues: [] };
+    }
+
+    const round = (n) => Math.round(n * 10) / 10;
+    const rectObj = (r) => r ? {
+      left: round(r.left),
+      top: round(r.top),
+      right: round(r.right),
+      bottom: round(r.bottom),
+      width: round(r.width),
+      height: round(r.height),
+    } : null;
+    const isVisibleEl = (el) => {
+      if (!el) return false;
+      const st = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return (
+        st.display !== 'none' &&
+        st.visibility !== 'hidden' &&
+        Number(st.opacity) > 0 &&
+        r.width > 0.5 &&
+        r.height > 0.5
+      );
+    };
+
+    const info = bar.querySelector('.floating-cart-bar__info');
+    const actions = bar.querySelector('.floating-cart-bar__actions');
+    const edit = bar.querySelector('.floating-cart-bar__edit');
+    const cta = bar.querySelector('.floating-cart-bar__cta');
+    const count = bar.querySelector('.floating-cart-bar__count');
+    const total = bar.querySelector('.floating-cart-bar__total');
+
+    const issues = [];
+    if (!info || !actions) {
+      issues.push(\`Missing required elements (info=\${Boolean(info)}, actions=\${Boolean(actions)})\`);
+      return { visible: true, issues };
+    }
+
+    const infoRect = info.getBoundingClientRect();
+    const actionsRect = actions.getBoundingClientRect();
+    const editRect = isVisibleEl(edit) ? edit.getBoundingClientRect() : null;
+    const ctaRect = isVisibleEl(cta) ? cta.getBoundingClientRect() : null;
+    const innerWidth = window.innerWidth;
+    const isStackedGrid = innerWidth <= 359 && ctaRect && infoRect.bottom <= ctaRect.top + 1;
+
+    if (isStackedGrid) {
+      if (infoRect.bottom > ctaRect.top) {
+        issues.push(\`Stacked layout: info bottom (\${round(infoRect.bottom)}) > cta top (\${round(ctaRect.top)})\`);
+      }
+      if (editRect && infoRect.right > editRect.left - 2) {
+        issues.push(\`Stacked layout: info right (\${round(infoRect.right)}) > edit left - 2 (\${round(editRect.left - 2)})\`);
+      }
+    } else {
+      if (infoRect.right > actionsRect.left - 2) {
+        issues.push(\`info right (\${round(infoRect.right)}) > actions left - 2 (\${round(actionsRect.left - 2)})\`);
+      }
+      if (editRect && infoRect.right > editRect.left - 2) {
+        issues.push(\`info right (\${round(infoRect.right)}) > edit left - 2 (\${round(editRect.left - 2)})\`);
+      }
+      if (ctaRect && infoRect.right > ctaRect.left - 2) {
+        issues.push(\`info right (\${round(infoRect.right)}) > cta left - 2 (\${round(ctaRect.left - 2)})\`);
+      }
+    }
+
+    const infoClientWidth = info.clientWidth;
+    const textChecks = [];
+    for (const [label, el] of [['.floating-cart-bar__count', count], ['.floating-cart-bar__total', total]]) {
+      if (!isVisibleEl(el)) continue;
+      const sw = el.scrollWidth;
+      const r = el.getBoundingClientRect();
+      textChecks.push({ label, text: (el.textContent || '').trim(), scrollWidth: sw, infoClientWidth, rect: rectObj(r) });
+      if (sw > infoClientWidth + 2) {
+        issues.push(\`\${label} overflows .floating-cart-bar__info (scrollWidth=\${sw} > clientWidth+2=\${infoClientWidth + 2})\`);
+      }
+    }
+
+    return {
+      visible: true,
+      innerWidth,
+      isStackedGrid: Boolean(isStackedGrid),
+      issues,
+      rects: {
+        bar: rectObj(barRect),
+        info: rectObj(infoRect),
+        actions: rectObj(actionsRect),
+        edit: rectObj(editRect),
+        cta: rectObj(ctaRect),
+      },
+      textChecks,
+    };
+  })()`);
+
+  if (!report.visible) return;
+  assert.equal(
+    report.issues.length,
+    0,
+    `.floating-cart-bar internal collision/overflow at ${contextLabel}: ${report.issues.join('; ')} | details=${JSON.stringify({ rects: report.rects, textChecks: report.textChecks })}`,
+  );
 }
 
 function formatMatrix(title, rowLabels, colLabels, resultsMap) {
@@ -1092,6 +1306,7 @@ async function runInteractiveFlows({ cdp, origin, debugPort, mainWsUrl, siteStor
         false,
         `.live-announcement overlaps .floating-cart-bar: ${JSON.stringify(toastOverlap)}`,
       );
+      await assertFloatingCartBarIntegrity(cdp, `${vp.label} after Quick-View add`);
 
       // Verify inline stepper inside CatalogLightbox increments & decrements
       await cdp.waitFor(
@@ -1229,6 +1444,7 @@ async function runInteractiveFlows({ cdp, origin, debugPort, mainWsUrl, siteStor
         0,
         `.floating-cart-bar overlaps footer/visit-counter at ${vp.label}: ${JSON.stringify(floatingCartLayout.bottomOverlapReport.overlaps)}`,
       );
+      await assertFloatingCartBarIntegrity(cdp, `${vp.label} after closing CartDrawer`);
 
       // Clear cart cleanly for subsequent tests
       await cdp.clickSelector('.floating-cart-bar__edit');
@@ -1447,13 +1663,35 @@ async function main() {
         try {
           await cdp.setViewport(vp);
 
-          const { overflowReport, bottomOverlapReport } = await inspectViewportLayout(cdp, {
+          const {
+            overflowReport,
+            mobileQuickNavReport,
+            heroLeadReport,
+            bottomOverlapReport,
+          } = await inspectViewportLayout(cdp, {
             checkBottomFloatingOverlap: true,
+            checkMobileQuickNav: [320, 360, 390, 768].includes(vp.width),
+            checkHeroLead: page === 'index.html',
           });
 
           if (overflowReport.hasHorizontalOverflow || overflowReport.overflowing.length > 0) {
             throw new Error(
               `Overflow: scrollWidth=${overflowReport.scrollWidth}, innerWidth=${overflowReport.innerWidth}, elements=${JSON.stringify(overflowReport.overflowing)}`,
+            );
+          }
+
+          if (
+            mobileQuickNavReport.visible &&
+            (mobileQuickNavReport.innerOverflow || mobileQuickNavReport.clippedPills.length > 0)
+          ) {
+            throw new Error(
+              `Mobile quick-nav clipping/overflow: innerScrollWidth=${mobileQuickNavReport.innerScrollWidth}, innerClientWidth=${mobileQuickNavReport.innerClientWidth}, clippedPills=${JSON.stringify(mobileQuickNavReport.clippedPills)}`,
+            );
+          }
+
+          if (heroLeadReport.checked && (heroLeadReport.missing || heroLeadReport.truncated)) {
+            throw new Error(
+              `Hero lead truncated/missing: missing=${heroLeadReport.missing}, scrollHeight=${heroLeadReport.scrollHeight}, clientHeight=${heroLeadReport.clientHeight}, text=${JSON.stringify(heroLeadReport.text || '')}`,
             );
           }
 

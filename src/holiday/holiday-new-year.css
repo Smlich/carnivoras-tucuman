@@ -106,34 +106,27 @@
   }
 }
 
-/* Guirnalda cálida champán, perla y bronce (sin focos rojos navideños) */
+/* Línea de acento sutil champán (reemplaza la guirnalda de focos) */
 :root[data-seasonal="new-year"] .holiday-garland {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 22px;
+  height: 2px !important;
+  border: 0 !important;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(90deg, #04130d 0%, #0b261c 50%, #04130d 100%);
+  background: linear-gradient(90deg, rgba(232, 196, 104, 0.08) 0%, rgba(232, 196, 104, 0.55) 50%, rgba(232, 196, 104, 0.08) 100%) !important;
 }
 
-:root[data-seasonal="new-year"] .holiday-garland--header {
-  border-bottom: 1px solid rgba(232, 196, 104, .26);
-}
-
-:root[data-seasonal="new-year"] .holiday-garland--footer {
-  border-top: 1px solid rgba(232, 196, 104, .26);
-}
-
+:root[data-seasonal="new-year"] .holiday-garland--header,
+:root[data-seasonal="new-year"] .holiday-garland--footer,
 :root[data-seasonal="new-year"] .holiday-garland:empty {
-  height: 6px;
-  border-bottom: 1px solid rgba(232, 196, 104, .24);
+  height: 2px !important;
+  border: 0 !important;
 }
 
 :root[data-seasonal="new-year"] .holiday-garland__svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  display: none !important;
 }
 
 :root[data-seasonal="new-year"] .holiday-garland__cord {
@@ -185,14 +178,14 @@
 
 @media (max-width: 640px) {
   :root[data-seasonal="new-year"] .holiday-garland {
-    height: 16px;
+    height: 2px !important;
   }
 }
 
 /* Motas ascendentes de luminiscencia champán (no nieve blanca) */
 :root[data-seasonal="new-year"] .holiday-snowfall {
   --ny-rise-dist: 660px;
-  --ny-peak-opacity: .48;
+  --ny-peak-opacity: .2;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -202,17 +195,17 @@
 
 :root[data-seasonal="new-year"] .holiday-snowfall--banner {
   --ny-rise-dist: 280px;
-  --ny-peak-opacity: .42;
+  --ny-peak-opacity: .16;
 }
 
 :root[data-seasonal="new-year"] .holiday-snowfall--footer {
   --ny-rise-dist: 560px;
-  --ny-peak-opacity: .32;
+  --ny-peak-opacity: .14;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1023px) {
   :root[data-seasonal="new-year"] .holiday-snowfall {
-    --ny-peak-opacity: .34;
+    display: none !important;
   }
 }
 
@@ -269,10 +262,10 @@
     transform: translate3d(0, 0, 0) scale(.7);
   }
   15% {
-    opacity: var(--ny-peak-opacity, .48);
+    opacity: var(--ny-peak-opacity, .2);
   }
   80% {
-    opacity: calc(var(--ny-peak-opacity, .48) * .68);
+    opacity: calc(var(--ny-peak-opacity, .2) * .68);
   }
   100% {
     opacity: 0;
@@ -283,7 +276,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-seasonal="new-year"] .holiday-snow__flake {
     animation: none;
-    opacity: .22;
+    opacity: .12;
     will-change: auto;
   }
 
@@ -351,8 +344,9 @@
 /* Contador con sello inline "✦ 2027" (cero desborde superior en móvil) */
 :root[data-seasonal="new-year"] .price-freeze {
   position: relative;
-  border-color: rgba(232, 196, 104, .46);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(247, 227, 168, .18);
+  border-color: rgba(232, 196, 104, .42);
+  border-radius: 999px;
+  box-shadow: none;
 }
 
 /* Cohesión Año Nuevo 2027 en páginas estáticas, atajos IA y tarjetas de juegos */
@@ -426,10 +420,6 @@
 }
 
 @media (max-width: 640px) {
-  :root[data-seasonal="new-year"] .price-freeze {
-    padding-right: 12px;
-  }
-
   :root[data-seasonal="new-year"] .holiday-price-badge {
     padding: 2px 7px;
     font-size: 9px;
