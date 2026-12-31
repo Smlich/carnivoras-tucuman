@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createApiHandler } from '../../netlify/functions/api.mjs';
 import { THEME_PRESETS, defaultSiteSettings, mergeSiteSettings } from '../../src/data/site-defaults.js';
+import {
+  SEASONAL_AUTO_END_ISO,
+  getActiveSeasonalTheme,
+  isHolidayActive,
+  isHolidayGarlandEnabled,
+  isHolidaySnowEnabled,
+  isSeasonalExpired,
+} from '../../src/holiday/holiday-config.js';
 import { createApp } from '../src/app.js';
 import { createAdminToken } from '../src/auth/admin-session.js';
 import { orderCreateSchema, siteSettingsSchema } from '../src/schemas/admin-schemas.js';
@@ -769,5 +777,63 @@ test('mergeSiteSettings actualiza textos heredados de un solo juego y respeta te
   assert.equal(customPreserved.pages.juegos.lead, 'Bajada personalizada por el administrador.');
   assert.equal(customPreserved.home.directoryCards[0].description, 'Texto propio editado por el administrador.');
 });
+
+test('expiración automática estacional post-Reyes apaga tema/efectos desde 2027-01-08 00:00 ART y respeta override manual', () => {
+  const beforeEnd = '2027-01-07T23:59:59-03:00';
+  const atEnd = '2027-01-08T00:00:00-03:00';
+  const afterEnd = '2027-01-10T12:00:00-03:00';
+
+  assert.equal(defaultSiteSettings.seasonal.autoEndAt, SEASONAL_AUTO_END_ISO);
+  assert.equal(isSeasonalExpired(defaultSiteSettings, beforeEnd), false);
+  assert.equal(getActiveSeasonalTheme(defaultSiteSettings, beforeEnd), 'new-year');
+  assert.equal(isHolidayActive(defaultSiteSettings, beforeEnd), true);
+  assert.equal(isHolidayGarlandEnabled(defaultSiteSettings, beforeEnd), true);
+  assert.equal(isHolidaySnowEnabled(defaultSiteSettings, beforeEnd), true);
+
+  assert.equal(isSeasonalExpired(defaultSiteSettings, atEnd), true);
+  assert.equal(getActiveSeasonalTheme(defaultSiteSettings, atEnd), 'off');
+  assert.equal(isHolidayActive(defaultSiteSettings, atEnd), false);
+  assert.equal(isHolidayGarlandEnabled(defaultSiteSettings, atEnd), false);
+  assert.equal(isHolidaySnowEnabled(defaultSiteSettings, atEnd), false);
+
+  const manualOverride = mergeSiteSettings({
+    seasonal: { enabled: true, themeId: 'new-year', autoEndAt: '' },
+  });
+  assert.equal(isSeasonalExpired(manualOverride, afterEnd), false);
+  assert.equal(getActiveSeasonalTheme(manualOverride, afterEnd), 'new-year');
+  assert.equal(isHolidayActive(manualOverride, afterEnd), true);
+
+  const legacyWithoutAutoEnd = {
+    seasonal: { enabled: true, themeId: 'new-year', garlandEnabled: true, snowEnabled: true },
+  };
+  assert.equal(isSeasonalExpired(legacyWithoutAutoEnd, beforeEnd), false);
+  assert.equal(isSeasonalExpired(legacyWithoutAutoEnd, atEnd), true);
+  assert.equal(getActiveSeasonalTheme(legacyWithoutAutoEnd, atEnd), 'off');
+
+  const customFuture = mergeSiteSettings({
+    seasonal: {
+      enabled: true,
+      themeId: 'christmas',
+      campaignEpoch: '2027-new-year',
+      autoEndAt: '2027-01-20T00:00:00-03:00',
+    },
+  });
+  assert.equal(getActiveSeasonalTheme(customFuture, afterEnd), 'christmas');
+  assert.equal(getActiveSeasonalTheme(customFuture, '2027-01-20T00:00:00-03:00'), 'off');
+
+  const basePayload = {
+    storeName: defaultSiteSettings.storeName,
+    city: defaultSiteSettings.city,
+    whatsappNumber: defaultSiteSettings.whatsappNumber,
+    whatsappDisplay: defaultSiteSettings.whatsappDisplay,
+    instagramUrl: defaultSiteSettings.instagramUrl,
+    instagramHandle: defaultSiteSettings.instagramHandle,
+  };
+  assert.throws(() => siteSettingsSchema.parse({
+    ...basePayload,
+    seasonal: { ...defaultSiteSettings.seasonal, autoEndAt: 'fecha-mala' },
+  }));
+});
+
 
 

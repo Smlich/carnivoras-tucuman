@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { fetchUnlockedGames } from '../services/games-api';
+import './games-section.css';
 
 const SSR_ORIGIN_FALLBACK = 'https://carnivorastucuman.com.ar';
 

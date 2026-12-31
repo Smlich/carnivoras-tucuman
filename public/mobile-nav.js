@@ -227,6 +227,7 @@ function applyThemeTokens(theme) {
 
 function applySeasonalState(settings) {
   const root = document.documentElement;
+  const SEASONAL_AUTO_END_ISO = '2027-01-08T00:00:00-03:00';
   const rawSeasonal = settings.seasonal && typeof settings.seasonal === 'object' ? settings.seasonal : {};
   const isLegacyUntouchedChristmas = !rawSeasonal.campaignEpoch
     && rawSeasonal.enabled !== false
@@ -241,9 +242,15 @@ function applySeasonalState(settings) {
         announcementText: 'Empezá el 2027 cultivando vida real · Retiro sin cargo en San Miguel y envíos por Uber',
       }
     : rawSeasonal;
-  const isActive = seasonal.enabled !== false && seasonal.themeId !== 'none';
+  const rawEnd = typeof seasonal.autoEndAt === 'string'
+    ? seasonal.autoEndAt.trim()
+    : (seasonal.autoEndAt === undefined ? SEASONAL_AUTO_END_ISO : '');
+  const endMs = rawEnd ? Date.parse(rawEnd) : NaN;
+  const isExpired = Boolean(rawEnd && Number.isFinite(endMs) && Date.now() >= endMs);
+  const isActive = seasonal.enabled !== false && seasonal.themeId !== 'none' && !isExpired;
   root.dataset.seasonal = isActive ? (seasonal.themeId === 'christmas' ? 'christmas' : 'new-year') : 'off';
   root.dataset.garland = isActive && seasonal.garlandEnabled !== false ? 'on' : 'off';
+  root.dataset.holidaySnow = isActive && seasonal.snowEnabled !== false ? 'on' : 'off';
 
   const showAnnouncementBar = isActive && settings.sections?.showAnnouncementBar !== false;
   document.querySelectorAll('[data-seasonal-bar]').forEach((bar) => {
@@ -286,6 +293,17 @@ function applySeasonalState(settings) {
     setTextIfPresent('[data-seasonal-badge]', seasonal.badge);
   }
 }
+
+(function clearExpiredStaticSeasonal() {
+  const defaultEndMs = Date.parse('2027-01-08T00:00:00-03:00');
+  const current = document.documentElement.dataset.seasonal;
+  if (current && current !== 'off' && Number.isFinite(defaultEndMs) && Date.now() >= defaultEndMs) {
+    applySeasonalState({
+      seasonal: { enabled: false, themeId: 'none' },
+      sections: { showAnnouncementBar: false },
+    });
+  }
+})();
 
 (async function hydrateStaticSiteSettings() {
   try {

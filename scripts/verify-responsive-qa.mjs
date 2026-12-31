@@ -1344,6 +1344,34 @@ async function runInteractiveFlows({ cdp, origin, debugPort, mainWsUrl, siteStor
         `CartDrawer elements must not overflow viewport: ${JSON.stringify(drawerLayout.overflowReport.overflowing)}`,
       );
 
+      // Check CartDrawer sticky footer & WhatsApp CTA are immediately visible without scrolling
+      const stickyFooterCheck = await cdp.evalJS(`(() => {
+        const footer = document.querySelector('.cart-drawer__footer');
+        const waBtn = footer?.querySelector('a[href^="https://wa.me/"]');
+        if (!footer || !waBtn) return { missing: true };
+        const fr = footer.getBoundingClientRect();
+        const wr = waBtn.getBoundingClientRect();
+        return {
+          missing: false,
+          footerTop: fr.top,
+          footerBottom: fr.bottom,
+          footerHeight: fr.height,
+          waTop: wr.top,
+          waBottom: wr.bottom,
+          waHeight: wr.height,
+          vh: window.innerHeight,
+        };
+      })()`);
+      assert.equal(stickyFooterCheck.missing, false, 'Expected .cart-drawer__footer and WhatsApp CTA');
+      assert.ok(
+        stickyFooterCheck.footerTop >= 0 && stickyFooterCheck.footerBottom <= stickyFooterCheck.vh + 1 && stickyFooterCheck.footerHeight >= 40,
+        `Sticky .cart-drawer__footer must be immediately visible at ${vp.label}: ${JSON.stringify(stickyFooterCheck)}`,
+      );
+      assert.ok(
+        stickyFooterCheck.waTop >= 0 && stickyFooterCheck.waBottom <= stickyFooterCheck.vh + 1 && stickyFooterCheck.waHeight >= 40,
+        `Sticky WhatsApp CTA must be immediately visible at ${vp.label}: ${JSON.stringify(stickyFooterCheck)}`,
+      );
+
       // CartDrawer: payment reassurance, quantity stepper, cross-sell + remove, delivery selector, copy summary, order POST
       const hasPaymentNote = await cdp.evalJS(`Boolean(document.querySelector('.cart-drawer .cart-payment-note'))`);
       assert.equal(hasPaymentNote, true, 'Expected .cart-payment-note inside CartDrawer');
@@ -1390,8 +1418,12 @@ async function runInteractiveFlows({ cdp, origin, debugPort, mainWsUrl, siteStor
         `Expected WhatsApp URL to include selected deliveryMethod "${chosenDelivery}"`,
       );
 
-      // Fill customer name & notes
+      // Fill customer name & optional notes (open collapsible details first)
       await cdp.setInputValue('.cart-drawer input[required]', `Comprador ${vp.label}`);
+      const hasOptionalToggle = await cdp.evalJS(`Boolean(document.querySelector('.cart-drawer .cart-optional__summary'))`);
+      if (hasOptionalToggle) {
+        await cdp.clickSelector('.cart-drawer .cart-optional__summary');
+      }
       const notesSelector = '.cart-drawer .cart-customer-field:not(.cart-delivery-field) input:not([required])';
       const notesInputExists = await cdp.evalJS(`Boolean(document.querySelector(${JSON.stringify(notesSelector)}))`);
       if (notesInputExists) {

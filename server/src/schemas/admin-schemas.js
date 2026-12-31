@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SEASONAL_AUTO_END_ISO } from '../../../src/holiday/holiday-config.js';
 
 const safePathOrHttpsUrl = z.string().trim().min(1).refine(
   (value) => {
@@ -104,6 +105,12 @@ const seasonalSettingsSchema = z.object({
   enabled: z.boolean().default(true),
   themeId: z.enum(['new-year', 'christmas', 'none']).default('new-year'),
   campaignEpoch: z.string().trim().min(2).max(40).default('2027-new-year'),
+  autoEndAt: z
+    .string()
+    .trim()
+    .max(40)
+    .refine((val) => val === '' || Number.isFinite(Date.parse(val)), 'Fecha de finalización automática inválida')
+    .default(SEASONAL_AUTO_END_ISO),
   badge: z.string().trim().min(2).max(40).default('Año Nuevo 2027'),
   announcementText: z.string().trim().min(4).max(160).default('Empezá el 2027 cultivando vida real · Retiro sin cargo en San Miguel y envíos por Uber'),
   eyebrow: z.string().trim().min(2).max(60).default('Temporada 2027 · Vivero en Tucumán'),

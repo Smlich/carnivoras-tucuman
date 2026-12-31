@@ -4,8 +4,10 @@ import { saveAdminSettings } from '../../services/admin-api';
 import {
   CHRISTMAS_SEASONAL_PRESET,
   NEW_YEAR_SEASONAL_PRESET,
+  SEASONAL_AUTO_END_ISO,
   SEASONAL_CAMPAIGN_EPOCH,
   isHolidayActive,
+  isSeasonalExpired,
 } from '../../holiday/holiday-config.js';
 
 const SUB_TABS = [
@@ -202,6 +204,7 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                   enabled: true,
                   themeId: 'new-year',
                   campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                  autoEndAt: Date.now() >= Date.parse(SEASONAL_AUTO_END_ISO) ? '' : SEASONAL_AUTO_END_ISO,
                 })}
               >
                 ✦ Activar Año Nuevo 2027 (1 clic)
@@ -214,6 +217,7 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                   enabled: true,
                   themeId: 'christmas',
                   campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                  autoEndAt: Date.now() >= Date.parse(SEASONAL_AUTO_END_ISO) ? '' : SEASONAL_AUTO_END_ISO,
                 })}
               >
                 Modo Navidad (1 clic)
@@ -259,6 +263,28 @@ export default function AdminSettingsTab({ settings, products, gallery = [], onC
                   <option value="christmas">Navidad Botánica</option>
                   <option value="none">Desactivado</option>
                 </select>
+              </label>
+              <label className="admin-field">
+                <span>Apagado automático</span>
+                <select
+                  value={typeof seasonal.autoEndAt === 'string' ? seasonal.autoEndAt : SEASONAL_AUTO_END_ISO}
+                  onChange={(e) => updateSeasonal({ autoEndAt: e.target.value })}
+                >
+                  <option value={SEASONAL_AUTO_END_ISO}>Automático tras Reyes · 08/01/2027 00:00 hs (ARG)</option>
+                  <option value="">Manual · sin apagado automático</option>
+                  {typeof seasonal.autoEndAt === 'string'
+                    && seasonal.autoEndAt !== ''
+                    && seasonal.autoEndAt !== SEASONAL_AUTO_END_ISO && (
+                      <option value={seasonal.autoEndAt}>Fecha personalizada ({seasonal.autoEndAt})</option>
+                  )}
+                </select>
+                <small>
+                  {isSeasonalExpired({ seasonal })
+                    ? 'Finalizada automáticamente tras el cierre configurado.'
+                    : (seasonal.autoEndAt === ''
+                      ? 'Modo manual: seguirá activa hasta que la apagues.'
+                      : 'Activa hasta el 07/01/2027 23:59 hs (ARG).')}
+                </small>
               </label>
             </div>
 

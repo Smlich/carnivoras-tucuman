@@ -5,7 +5,7 @@ import { isHolidayActive, isNewYearTheme } from '../holiday/holiday-config';
 import { formatPrice } from '../utils/format-price';
 import { createOrderMessage, createWhatsAppUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
-import '../mobile-catalog.css';
+import './cart-drawer.css';
 
 function legacyCopyText(text) {
   if (typeof document === 'undefined') return false;
@@ -223,6 +223,7 @@ export default function CartDrawer({
   if (!isOpen) return null;
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
 
   function logOrderInquiry(trimmedName, trimmedNotes, selectedDelivery) {
     if (import.meta.env.VITE_STATIC_PREVIEW === 'true' || items.length === 0) return;
@@ -279,6 +280,7 @@ export default function CartDrawer({
     if (trimmedName.length < 2) {
       event.preventDefault();
       setNameError('Ingresá tu nombre para enviar la consulta por WhatsApp.');
+      nameInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       nameInputRef.current?.focus();
       return;
     }
@@ -320,7 +322,14 @@ export default function CartDrawer({
         <div className="cart-drawer__header">
           <div>
             <p className="eyebrow"><span className="eyebrow__line" /> {cartCopy.eyebrow || 'Tu selección'}</p>
-            <h2 id="cart-title">{cartCopy.title || 'Mi pedido'}</h2>
+            <div className="cart-drawer__title-row">
+              <h2 id="cart-title">{cartCopy.title || 'Mi pedido'}</h2>
+              {items.length > 0 && (
+                <span className="cart-drawer__count">
+                  {totalUnits} {totalUnits === 1 ? 'planta' : 'plantas'}
+                </span>
+              )}
+            </div>
           </div>
           <button className="icon-button" type="button" onClick={onClose} aria-label="Cerrar pedido">×</button>
         </div>
@@ -334,185 +343,185 @@ export default function CartDrawer({
           </div>
         ) : (
           <>
-            <ol className="cart-steps-strip" aria-label="Cómo continúa tu pedido">
-              <li><strong>1</strong><span>Tu selección</span></li>
-              <li><strong>2</strong><span>Entrega</span></li>
-              <li><strong>3</strong><span>WhatsApp sin pago</span></li>
-            </ol>
-            <ul className="cart-items">
-              {items.map((item) => (
-                <li className="cart-item" key={item.id}>
-                  <CatalogImage
-                    src={item.image}
-                    alt=""
-                    className="cart-item__image"
-                    pictureClassName="cart-item__picture"
-                    sizes="80px"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="cart-item__info">
-                    <strong>{item.name}</strong>
-                    <span>{formatPrice(item.price)} cada uno</span>
-                    {item.stockStatus === 'unavailable' && (
-                      <small className="cart-item__unavailable">Sin stock momentáneo · quitalo para continuar</small>
-                    )}
-                    <div className="cart-item__controls">
-                      <div className="quantity-control" role="group" aria-label={'Cantidad de ' + item.name}>
-                        <button type="button" onClick={() => onQuantityChange(item.id, item.quantity - 1)} aria-label={'Quitar una unidad de ' + item.name}>−</button>
-                        <span aria-live="polite">{item.quantity}</span>
-                        <button type="button" onClick={() => onQuantityChange(item.id, item.quantity + 1)} aria-label={'Agregar una unidad de ' + item.name}>+</button>
+            <div className="cart-drawer__body">
+              <ul className="cart-items">
+                {items.map((item) => (
+                  <li className="cart-item" key={item.id}>
+                    <CatalogImage
+                      src={item.image}
+                      alt=""
+                      className="cart-item__image"
+                      pictureClassName="cart-item__picture"
+                      sizes="80px"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="cart-item__info">
+                      <strong>{item.name}</strong>
+                      <span>{formatPrice(item.price)} cada uno</span>
+                      {item.stockStatus === 'unavailable' && (
+                        <small className="cart-item__unavailable">Sin stock momentáneo · quitalo para continuar</small>
+                      )}
+                      <div className="cart-item__controls">
+                        <div className="quantity-control" role="group" aria-label={'Cantidad de ' + item.name}>
+                          <button type="button" onClick={() => onQuantityChange(item.id, item.quantity - 1)} aria-label={'Quitar una unidad de ' + item.name}>−</button>
+                          <span aria-live="polite">{item.quantity}</span>
+                          <button type="button" onClick={() => onQuantityChange(item.id, item.quantity + 1)} aria-label={'Agregar una unidad de ' + item.name}>+</button>
+                        </div>
+                        <button
+                          type="button"
+                          className="cart-item__remove"
+                          onClick={() => onQuantityChange(item.id, 0)}
+                          aria-label={'Quitar ' + item.name + ' del pedido'}
+                        >
+                          Quitar
+                        </button>
                       </div>
+                    </div>
+                    <strong className="cart-item__subtotal">{formatPrice(item.price * item.quantity)}</strong>
+                  </li>
+                ))}
+              </ul>
+
+              {crossSellProduct && (
+                <div className="cart-cross-sell" aria-label="Sugerencia para completar tu pedido">
+                  <span className="cart-cross-sell__label">Completá tu pedido</span>
+                  <div className="cart-cross-sell__card">
+                    <CatalogImage
+                      src={crossSellProduct.image}
+                      alt=""
+                      className="cart-cross-sell__img"
+                      sizes="52px"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="cart-cross-sell__info">
+                      <strong>{crossSellProduct.name}</strong>
+                      <span>{formatPrice(crossSellProduct.price)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="cart-cross-sell__btn"
+                      onClick={() => onAdd(crossSellProduct)}
+                      aria-label={'Sumar ' + crossSellProduct.name + ' al pedido'}
+                    >
+                      + Sumar
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="cart-checkout-fields">
+                {isSignedIn && (
+                  <p className="cart-account-pill">
+                    <span aria-hidden="true">✓</span> Cuenta activa: {userEmail || 'conectada'}
+                  </p>
+                )}
+                <label className="cart-customer-field">
+                  <span>Tu nombre y apellido *</span>
+                  <input
+                    ref={nameInputRef}
+                    type="text"
+                    autoComplete="name"
+                    maxLength={80}
+                    required
+                    aria-invalid={nameError ? 'true' : undefined}
+                    aria-describedby={nameError ? 'cart-name-error' : undefined}
+                    value={customerName}
+                    onChange={(event) => {
+                      hasEditedNameRef.current = true;
+                      setCustomerName(event.target.value);
+                      if (nameError && event.target.value.trim().length >= 2) setNameError('');
+                    }}
+                    placeholder="Ej. María González o Facundo"
+                  />
+                  {nameError && <small id="cart-name-error" className="cart-field-error" role="alert">{nameError}</small>}
+                </label>
+                <label className="cart-customer-field cart-delivery-field">
+                  <span>Preferencia de entrega</span>
+                  <select value={deliveryMethod} onChange={(event) => setDeliveryMethod(event.target.value)}>
+                    <option value="">A coordinar por WhatsApp</option>
+                    <option value="Retiro en San Miguel de Tucumán">Retiro en San Miguel de Tucumán</option>
+                    <option value="Envío en Tucumán (a coordinar)">Envío en Tucumán (a coordinar)</option>
+                    <option value="Consultar envío a otra localidad">Consultar envío a otra localidad</option>
+                  </select>
+                </label>
+
+                <details className="cart-optional" open={Boolean(customerNotes || isGiftOrder) || undefined}>
+                  <summary className="cart-optional__summary">
+                    Nota de entrega{showGiftOption ? ', regalo' : ''}{!isSignedIn && (googleAvailable || facebookAvailable) ? ' o ingresar' : ''} (opcional)
+                  </summary>
+                  <div className="cart-optional__content">
+                    <label className="cart-customer-field">
+                      <span>Nota o zona de entrega (opcional)</span>
+                      <input
+                        type="text"
+                        maxLength={300}
+                        value={customerNotes}
+                        onChange={(event) => setCustomerNotes(event.target.value)}
+                        placeholder="Ej. Barrio Norte, prefiero entrega por la tarde"
+                      />
+                    </label>
+                    {showGiftOption && (
                       <button
                         type="button"
-                        className="cart-item__remove"
-                        onClick={() => onQuantityChange(item.id, 0)}
-                        aria-label={'Quitar ' + item.name + ' del pedido'}
+                        className={'cart-gift-toggle' + (isGiftOrder ? ' is-active' : '')}
+                        aria-pressed={isGiftOrder}
+                        onClick={() => setIsGiftOrder((value) => !value)}
                       >
-                        Quitar
+                        <span className="cart-gift-toggle__icon" aria-hidden="true">
+                          {isNewYear ? (
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                              <path
+                                d="M12 2.5 14.7 9.3 21.5 12 14.7 14.7 12 21.5 9.3 14.7 2.5 12 9.3 9.3 12 2.5Z"
+                                fill="currentColor"
+                              />
+                            </svg>
+                          ) : (
+                            <picture className="cart-gift-toggle__render">
+                              <source type="image/webp" srcSet="/images/holiday/ornament-bauble.webp" />
+                              <img src="/images/holiday/ornament-bauble.png" alt="" width="22" height="28" loading="lazy" decoding="async" />
+                            </picture>
+                          )}
+                        </span>
+                        <span className="cart-gift-toggle__copy">
+                          <strong>{isNewYear ? 'Es para regalar (Año Nuevo / Reyes)' : 'Es para regalar en estas Fiestas'}</strong>
+                          <small>Avisamos por WhatsApp para prepararla para regalo</small>
+                        </span>
+                        <span className="cart-gift-toggle__state">{isGiftOrder ? 'Activo ✓' : 'Sumar'}</span>
                       </button>
-                    </div>
-                  </div>
-                  <strong className="cart-item__subtotal">{formatPrice(item.price * item.quantity)}</strong>
-                </li>
-              ))}
-            </ul>
-
-            {crossSellProduct && (
-              <div className="cart-cross-sell" aria-label="Sugerencia para completar tu pedido">
-                <span className="cart-cross-sell__label">Completá tu pedido</span>
-                <div className="cart-cross-sell__card">
-                  <CatalogImage
-                    src={crossSellProduct.image}
-                    alt=""
-                    className="cart-cross-sell__img"
-                    sizes="52px"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="cart-cross-sell__info">
-                    <strong>{crossSellProduct.name}</strong>
-                    <span>{formatPrice(crossSellProduct.price)}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="cart-cross-sell__btn"
-                    onClick={() => onAdd(crossSellProduct)}
-                    aria-label={'Sumar ' + crossSellProduct.name + ' al pedido'}
-                  >
-                    + Sumar
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="cart-summary">
-              <div className={'cart-google-status' + (isSignedIn ? ' is-registered' : '')}>
-                <div>
-                  <span>Estado de cuenta</span>
-                  <strong>
-                    {authProvider === 'facebook'
-                      ? 'Registrado con Facebook'
-                      : authProvider === 'email'
-                        ? 'Cuenta con correo'
-                        : isSignedIn
-                          ? 'Registrado con Google'
-                          : 'Consulta sin registro'}
-                  </strong>
-                  <small>
-                    {isSignedIn
-                      ? (userEmail || 'Cuenta activa para tu pedido')
-                      : 'Podés consultar igual sin crear cuenta.'}
-                  </small>
-                </div>
-                {!isSignedIn && (googleAvailable || facebookAvailable) && (
-                  <button
-                    type="button"
-                    className="cart-google-status__btn"
-                    onClick={() => signInWithProvider(googleAvailable ? 'google' : 'facebook', `${window.location.pathname || '/'}${window.location.search || ''}`).catch(() => {})}
-                  >
-                    {googleAvailable ? 'Ingresar con Google' : 'Ingresar con Facebook'}
-                  </button>
-                )}
-              </div>
-              <label className="cart-customer-field">
-                <span>Tu nombre y apellido *</span>
-                <input
-                  ref={nameInputRef}
-                  type="text"
-                  autoComplete="name"
-                  maxLength={80}
-                  required
-                  aria-invalid={nameError ? 'true' : undefined}
-                  aria-describedby={nameError ? 'cart-name-error' : undefined}
-                  value={customerName}
-                  onChange={(event) => {
-                    hasEditedNameRef.current = true;
-                    setCustomerName(event.target.value);
-                    if (nameError && event.target.value.trim().length >= 2) setNameError('');
-                  }}
-                  placeholder="Ej. María González o Facundo"
-                />
-                {nameError && <small id="cart-name-error" className="cart-field-error" role="alert">{nameError}</small>}
-              </label>
-              <label className="cart-customer-field cart-delivery-field">
-                <span>Preferencia de entrega</span>
-                <select value={deliveryMethod} onChange={(event) => setDeliveryMethod(event.target.value)}>
-                  <option value="">A coordinar por WhatsApp</option>
-                  <option value="Retiro en San Miguel de Tucumán">Retiro en San Miguel de Tucumán</option>
-                  <option value="Envío en Tucumán (a coordinar)">Envío en Tucumán (a coordinar)</option>
-                  <option value="Consultar envío a otra localidad">Consultar envío a otra localidad</option>
-                </select>
-              </label>
-              <label className="cart-customer-field">
-                <span>Nota o zona de entrega (opcional)</span>
-                <input
-                  type="text"
-                  maxLength={300}
-                  value={customerNotes}
-                  onChange={(event) => setCustomerNotes(event.target.value)}
-                  placeholder="Ej. Barrio Norte, prefiero entrega por la tarde"
-                />
-              </label>
-              {showGiftOption && (
-                <button
-                  type="button"
-                  className={'cart-gift-toggle' + (isGiftOrder ? ' is-active' : '')}
-                  aria-pressed={isGiftOrder}
-                  onClick={() => setIsGiftOrder((value) => !value)}
-                >
-                  <span className="cart-gift-toggle__icon" aria-hidden="true">
-                    {isNewYear ? (
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-                        <path
-                          d="M12 2.5 14.7 9.3 21.5 12 14.7 14.7 12 21.5 9.3 14.7 2.5 12 9.3 9.3 12 2.5Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    ) : (
-                      <picture className="cart-gift-toggle__render">
-                        <source type="image/webp" srcSet="/images/holiday/ornament-bauble.webp" />
-                        <img src="/images/holiday/ornament-bauble.png" alt="" width="22" height="28" loading="lazy" decoding="async" />
-                      </picture>
                     )}
-                  </span>
-                  <span className="cart-gift-toggle__copy">
-                    <strong>{isNewYear ? 'Es para regalar (Año Nuevo / Reyes)' : 'Es para regalar en estas Fiestas'}</strong>
-                    <small>Avisamos por WhatsApp para prepararla para regalo</small>
-                  </span>
-                  <span className="cart-gift-toggle__state">{isGiftOrder ? 'Activo ✓' : 'Sumar'}</span>
-                </button>
-              )}
-              <div><span>Total estimado (referencia)</span><strong>{formatPrice(total)}</strong></div>
-              <div className="cart-trust-badge">
-                {cartCopy.noOnlineChargeBadge || 'Sin cobro en la web · Pagás al coordinar entrega'}
+                    {!isSignedIn && (googleAvailable || facebookAvailable) && (
+                      <div className="cart-google-status">
+                        <div>
+                          <span>Estado de cuenta</span>
+                          <strong>Consulta sin registro</strong>
+                          <small>Podés consultar igual sin crear cuenta.</small>
+                        </div>
+                        <button
+                          type="button"
+                          className="cart-google-status__btn"
+                          onClick={() => signInWithProvider(googleAvailable ? 'google' : 'facebook', `${window.location.pathname || '/'}${window.location.search || ''}`).catch(() => {})}
+                        >
+                          {googleAvailable ? 'Ingresar con Google' : 'Ingresar con Facebook'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <div className="cart-drawer__footer">
+              <div className="cart-footer__total">
+                <span>Total estimado</span>
+                <strong>{formatPrice(total)}</strong>
               </div>
               <p className="cart-payment-note">
-                {cartCopy.paymentReassurance || 'Efectivo o transferencia al coordinar · Retiro o envío en Tucumán'}
+                {cartCopy.noOnlineChargeBadge || 'Sin cobro en la web · Pagás al coordinar entrega'}
               </p>
-              <p>{cartCopy.checkoutNote || 'Tu pedido se confirma por chat de WhatsApp: al enviar se abre la conversación con tus plantas para confirmar precio, stock y entrega.'}</p>
               <a
-                className="button button--dark button--full"
+                className="button button--dark button--full cart-footer__wa"
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -520,47 +529,49 @@ export default function CartDrawer({
               >
                 {cartCopy.checkoutCtaLabel || 'Consultar por WhatsApp'} <span aria-hidden="true">↗</span>
               </a>
-              <button
-                type="button"
-                className="cart-copy-btn"
-                data-copied={copyStatus === 'copied' ? '' : undefined}
-                onClick={handleCopySummary}
-              >
-                {copyStatus === 'copied'
-                  ? '✓ Copiado'
-                  : copyStatus === 'error'
-                    ? 'No se pudo copiar'
-                    : 'Copiar resumen del pedido'}
-              </button>
+              {orderNotice && <p className="cart-order-notice" role="status">{orderNotice}</p>}
+              <div className="cart-footer__utils">
+                <button
+                  type="button"
+                  className="cart-copy-btn"
+                  data-copied={copyStatus === 'copied' ? '' : undefined}
+                  onClick={handleCopySummary}
+                >
+                  {copyStatus === 'copied'
+                    ? '✓ Copiado'
+                    : copyStatus === 'error'
+                      ? 'Error al copiar'
+                      : 'Copiar resumen'}
+                </button>
+                <button
+                  className="clear-cart"
+                  type="button"
+                  onClick={() => {
+                    setCustomerNotes('');
+                    setDeliveryMethod('');
+                    setIsGiftOrder(false);
+                    try {
+                      window.sessionStorage.setItem(
+                        CART_DRAFT_STORAGE_KEY,
+                        JSON.stringify({
+                          customerName: customerName.slice(0, 80),
+                          deliveryMethod: '',
+                          customerNotes: '',
+                          isGiftOrder: false,
+                        }),
+                      );
+                    } catch {
+                      // Ignorar errores de almacenamiento
+                    }
+                    onClear();
+                  }}
+                >
+                  Vaciar pedido
+                </button>
+              </div>
               <span className="visually-hidden" role="status" aria-live="polite">
                 {copyStatus === 'copied' ? 'Resumen del pedido copiado al portapapeles.' : ''}
               </span>
-              {orderNotice && <p className="cart-order-notice" role="status">{orderNotice}</p>}
-              <button
-                className="clear-cart"
-                type="button"
-                onClick={() => {
-                  setCustomerNotes('');
-                  setDeliveryMethod('');
-                  setIsGiftOrder(false);
-                  try {
-                    window.sessionStorage.setItem(
-                      CART_DRAFT_STORAGE_KEY,
-                      JSON.stringify({
-                        customerName: customerName.slice(0, 80),
-                        deliveryMethod: '',
-                        customerNotes: '',
-                        isGiftOrder: false,
-                      }),
-                    );
-                  } catch {
-                    // Ignorar errores de almacenamiento
-                  }
-                  onClear();
-                }}
-              >
-                Vaciar pedido
-              </button>
             </div>
           </>
         )}

@@ -6,8 +6,10 @@ import {
 } from '../data/site-defaults';
 import {
   getActiveSeasonalTheme,
+  getSeasonalAutoEndMs,
   isHolidayGarlandEnabled,
   isHolidaySnowEnabled,
+  isSeasonalExpired,
 } from '../holiday/holiday-config.js';
 
 const isStaticPreview = import.meta.env.VITE_STATIC_PREVIEW === 'true';
@@ -108,6 +110,7 @@ export function SiteContentProvider({ children }) {
     isLoaded: false,
   }));
   const [previewSettings, setPreviewSettingsState] = useState(null);
+  const [seasonalClockTick, setSeasonalClockTick] = useState(0);
 
   const applyPayload = useCallback((data) => {
     if (!data) return;
@@ -204,22 +207,47 @@ export function SiteContentProvider({ children }) {
   );
 
   useEffect(() => {
-    applyThemeTokensToDocument(effectiveSettings.theme);
-  }, [effectiveSettings.theme]);
+    setSeasonalClockTick((tick) => (tick === 0 ? 1 : tick));
+    const endMs = getSeasonalAutoEndMs(effectiveSettings);
+    if (endMs === null) return undefined;
+    const remaining = endMs - Date.now();
+    if (remaining <= 0 || remaining > 2_147_483_647) return undefined;
+    const timerId = window.setTimeout(() => {
+      setSeasonalClockTick((tick) => tick + 1);
+    }, remaining + 250);
+    return () => window.clearTimeout(timerId);
+  }, [effectiveSettings.seasonal]);
+
+  const resolvedSettings = useMemo(() => {
+    if (seasonalClockTick > 0 && isSeasonalExpired(effectiveSettings)) {
+      return {
+        ...effectiveSettings,
+        seasonal: {
+          ...effectiveSettings.seasonal,
+          enabled: false,
+        },
+      };
+    }
+    return effectiveSettings;
+  }, [effectiveSettings, seasonalClockTick]);
 
   useEffect(() => {
-    applySeasonalToDocument(effectiveSettings.seasonal);
-  }, [effectiveSettings.seasonal]);
+    applyThemeTokensToDocument(resolvedSettings.theme);
+  }, [resolvedSettings.theme]);
+
+  useEffect(() => {
+    applySeasonalToDocument(resolvedSettings.seasonal);
+  }, [resolvedSettings.seasonal]);
 
   const value = useMemo(() => ({
     ...content,
-    settings: effectiveSettings,
+    settings: resolvedSettings,
     savedSettings: content.settings,
     previewSettings,
     setPreviewSettings,
     clearPreviewSettings,
     reloadSiteData,
-  }), [clearPreviewSettings, content, effectiveSettings, previewSettings, reloadSiteData, setPreviewSettings]);
+  }), [clearPreviewSettings, content, resolvedSettings, previewSettings, reloadSiteData, setPreviewSettings]);
 
   return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>;
 }

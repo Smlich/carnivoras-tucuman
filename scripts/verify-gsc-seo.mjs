@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { products as defaultProducts } from '../src/data/products.js';
 import { defaultSiteSettings } from '../src/data/site-defaults.js';
-import { isHolidayActive } from '../src/holiday/holiday-config.js';
+import { getActiveSeasonalTheme, isHolidayActive } from '../src/holiday/holiday-config.js';
 import {
   DEFAULT_SITE_URL,
   PUBLIC_SITEMAP_ROUTES,
@@ -210,7 +210,7 @@ function main() {
 
     if (isHolidayActive(defaultSiteSettings)) {
       const htmlTagMatch = /<html\b[^>]*>/i.exec(html);
-      const expectedSeasonal = defaultSiteSettings.seasonal?.themeId || 'new-year';
+      const expectedSeasonal = getActiveSeasonalTheme(defaultSiteSettings);
       assert(
         Boolean(htmlTagMatch && htmlTagMatch[0].includes(`data-seasonal="${expectedSeasonal}"`)),
         `${fileName}: falta data-seasonal="${expectedSeasonal}" en <html> (causa CLS de hidratación en modo estacional)`,

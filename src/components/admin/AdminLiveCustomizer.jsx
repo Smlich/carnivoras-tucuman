@@ -5,8 +5,10 @@ import { saveAdminSettings } from '../../services/admin-api';
 import {
   CHRISTMAS_SEASONAL_PRESET,
   NEW_YEAR_SEASONAL_PRESET,
+  SEASONAL_AUTO_END_ISO,
   SEASONAL_CAMPAIGN_EPOCH,
   isHolidayActive,
+  isSeasonalExpired,
 } from '../../holiday/holiday-config.js';
 import './admin-live-customizer.css';
 
@@ -543,6 +545,7 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                         enabled: true,
                         themeId: 'new-year',
                         campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                        autoEndAt: Date.now() >= Date.parse(SEASONAL_AUTO_END_ISO) ? '' : SEASONAL_AUTO_END_ISO,
                       },
                     }))}
                   >
@@ -558,6 +561,7 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                         enabled: true,
                         themeId: 'christmas',
                         campaignEpoch: SEASONAL_CAMPAIGN_EPOCH,
+                        autoEndAt: Date.now() >= Date.parse(SEASONAL_AUTO_END_ISO) ? '' : SEASONAL_AUTO_END_ISO,
                       },
                     }))}
                   >
@@ -600,6 +604,34 @@ export default function AdminLiveCustomizer({ currentPage = 'inicio' }) {
                       <option value="christmas">Navidad Botánica</option>
                       <option value="none">Desactivado</option>
                     </select>
+                  </label>
+                  <label className="live-customizer-field">
+                    <span>Apagado automático</span>
+                    <select
+                      value={typeof draft.seasonal?.autoEndAt === 'string' ? draft.seasonal.autoEndAt : SEASONAL_AUTO_END_ISO}
+                      onChange={(e) => updateDraft((p) => ({
+                        ...p,
+                        seasonal: {
+                          ...p.seasonal,
+                          autoEndAt: e.target.value,
+                        },
+                      }))}
+                    >
+                      <option value={SEASONAL_AUTO_END_ISO}>Automático tras Reyes · 08/01/2027 00:00 hs (ARG)</option>
+                      <option value="">Manual · sin apagado automático</option>
+                      {typeof draft.seasonal?.autoEndAt === 'string'
+                        && draft.seasonal.autoEndAt !== ''
+                        && draft.seasonal.autoEndAt !== SEASONAL_AUTO_END_ISO && (
+                          <option value={draft.seasonal.autoEndAt}>Fecha personalizada ({draft.seasonal.autoEndAt})</option>
+                      )}
+                    </select>
+                    <small>
+                      {isSeasonalExpired({ seasonal: draft.seasonal })
+                        ? 'Finalizada automáticamente tras el cierre configurado.'
+                        : (draft.seasonal?.autoEndAt === ''
+                          ? 'Modo manual: seguirá activa hasta que la apagues.'
+                          : 'Activa hasta el 07/01/2027 23:59 hs (ARG).')}
+                    </small>
                   </label>
                   <label className="live-customizer-check">
                     <input

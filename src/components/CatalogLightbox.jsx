@@ -3,6 +3,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 import { formatPrice } from '../utils/format-price';
 import { createContactUrl } from '../utils/whatsapp';
 import CatalogImage from './CatalogImage';
+import './catalog-lightbox.css';
 
 function getOptimizedCatalog720Url(src) {
   const match = /^\/images\/catalog\/([^/]+)\.(png|jpe?g)$/i.exec(src ?? '');
@@ -34,6 +35,75 @@ function getStockPill(stockStatus) {
   return { label: 'Consultar stock', modifier: 'is-ask' };
 }
 
+function getProductQuickSpecs(product) {
+  const id = String(product?.id || '').toLowerCase();
+  const species = String(product?.species || '').toLowerCase();
+  const cat = String(product?.category || '').toLowerCase();
+  const catLabel = String(product?.categoryLabel || '').toLowerCase();
+
+  if (id.includes('sustrato') || catLabel.includes('sustrato')) {
+    return [
+      { label: 'Mezcla', value: '70% turba · 30% perlita' },
+      { label: 'Rinde', value: '1 L (≈ 3 macetas n.º 8)' },
+      { label: 'Uso', value: 'Venus, Drosera y Sarracenia' },
+    ];
+  }
+
+  if (cat === 'combos' && species.includes('+')) {
+    return [
+      { label: 'Sol', value: '4–6 h directas' },
+      { label: 'Riego', value: 'Bandeja · agua pura' },
+      { label: 'Nivel', value: 'Ideal para empezar' },
+    ];
+  }
+
+  if (id.includes('drosera') || species.includes('drosera')) {
+    return [
+      { label: 'Sol', value: '4–6 h directas' },
+      { label: 'Riego', value: 'Bandeja · agua pura' },
+      { label: 'Nivel', value: 'Muy fácil · inicial' },
+    ];
+  }
+
+  if (id.includes('sarracenia') || species.includes('sarracenia')) {
+    return [
+      { label: 'Sol', value: 'Pleno sol (6+ h)' },
+      { label: 'Riego', value: 'Bandeja · agua pura' },
+      { label: 'Nivel', value: 'Fácil · exterior' },
+    ];
+  }
+
+  if (id.includes('nepenthes') || species.includes('nepenthes')) {
+    return [
+      { label: 'Luz', value: 'Brillante sin sol fuerte' },
+      { label: 'Riego', value: 'Húmedo sin encharcar' },
+      { label: 'Nivel', value: 'Intermedio · galería' },
+    ];
+  }
+
+  if (id.includes('pinguicula') || species.includes('pinguicula')) {
+    return [
+      { label: 'Luz', value: 'Brillante · sol suave' },
+      { label: 'Riego', value: 'Moderado · agua pura' },
+      { label: 'Nivel', value: 'Fácil · interior' },
+    ];
+  }
+
+  if (cat === 'especiales' || catLabel.includes('cultivar')) {
+    return [
+      { label: 'Sol', value: '4–6 h directas' },
+      { label: 'Riego', value: 'Bandeja · agua pura' },
+      { label: 'Nivel', value: 'Colección · aclimatada' },
+    ];
+  }
+
+  return [
+    { label: 'Sol', value: '4–6 h directas' },
+    { label: 'Riego', value: 'Bandeja · agua pura' },
+    { label: 'Nivel', value: 'Fácil · principiantes' },
+  ];
+}
+
 export default function CatalogLightbox({
   products,
   activeProduct,
@@ -57,6 +127,7 @@ export default function CatalogLightbox({
   const canNavigate = products.length > 1 && activeIndex !== -1;
   const isOutOfStock = activeProduct?.stockStatus === 'unavailable';
   const stockPill = getStockPill(activeProduct?.stockStatus);
+  const quickSpecs = activeProduct ? getProductQuickSpecs(activeProduct) : [];
   const hasCartUnits = cartQuantity > 0;
   const showGoToCart = Boolean(onOpenCart) && (hasCartUnits || addedProductId === activeProduct?.id);
   const restockUrl = activeProduct && isOutOfStock
@@ -224,10 +295,14 @@ export default function CatalogLightbox({
             <p className="catalog-viewer__species">{activeProduct.species}</p>
             <p>{activeProduct.description}</p>
             <p>{isOutOfStock ? 'Sin stock momentáneo · Consultá próxima fecha' : activeProduct.note}</p>
-            <p className="catalog-viewer__care-pill">
-              Aclimatada en Tucumán · Agua de lluvia o destilada · Asesoramiento por WhatsApp
-            </p>
-            <p className="catalog-viewer__quality">Foto real del vivero en alta definición</p>
+            <dl className="catalog-viewer__specs" aria-label="Ficha rápida de cultivo">
+              {quickSpecs.map((spec) => (
+                <div className="catalog-viewer__spec" key={spec.label}>
+                  <dt>{spec.label}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
             <div className="catalog-viewer__actions">
               <strong className="catalog-viewer__price">{formatPrice(activeProduct.price)}</strong>
               {isOutOfStock ? (
